@@ -1,0 +1,11 @@
+# Lattenverse – Regeln für alle, die hier mitbauen
+
+- **Keine persönlichen Daten.** Keine echten Namen, privaten Mailadressen oder lokalen Pfade in Dateien, Commits und Commit-Nachrichten.
+- **Vor dem ersten Commit** immer setzen:
+  `git config user.name "Lattenverse" && git config user.email "352077268+Lattenverse@users.noreply.github.com"`
+- Vor jeder Arbeit den neusten Stand holen. Kein Force-Push.
+- Die Stadt steht komplett in `index.html`, jedes Spiel in seinem Ordner. Es gibt keinen Build-Schritt.
+- Interne Links sind relativ (`../`). Öffentliche Adresse: https://lattenverse.github.io/Lattenverse/
+- `gesperrt.json` nicht überschreiben, sie blendet Einträge in den Ranglisten aus.
+- Spielstände liegen im `localStorage`. Bestehende Schlüssel nicht umbenennen.
+- Texte auf Deutsch, «ss» statt Eszett, im Spiel so wenig Text wie möglich.

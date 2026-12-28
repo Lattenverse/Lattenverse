@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 497" width="640" height="994" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<title>Michelle Fuchs, DEA-Ermittlerin am See</title>
+<defs>
+ <linearGradient id="h" x2=".8" y2="1"><stop stop-color="#603638"/><stop offset=".32" stop-color="#3a2027"/><stop offset=".8" stop-color="#201823"/><stop offset="1" stop-color="#110f1d"/></linearGradient>
+ <linearGradient id="s" x1=".1" y1=".5" x2="1" y2=".8"><stop stop-color="#f3a275"/><stop offset=".37" stop-color="#ffcca0"/><stop offset="1" stop-color="#d87b59"/></linearGradient>
+ <linearGradient id="j" x2=".95" y2=".45"><stop stop-color="#225576"/><stop offset=".48" stop-color="#142c48"/><stop offset="1" stop-color="#101e36"/></linearGradient>
+ <linearGradient id="g" x2=".4" y2="1"><stop stop-color="#fff3a8"/><stop offset=".4" stop-color="#ffd45e"/><stop offset="1" stop-color="#d88033"/></linearGradient>
+ <g id="eye">
+   <path d="M0 0Q18-20 40-6Q22 15 0 0Z" fill="#fffaf0" stroke="#631f24" stroke-width="1.5"/>
+   <circle cx="19" cy="-3" r="9.1" fill="#66d2ef" stroke="#231d2b" stroke-width="2.4"/>
+   <path d="M12-2Q20-7 26-2Q26-10 19-10T12-2" fill="#2c7899"/>
+   <circle cx="19" cy="-3" r="5.2" fill="#10151e"/><circle cx="22" cy="-6" r="2.6" fill="white"/>
+   <path d="M-2 1Q11-16 33-11L47-14L40-7Q24-13 16-9L2 1Z" fill="#211520"/>
+   <path d="M37-10L43-16M33-11L36-15" stroke="#211520" stroke-width="2.3"/>
+   <path d="M3-12Q23-24 39-18" stroke="#a65847" stroke-width="2"/>
+   <path d="M-4-17Q3-17 20-25Q31-31 42-22Q35-36 20-32L-5-24Z" fill="#311c21"/>
+ </g>
+ <g id="badge">
+   <path d="M0-37L9-31L21-34L26-26L25-18L34-11L29-2Q30 21 0 37Q-30 21-29-2L-34-11L-25-18L-26-26L-21-34L-9-31Z" fill="url(#g)" stroke="#170f1e" stroke-width="3"/>
+   <path d="M-23-18Q0-5 23-18L21 6L0 26L-21 6Z" fill="#10273d" stroke="#ab582a" stroke-width="2"/>
+   <path d="M0-28L4-21L13-20L6-15L7-8L0-12L-7-8L-6-15L-13-20L-4-21Z" fill="#fff4b9"/>
+   <text y="6" font-family="Arial,sans-serif" font-size="16" text-anchor="middle" fill="#ffe386" font-weight="900">DEA</text>
+   <path d="M-9 11L0 17L9 11" stroke="#f2b94e" stroke-width="2"/>
+ </g>
+</defs>
+<g stroke="#150f20" stroke-width="4">
+ <path fill="url(#h)" d="M67 92Q47 8 145 10C241 -4 258 76 247 133C238 194 303 234 267 286Q251 307 264 323L216 343L77 340C30 309 70 266 39 221Q28 195 52 155Z"/>
+ <path d="M69 149Q34 195 61 226T63 299M238 123Q213 167 257 234" stroke="#743e38" stroke-width="5"/>
+ <path fill="url(#s)" d="M119 140L183 144Q180 182 204 188L241 199Q262 205 267 237L303 313Q310 329 298 347L240 411L216 390L265 327L230 274Q222 299 210 327Q201 348 220 370C244 398 258 442 248 507H71Q62 420 95 382Q115 358 103 329L80 279L69 339Q64 359 38 345Q8 333 9 268L43 252L52 232Q59 194 94 192Q123 184 119 140Z"/>
+ <path fill="#ad5545" stroke="none" opacity=".6" d="M119 152L182 148L189 177L156 199L116 177ZM94 304Q148 333 223 305L209 333Q196 348 213 363Q196 359 196 338L201 325Q161 337 109 324L115 349Q111 338 94 304ZM71 271L61 319L51 291L53 258ZM267 324L237 263L247 300Z"/>
+ <path d="M59 295L53 266L14 255Q2 334 44 347Q70 357 74 312" fill="url(#s)"/>
+ <path d="M159 452L160 501" stroke="#7a3738" stroke-width="3"/>
+ <path d="M125 222Q136 220 145 228M164 228Q181 218 197 220M151 246Q155 256 154 271M156 359q-4 6 1 8" stroke="#ad5741" stroke-width="3"/>
+ <path d="M91 394L96 381Q143 399 171 394L220 377L236 398Q196 407 170 457L145 457Q113 418 83 409Z" fill="url(#j)"/>
+ <path d="M92 388Q160 418 223 385M86 401Q109 411 127 429M184 431Q205 407 232 395" stroke="url(#g)" stroke-width="5"/>
+ <circle cx="109" cy="404" r="8" fill="#efb443" stroke-width="2"/>
+ <path d="M105 192L86 261M202 190L222 254" stroke="#14263e" stroke-width="13"/>
+ <path d="M106 193L86 261M203 191L222 254" stroke="#ffd480" stroke-width="3"/>
+ <path fill="url(#j)" d="M84 296L96 284Q151 308 221 278L228 298L220 312Q155 328 92 313Z"/>
+ <path d="M93 307Q160 325 222 305" stroke="url(#g)" stroke-width="4"/>
+ <path d="M157 284Q170 243 211 221C229 237 248 268 229 292Q197 322 157 294Q121 319 82 295C61 276 77 239 99 223Q139 247 157 284Z" fill="url(#j)"/>
+ <path d="M98 228Q123 244 151 282M162 282Q183 245 211 226" stroke="url(#g)" stroke-width="4"/>
+ <path d="M87 274Q85 259 99 245M217 244Q229 258 226 270" stroke="#469dc5" stroke-width="5"/>
+ <use href="#badge" transform="translate(157 290) scale(.34)" stroke="none"/>
+ <text x="192" y="300" transform="rotate(-9 175 255)" font-family="Arial,sans-serif" text-anchor="middle" font-weight="900" font-size="20" fill="#ffda70" stroke="none">DEA</text>
+ <path d="M254 350L225 377L199 388Q192 395 199 398L217 393L204 413Q206 431 222 424L239 416Q250 410 257 390L275 370" fill="url(#s)"/>
+ <path d="M213 420L226 402M222 423L236 407M232 419L244 410" stroke="#a55644" stroke-width="2.4"/>
+ <path d="M237 361L262 388L272 376L247 350Z" fill="#112b42" stroke-width="3"/>
+ <circle cx="254" cy="371" r="12" fill="url(#g)" stroke-width="3"/><circle cx="254" cy="371" r="8" fill="#122c44" stroke="none"/><path d="M254 365V371L258 374" stroke="#fff6ce" stroke-width="1.5"/>
+</g>
+<g transform="translate(32 1) scale(.8)"><g stroke="#100f1d" stroke-width="5">
+ <path d="M78 116C57 97 48 135 79 152M213 114C238 98 241 137 214 149" fill="#ec9e77"/>
+ <path fill="url(#s)" d="M78 109Q79 30 149 35Q224 36 214 114L210 146Q206 179 158 205Q146 210 134 204Q91 177 83 148Z"/>
+</g>
+<path d="M88 117L85 132Q102 182 144 202Q121 200 96 170Q80 153 88 117ZM207 103Q187 73 156 61Q195 93 207 129Z" fill="#c76b56" opacity=".52"/>
+<path d="M88 132L122 139M165 138L200 131" stroke="#f87261" opacity=".34" stroke-width="11"/>
+<use href="#eye" transform="translate(130 119) scale(-1 1)"/><use href="#eye" transform="translate(158 119)"/>
+<path d="M143 123Q143 137 138 144Q147 151 153 146" stroke="#a25847" stroke-width="3"/>
+<ellipse cx="190" cy="141" rx="2" ry="1.7" fill="#68312a"/>
+<path d="M125 162L139 158L146 160L153 157L169 161Q151 184 125 162Z" fill="#b73543" stroke="#73303a" stroke-width="1.8"/>
+<path d="M126 162Q149 167 168 161" stroke="#612137" stroke-width="2"/><path d="M143 170L152 169" stroke="#fc9090" stroke-width="2.8"/>
+<path d="M34 262Q57 251 50 211C37 185 49 170 60 153Q62 143 55 102C48 43 96 5 146 19C105 24 97 74 87 107C79 150 118 174 96 221Q84 249 116 273C74 277 76 221 69 213Q57 265 34 262Z" fill="url(#h)" stroke="#140f1b" stroke-width="4"/>
+<path d="M119 41C138 12 194 3 223 45Q247 69 230 122C208 184 235 182 240 214Q243 233 220 255C234 206 189 204 199 155C213 95 186 78 163 60Q149 50 141 39Q125 75 78 101Q87 37 119 41Z" fill="url(#h)" stroke="#160f1b" stroke-width="4"/>
+<g stroke="#9d5541" stroke-width="4" opacity=".65">
+ <path d="M135 27Q81 25 74 83M64 107C68 151 83 165 69 187M81 186Q96 164 77 118M154 25Q204 17 224 79M153 36Q204 65 211 94M215 149Q203 171 222 193"/>
+</g>
+<path d="M107 31Q72 50 68 77M56 224L45 251M189 23Q220 32 227 59" stroke="#ffa468" stroke-width="3"/>
+<circle cx="208" cy="149" r="5.5" fill="#ffdc75" stroke="#302026" stroke-width="2.4"/>
+</g>
+<g transform="translate(52 241) rotate(-6) scale(.86)">
+ <path d="M-42 62L-55 24Q-59 10-49-14L-19-25L32-5L27 60Z" fill="#e8946c" stroke="#170f1b" stroke-width="4"/>
+ <rect x="-33" y="-52" width="74" height="104" rx="8" fill="#241e28" stroke="#100f1d" stroke-width="4"/>
+ <rect x="-27" y="-46" width="62" height="92" rx="4" stroke="#9e7a55" stroke-width="1.8" stroke-dasharray="4 3"/>
+ <use href="#badge" transform="translate(4 -3) scale(.84)"/>
+ <g fill="#f5b083" stroke="#22131c" stroke-width="3">
+  <rect x="-52" y="-25" width="34" height="16" rx="8"/><rect x="-56" y="-10" width="37" height="16" rx="8"/><rect x="-54" y="6" width="33" height="16" rx="8"/><rect x="-49" y="22" width="26" height="15" rx="7"/>
+ </g>
+</g>
+</svg>
