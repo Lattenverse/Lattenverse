@@ -11,3 +11,4 @@
 - Texte auf Deutsch, «ss» statt Eszett, im Spiel so wenig Text wie möglich.
 - Figuren sind Zahlenreihen nach `TEIL` in `index.html`. Neue Merkmale und Werte nur hinten anhängen, `voll()` ergänzt alte Figuren.
 - Keine geschützten Figuren oder Markenlogos zeichnen, auch nicht als Verkleidung.
+- Häuser: Stufe 1 bis 6 (Wohnhaus bis 8) in den einzelnen Bauplänen, darüber in `zukunft()` und `zukunftLicht()`. Kosten, Waren und Boni stehen in `LH`.
