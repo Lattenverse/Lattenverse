@@ -9,3 +9,5 @@
 - `gesperrt.json` nicht überschreiben, sie blendet Einträge in den Ranglisten aus.
 - Spielstände liegen im `localStorage`. Bestehende Schlüssel nicht umbenennen.
 - Texte auf Deutsch, «ss» statt Eszett, im Spiel so wenig Text wie möglich.
+- Figuren sind Zahlenreihen nach `TEIL` in `index.html`. Neue Merkmale und Werte nur hinten anhängen, `voll()` ergänzt alte Figuren.
+- Keine geschützten Figuren oder Markenlogos zeichnen, auch nicht als Verkleidung.
