@@ -95,6 +95,11 @@
   </style>
   <nav aria-label="Spielnavigation"><a href="../" aria-label="Zurück zur Stadt">${pfeil}Zurück</a><button aria-haspopup="dialog">${pad}Spiele</button></nav>
   <dialog aria-labelledby="lm-titel"><header><h2 id="lm-titel">Spielhalle</h2><button>${pfeil}Zurück</button></header><section></section></dialog>`;
+  if(hier==='wirzqueerli'&&new URLSearchParams(location.search).get('von')==='alp'){
+    const heim=root.querySelector('nav a');
+    heim.href='../alp/';
+    heim.setAttribute('aria-label','Zurück nach Wirzqueerli');
+  }
   document.body.append(host);
   const dlg=root.querySelector('dialog'),liste=root.querySelector('section');
   function schliessen(){

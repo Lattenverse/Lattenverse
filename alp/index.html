@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#19384b">
+<title>Wirzqueerli · Lattenverse</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--holz:#40291e;--weiss:#fff9e8;--blau:#142f40;--rand:#fff5d4;--gruen:#14604d;--o:max(9px,env(safe-area-inset-top));--u:max(10px,env(safe-area-inset-bottom));--seiten:max(10px,env(safe-area-inset-left),env(safe-area-inset-right))}
+body{margin:0;background:#93d7fa;color:var(--blau);font:750 15px/1.24 system-ui,sans-serif;overscroll-behavior:none;overflow:hidden}
+button,a{border:0;text-decoration:none;color:inherit;font:inherit;padding:0;cursor:pointer;touch-action:manipulation;background:transparent}
+button:active,a:active{transform:translateY(2px)}button:focus-visible,a:focus-visible{outline:3px solid #f54460;outline-offset:2px}
+#panorama{display:block;width:100%;height:100dvh;touch-action:manipulation;cursor:pointer}
+svg{width:32px;height:32px;stroke:#142834;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;fill:none;flex:none}
+.oben,nav{position:fixed;display:flex;align-items:center;left:var(--seiten);right:var(--seiten);max-width:840px;margin:auto;justify-content:space-between;gap:6px;pointer-events:none}
+.oben{top:var(--o)}.oben>*,nav>*{pointer-events:auto}
+.oben>a,#vorrat,nav,#meldung{background:linear-gradient(150deg,#254c5c,#102936 78%);border:2px solid var(--rand);border-radius:20px;box-shadow:0 3px #0b232f,0 6px 15px #10324435;color:white}
+.oben>a,#vorrat{display:flex;justify-content:center;align-items:center;font-size:14px;min-height:46px;gap:4px;padding:0 10px 0 6px}
+.oben>a svg{width:20px;height:20px;stroke:white;stroke-width:3}
+#vorrat{font-weight:950;font-size:17px;min-width:72px}#vorrat svg{width:30px}#vorrat small{display:block;font-size:11px;color:#ffe193}
+header{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}
+h1{font:1000 clamp(17px,5.4vw,29px)/1.15 system-ui,sans-serif;letter-spacing:-.85px;color:#fff7d9;-webkit-text-stroke:4px var(--blau);paint-order:stroke fill;text-shadow:0 3px 0 var(--blau);margin:0}
+#rang{margin-top:3px;padding:3px 10px;background:var(--blau);color:#fff1c8;border-radius:15px;font-size:11px;font-weight:850}
+nav{bottom:var(--u);max-width:540px;justify-content:space-evenly;gap:0;padding:3px 5px 4px;pointer-events:auto;border-radius:26px}
+nav>*{display:grid;justify-items:center;font-size:clamp(11px,3.2vw,14px);flex:1;gap:2px;min-height:55px;align-content:center;font-weight:850}
+nav svg{width:33px;height:33px}nav #kaesen{position:relative;color:#ffdc77}
+#kaesen svg{width:48px;height:48px;margin-top:-17px;background:linear-gradient(#ffe896,#ffaf27);padding:4px;border:2px solid var(--weiss);border-radius:50%;box-shadow:0 3px #071b2d}
+nav i{position:absolute;margin:0 0 0 34px;top:4px;border:1.5px solid #fff6db;background:#df4930;color:#fff;border-radius:12px;padding:1px 5px;font:900 11px system-ui}
+#meldung{position:fixed;left:50%;bottom:calc(var(--u) + 83px);width:max-content;max-width:94%;transform:translateX(-50%);padding:9px 14px;font-size:14px;text-align:center;pointer-events:none;opacity:0;transition:opacity .15s;z-index:2}
+#meldung.an{opacity:1}
+dialog{border-radius:24px;border:2px solid #142e3f;background:#fff8e6;color:var(--blau);padding:14px;width:min(430px,94vw);max-height:calc(100dvh - var(--o) - var(--u) - 8px);box-shadow:inset 0 3px white,0 5px #142d3c,0 12px 50px #14232c77;text-align:center;overscroll-behavior:contain}
+dialog::backdrop{background:#0820378c;backdrop-filter:blur(4px)}
+h2{margin:4px 29px 12px;font-size:clamp(19px,5vw,23px);font-weight:950;letter-spacing:-.5px}p{margin:9px 0;line-height:1.38;font-size:14px}#zu{position:absolute;top:6px;right:6px;width:40px;height:40px;color:#25484e;background:#dbe6df;border-radius:50%;font-size:23px}
+#inhalt small,nav small{display:block;font-size:12px;font-weight:750}#inhalt .stufe{font-size:13px;color:#276252}
+.zeile,.aktion,.neben{display:flex;width:100%;align-items:center;gap:8px;margin:7px 0;padding:8px;border:1px solid #d5d7c2;border-radius:15px;background:#fffefa;box-shadow:0 2px #ced1b6;text-align:left;min-height:46px}
+.zeile img,.zeile canvas{width:65px;height:58px;flex:none}.zeile span{flex:1}.zeile small{color:#34695e;padding-top:3px}
+.aktion,.neben{justify-content:center;text-align:center;min-height:48px;font-size:16px;font-weight:900}
+.aktion{background:linear-gradient(#ffdf6d,#ffb63a);color:#432807;border-color:#cf8824;box-shadow:inset 0 2px #fff9bb,0 3px #a96514}
+.neben{background:#e3efe8;border-color:#bcd2c6;box-shadow:0 2px #a3beba}
+.aktion:disabled{filter:grayscale(.68);opacity:.78;cursor:default}
+.kaese{color:#654209;font-size:14px;display:inline-flex;gap:3px;align-items:center}
+.kaese svg{width:24px;height:23px}.ja{background:#dcf4be;border-radius:14px;padding:4px}
+.himmel{background:linear-gradient(#88d2fb,#fff2c1 71%,#98c84b 71%,#79ab48);border-radius:17px;overflow:hidden}
+.himmel canvas{width:100%;height:auto;max-height:26dvh;object-fit:contain;display:block}
+#topf{width:100%;max-height:32dvh;object-fit:contain}
+#takt{height:38px;margin:12px 9px;position:relative;border-radius:16px;background:#cfdbd0;border:2px solid #153248;overflow:visible}
+#takt i{position:absolute;inset:0 33%;background:repeating-linear-gradient(45deg,#57b65c 0px,#57b65c 6px,#72cf76 6px,#72cf76 12px);border-inline:2px solid #226541}
+#takt b{position:absolute;top:-6px;bottom:-5px;left:0;width:8px;border-radius:7px;background:#ffcf49;border:2px solid var(--blau);margin-left:-4px}
+#hit{font-size:19px;min-height:55px}
+@media(max-width:358px){.oben>a{padding-inline:4px;font-size:12px}.oben #vorrat{padding:0 4px;font-size:14px;min-width:55px}#vorrat svg{width:24px}.oben{gap:2px}#rang{font-size:10px}.zeile{font-size:14px}}
+@media(orientation:landscape) and (max-height:550px){.oben{max-width:none}.oben>a,#vorrat{min-height:41px}nav{max-width:min(480px,80%);padding-block:1px}nav>*{min-height:42px;font-size:12px;display:flex;justify-content:center;align-items:center;gap:4px}nav svg{height:28px;width:28px}#kaesen svg{width:35px;height:35px;margin:0}nav i{margin:0 0 0 84px}#rang{margin-top:0}h1{font-size:19px}#meldung{bottom:calc(var(--u) + 53px)}
+ dialog{width:min(610px,95vw);padding:10px}h2{font-size:18px;margin:2px 36px 6px}p{margin:5px 0;font-size:13px}#inhalt .himmel,#topf{width:41%;float:left;margin-right:12px;max-height:54dvh}.himmel canvas{max-height:49dvh}#inhalt:has(.himmel) button,#inhalt:has(#topf) button{width:55%}#takt{margin-left:45%}.zeile{min-height:46px;margin:4px 0;padding:3px 7px}.zeile canvas{width:50px;height:44px}#hit{min-height:46px}}
+#vorrat small{line-height:1;margin-bottom:2px}#vorrat>div{font-variant-numeric:tabular-nums}
+#vorrat{max-width:30%;min-width:0}
+@media(max-width:410px){#vorrat{padding-inline:6px;gap:1px;font-size:14px}#vorrat svg{width:25px}.oben a{font-size:12px}}
+@media(max-height:650px){#meldung{bottom:auto;top:calc(var(--o) + 53px);font-size:12px;padding:7px 12px}}
+@media(max-width:350px){h1{font-size:16px}#vorrat{font-size:12px}#vorrat svg{width:21px}#rang{font-size:9px}}
+</style>
+</head>
+<body>
+<canvas id="panorama" aria-label="Wirzqueerli. Tippe auf eine Kuh, eine Person oder ein Gebäude. Alle Aktionen sind auch über das Menü erreichbar."></canvas>
+<div class="oben"><a href="../" aria-label="Zurück nach Luzern"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Luzern</a><header><h1>Wirzqueerli</h1><div id="rang"></div></header><button id="vorrat" aria-label="Käsevorrat"></button></div>
+<nav aria-label="Wirzqueerli"><button id="bauen"><svg viewBox="0 0 36 36"><path fill="#f7cf82" d="M5 16 18 6l13 10v15H5z"/><path fill="#ff7053" d="M1 15 18 2l17 13-3 4L18 8 4 19z"/><path fill="#9c5129" d="M14 21h8v10h-8z"/><path fill="#fff9ca" d="M18 12v6m-3-3h6"/></svg>Ausbau<i hidden></i></button>
+<button id="kaesen"><svg viewBox="0 0 36 36"><path fill="#d38c4c" d="M4 16Q1 34 18 33Q35 34 32 16Z"/><ellipse fill="#fff6c5" cx="18" cy="16" rx="14" ry="5"/><path stroke="#78421c" stroke-width="4" d="m20 16 9-12"/><path stroke="#fff" d="M10 9q-3-2 0-6m6 6q3-3 0-7"/></svg>Käsen</button>
+<button id="treff"><svg viewBox="0 0 36 36"><path fill="#9866eb" d="M1 31Q0 18 12 18Q24 18 24 31Z"/><circle cx="12" cy="12" r="8" fill="#ffbc86"/><path fill="#e44383" d="M3 14Q-1 2 11 2Q22 2 21 12L11 8Z"/><path fill="#5dd5c4" d="M15 32Q13 21 25 21Q35 21 35 32Z"/><circle cx="25" cy="15" r="8" fill="#af633c"/><path fill="#55c9fb" d="M16 15Q15 3 24 5Q35 2 34 17L27 11Z"/></svg>Dorftreff<i hidden></i></button>
+<a href="../wirzqueerli/?von=alp"><svg viewBox="0 0 36 36"><path fill="#fff6de" d="M8 9h20l-3 24H11Z"/><path fill="#e43b49" d="M8 11h20l-1 14H9Z"/><rect fill="#f9495f" x="5" y="4" width="26" height="6" rx="3"/><path stroke="#fff" d="M13 17h10m-8 4h6"/></svg>Latte, bitte!</a></nav>
+<div id="meldung" role="status"></div>
+<dialog id="fenster" aria-labelledby="titel"><button id="zu" aria-label="Schliessen">×</button><h2 id="titel"></h2><div id="inhalt"></div></dialog>
+<script src="berg.js"></script>
+<script src="spiel.js"></script>
+</body></html>
