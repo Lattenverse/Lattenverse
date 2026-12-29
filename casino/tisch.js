@@ -85,7 +85,7 @@ function chip(x,y,r,wert,f){const k=f||JF[max(0,BUCH.EINSAETZE.findLastIndex(e=>
 // Bedienung oben und Rahmen
 $('regel').onclick=()=>{audio();SND.klick();dialog(T.regeln(),'breit');const r=$('rang');if(r)r.onclick=()=>{SND.klick();dialog('<h2>Rangliste</h2><div id="lb"></div>');window.BOARD?.panel($('lb'),'casino',r.dataset.l)}};
 const tonBild=()=>{$('ton').classList.toggle('aus',!ton);$('ton').setAttribute('aria-pressed',ton)};$('ton').onclick=()=>{audio();ton=!ton;try{localStorage.lattesound=ton?'on':'off'}catch{}if(mg)mg.gain.value=ton?.55:0;tonBild();SND.klick()};
-const regelHtml=(l,extra='')=>'<h2>'+document.title.split(' ·')[0]+'</h2><div class="regel">'+l.map(([a,b])=>'<div><span>'+a+'</span><b>'+b+'</b></div>').join('')+'</div>'+extra+'<p class="leise">Nur CBD-Blüten, nie echtes Geld.</p>',rangKnopf=l=>'<button class="gelb" id="rang" data-l="'+l+'">Rangliste</button>';
+const regelHtml=(l,extra='')=>'<h2>'+document.title.split(' ·')[0]+'</h2><div class="regel">'+l.map(([a,b])=>'<div><span>'+a+'</span><b>'+b+'</b></div>').join('')+'</div>'+extra+'<p class="leise">Nur THC-Blüten, nie echtes Geld.</p>',rangKnopf=l=>'<button class="gelb" id="rang" data-l="'+l+'">Rangliste</button>';
 const druck=(k,f)=>{$(k).onclick=()=>{audio();f()}};
 const druecken=k=>{const b=$(k);if(b&&!b.disabled&&!b.hidden)b.click()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&offen())zu();else if((e.key===' '||e.key==='Enter')&&!offen()&&(e.target===document.body||e.target===cv)){e.preventDefault();if(!e.repeat)T.taste?.()}});

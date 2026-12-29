@@ -1,4 +1,4 @@
-// Buch der Latten: Ablauf, Walzen, Ton und Bedienung. Gespielt wird nur mit CBD-Blüten aus der Stadt.
+// Buch der Latten: Ablauf, Walzen, Ton und Bedienung. Gespielt wird nur mit THC-Blüten aus der Stadt.
 const $=k=>document.getElementById(k),fmt=n=>Math.round(n).toLocaleString('de-CH').replace(/’/g,"'"),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // ===== Konto: Die Stadt führt den Bestand, hier steht nur, was seither dazukam oder wegging (d) =====
 const liesStadt=()=>{try{return JSON.parse(localStorage.stadt||'null')}catch{return null}};
@@ -177,7 +177,7 @@ const box=$('box'),offen=()=>!box.hidden,zu=()=>{box.hidden=true;box.innerHTML='
 function dialog(h,k){box.innerHTML='<article class="'+(k||'')+'"><button class="x" aria-label="Schliessen">✕</button>'+h+'</article>';box.hidden=false;box.querySelector('.x').onclick=()=>{SND.klick();zu()};box.onclick=e=>{if(e.target===box)zu()}}
 const url=(s,g=96)=>{const o=c,b=symPic(s,g,2);c=o;return b.toDataURL()};
 function tabelle(){const E=jetztE()/10,z=(s,n)=>'<div class="z"><img alt="" src="'+url(s)+'"><p>'+BUCH.GEW[s].map((g,i)=>g?'<span><i>'+(i+2)+'</i>'+fmt(g*E)+'</span>':'').reverse().join('')+'</p></div>';
-  dialog('<h2>Gewinne</h2><div class="z buch"><img alt="Buch" src="'+url('buch')+'"><p>'+[2,1,0].map(i=>'<span><i>'+(i+3)+'</i>'+fmt(BUCH.STREU[i]*E*10)+'</span>').join('')+'</p><b>Joker<br>3 = 10 Freispiele</b></div><div class="tab">'+BUCH.Z.slice(1).map(z).join('')+'</div><div class="lin">'+BUCH.LINIEN.map((l,i)=>'<svg viewBox="0 0 50 30"><rect width="50" height="30" rx="4"/><polyline points="'+l.map((r,w)=>(5+w*10)+','+(5+r*10)).join(' ')+'" style="stroke:'+LFARBE[i]+'"/></svg>').join('')+'</div><p class="leise">Nur CBD-Blüten, nie echtes Geld. Zurück kommen im Schnitt 97 %.</p><button class="gelb" id="rang">Rangliste</button>','breit');
+  dialog('<h2>Gewinne</h2><div class="z buch"><img alt="Buch" src="'+url('buch')+'"><p>'+[2,1,0].map(i=>'<span><i>'+(i+3)+'</i>'+fmt(BUCH.STREU[i]*E*10)+'</span>').join('')+'</p><b>Joker<br>3 = 10 Freispiele</b></div><div class="tab">'+BUCH.Z.slice(1).map(z).join('')+'</div><div class="lin">'+BUCH.LINIEN.map((l,i)=>'<svg viewBox="0 0 50 30"><rect width="50" height="30" rx="4"/><polyline points="'+l.map((r,w)=>(5+w*10)+','+(5+r*10)).join(' ')+'" style="stroke:'+LFARBE[i]+'"/></svg>').join('')+'</div><p class="leise">Nur THC-Blüten, nie echtes Geld. Zurück kommen im Schnitt 97 %.</p><button class="gelb" id="rang">Rangliste</button>','breit');
   $('rang').onclick=()=>{SND.klick();dialog('<h2>Bester Gewinn</h2><div id="lb"></div>');window.BOARD?.panel($('lb'),'casino','mal')}}
 function leer(){dialog('<h2>Keine Blüten mehr</h2><img class="gross" alt="" src="'+url('eichel',120)+'"><a class="gelb" href="../">In die Stadt</a>')}
 // Verdoppeln: eine Karte, Rot oder Schwarz
