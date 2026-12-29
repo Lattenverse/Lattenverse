@@ -8,7 +8,7 @@
     ['jump','Latten Jump'],['ninja','Latten Ninja'],['jade','Iced Out'],
     ['jadefall','Jadefall'],['gaggi','Uhrenpalast'],['rohr','Gaggi-Leitung'],
     ['kanzlei','Kanzlei aufbauen'],['anwalt','Blaufahrt'],['knast','Knast-Ausbruch'],
-    ['spray','Sprayen und abhauen'],['sevderus','Fünf Prüfungen'],['wirzqueerli','Latte, bitte!'],['michelle','Akte Hufspur'],['casino','Grand Latten Casino'],['doener','Taube Döner'],['freistoss','Freistoss'],['show','Latte or No Latte']
+    ['spray','Sprayen und abhauen'],['sevderus','Fünf Prüfungen'],['michelle','Akte Hufspur'],['casino','Casino'],['doener','Taube Döner'],['freistoss','Freistoss'],['show','Latte or No Latte'],['wirzqueerli','Latte, bitte!'],['alp','Alpabzug']
   ];
   const home=document.getElementById('home'),hier=location.pathname.split('/').filter(k=>k&&k!=='index.html').pop();
   const css=document.createElement('style');
@@ -84,16 +84,21 @@
     header{position:sticky;top:0;background:#fff9eb;display:flex;align-items:center;justify-content:space-between;z-index:1;padding:9px 0 11px}
     header button{background:#e6ede8;border-radius:14px;padding:0 12px}
     h2{font-size:21px;letter-spacing:-.65px;margin:0 5px}
-    section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-    section a{border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(46px,calc((100dvh - 305px)/4),110px) 36px;gap:0;
-      background:#142b43;color:#fff;overflow:hidden;text-align:center;border:2px solid #142b43;box-shadow:0 2px #061a30;font-size:clamp(11px,3.08vw,13px);text-wrap:balance}
-    section img{width:100%;height:100%;object-fit:cover;object-position:50% 69%}
-    section b{padding:0 1px;line-height:1.08;overflow-wrap:anywhere}@media(max-width:375px){section{gap:5px}dialog{padding-inline:7px}section a{font-size:10.5px}}
-    section a[aria-current],section a:hover{background:#ffc854;color:#362513}
-
-
-    @media(min-width:660px){dialog{width:min(960px,calc(100vw - 24px))}section{grid-template-columns:repeat(4,minmax(0,1fr))}section a{grid-template-rows:clamp(50px,calc((100dvh - 314px)/4),150px) 35px}}
-    @media(min-width:610px) and (max-height:560px){section{grid-template-columns:repeat(8,minmax(0,1fr))}section a{grid-template-rows:clamp(35px,calc((100dvh - 170px)/2),80px) 34px;font-size:11px}}
+    section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    section a{border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 30px;gap:0;height:clamp(66px,calc((100dvh - 154px)/7),118px);
+      background:#142b43;color:#fff;overflow:hidden;text-align:center;border:2px solid #142b43;box-shadow:0 2px #061a30;font-size:clamp(11px,3.05vw,13px);text-wrap:balance}
+    section img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 60%}
+    section b{padding:0 2px;line-height:1.08;overflow-wrap:anywhere}
+    section a[aria-current],section a:hover,section a:focus-visible{background:#ffc854;color:#362513;border-color:#ffc854}
+    @media(min-width:650px) and (orientation:landscape){
+      dialog{width:min(1100px,calc(100vw - 24px))}
+      section{grid-template-columns:repeat(7,minmax(0,1fr))}
+      section a{height:clamp(66px,calc((100dvh - 128px)/3),210px);font-size:clamp(11px,1.4vw,13px)}}
+section img[src$="jade.jpg"],section img[src$="jadefall.jpg"],section img[src$="kanzlei.jpg"]{object-position:50% 69%}
+section img[src$="gaggi.jpg"],section img[src$="rohr.jpg"],section img[src$="michelle.jpg"],section img[src$="show.jpg"]{object-position:50% 45%}
+section img[src$="knast.jpg"],section img[src$="angry.jpg"],section img[src$="casino.jpg"],section img[src$="doener.jpg"]{object-position:50% 61%}
+section img[src$="freistoss.jpg"]{object-position:50% 78%}
+section img[src$="wirzqueerli.jpg"],section img[src$="sevderus.jpg"]{object-position:50% 39%}
   </style>
   <nav aria-label="Spielnavigation"><a href="../" aria-label="Zurück zur Stadt">${pfeil}Zurück</a><button aria-haspopup="dialog">${pad}Spiele</button></nav>
   <dialog aria-labelledby="lm-titel"><header><h2 id="lm-titel">Spielhalle</h2><button>${pfeil}Zurück</button></header><section></section></dialog>`;

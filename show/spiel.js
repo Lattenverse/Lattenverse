@@ -19,11 +19,51 @@ const $=k=>document.getElementById(k),fmt=n=>Math.round(n).toLocaleString('de-CH
 const BLUETE="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-13 -13 26 26'%3E%3Cg fill='%233ac85a' stroke='%230a2a14' stroke-width='1.500'%3E%3Cpath id='a' d='M0 3C-3-3-3-8 0-12 3-8 3-3 0 3Z'/%3E%3Cuse href='%23a' transform='rotate(48)'/%3E%3Cuse href='%23a' transform='rotate(-48)'/%3E%3Cuse href='%23a' transform='rotate(96) scale(.8)'/%3E%3Cuse href='%23a' transform='rotate(-96) scale(.8)'/%3E%3C/g%3E%3Cpath d='M0 2V11' stroke='%230a2a14' stroke-width='2.500'/%3E%3C/svg%3E";
 const BLATT=new Image;BLATT.src=BLUETE;
 // ===== Kasse: Die Stadt führt den Bestand, casino.d ist die Differenz seither. casino.w sagt der Stadt, woher sie kommt. =====
-const lies=(k,d)=>{try{return JSON.parse(localStorage[k]||'null')||d}catch{return d}},schreib=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
-const buche=n=>{const a=lies('casino',{});a.v=1;a.d=(+a.d||0)+n;a.w='Show';schreib('casino',a)},konto=()=>max(0,Math.floor((lies('stadt',null)?.blu||0)+(+lies('casino',{}).d||0)+1e-6)),stufe=()=>lies('stadt',null)?.geb?.tv?.lv||1;
-const D={v:1,best:0,n:0,e:0,...lies('show',{})},merke=()=>schreib('show',D);
-// Die laufende Sendung wird nach jedem Schritt gesichert. Neu laden ändert nichts am Inhalt der Becher.
-let S=lies('show-lauf',null);if(!(S?.a?.length===SHOW.N))S=null;const sichern=()=>{if(S)schreib('show-lauf',S);else try{delete localStorage['show-lauf']}catch{}};
+const lies=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const konto=()=>max(0,Math.floor((lies('stadt',null)?.blu||0)+(+lies('casino',{}).d||0)+1e-6)),stufe=()=>lies('stadt',null)?.geb?.tv?.lv||1;
+const D={v:1,best:0,n:0,e:0,...lies('show',{})};
+let S=lies('show-lauf',null),stand=S?JSON.stringify(S):null,gesperrt=false;
+if(!Array.isArray(S?.a)||S.a.length!==SHOW.N)S=null;
+function fehler(text){
+ fenster('<h2>'+text+'</h2><div class="btns"><button id="neuLaden" class="gross">Neu laden</button></div>','schmal');
+ kl('neuLaden',()=>location.reload());return false
+}
+function aktuell(){
+ try{if(localStorage.getItem('show-lauf')===stand)return true}catch{return fehler('Speicher gesperrt')}
+ return fehler('Runde in anderem Tab')
+}
+function sichern(){
+ if(!aktuell())return false;
+ try{const neu=JSON.stringify(S);localStorage.setItem('show-lauf',neu);stand=neu;return true}
+ catch{return fehler('Speicher voll')}
+}
+// Zwei Fenster dürfen dieselbe Sendung nur einmal abrechnen.
+async function einzeln(fn){
+ if(gesperrt)return;gesperrt=true;
+ try{if(navigator.locks)await navigator.locks.request('show-lauf',fn);else fn()}
+ finally{gesperrt=false}
+}
+function buchen(n,neu,daten){
+ if(!aktuell())return false;
+ try{
+  const k=JSON.parse(localStorage.getItem('casino')||'{}'),delta=Number(k.d??0);
+  if(!Number.isFinite(delta)||!Number.isSafeInteger(n))return fehler('Kasse prüfen');
+  k.v=1;k.d=delta+n;k.w='Show';
+  const vor=localStorage.getItem('show'),lauf=neu?JSON.stringify(neu):null;
+  // Erst den Platz für den Spielstand sichern, bei Fehlern die letzte Runde behalten.
+  try{
+   localStorage.setItem('show',JSON.stringify(daten));
+   if(lauf)localStorage.setItem('show-lauf',lauf);else localStorage.removeItem('show-lauf');
+   localStorage.setItem('casino',JSON.stringify(k))
+  }catch(e){
+   if(stand===null)localStorage.removeItem('show-lauf');
+   if(vor===null)localStorage.removeItem('show');else localStorage.setItem('show',vor);
+   if(stand!==null)localStorage.setItem('show-lauf',stand);
+   throw e
+  }
+  Object.assign(D,daten);stand=lauf;return true
+ }catch{return fehler('Speicher prüfen')}
+}
 const WAHL=()=>SHOW.EINSAETZE.filter(e=>e<=SHOW.hoechst(stufe()));
 // ===== Ton =====
 let ton=true;try{ton=localStorage.lattesound!=='off'}catch{}let ac=null,mg=null,mu=null,ku=null,leise=.5;
@@ -59,23 +99,50 @@ const karte=(i,l)=>{const w=Z.sp,h=(Z.y1-Z.y0)/10-3.500,r=min(9,h/2.600),hoch=i>
 let ph='heim',f=0,offenB=null,wort='',wortT=0,wand={s:0,z:0},teile=[],ruckel=0,laune={m:0,h:3,i:0},jubel=0,einE=0;
 const sage=s=>{wort=s;wortT=0},wahl=l=>l[Math.floor(Math.random()*l.length)],geh=p=>{ph=p;f=0;pult()};
 const regen=n=>{for(let i=0;i<(RM?n/5:n);i++)teile.push({x:Math.random()*W,y:-20-Math.random()*HH*.4,vx:(Math.random()-.5)*50,vy:120+Math.random()*190,r:Math.random()*6,k:i%3?0:['#ffd24a','#ff4ad0','#4ae0ff'][i%9/3],l:4,t:0,s:8+Math.random()*9})};
-function pult(){const p=$('pult'),an=(h,...l)=>{p.innerHTML=h;p.hidden=false;[...p.querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{audio();l[i]()})};p.hidden=true;document.body.classList.toggle('spielt',ph!=='heim'&&ph!=='ende');$('kasse').innerHTML='<img alt="Blüten" src="'+BLUETE+'"> '+fmt(konto());if(!S||offen())return;p.style.gridTemplateColumns='';
- if(ph==='angebot'){const m=!S.feil;if(!m)p.style.gridTemplateColumns='1fr 1fr';an('<button class="ja">LATTE!</button>'+(m?'<button class="mehr">Mehr!</button>':'')+'<button class="nein">NO LATTE!</button>',annehmen,...(m?[mehr]:[]),weiter)}
+function pult(){const p=$('pult'),an=(h,...l)=>{p.innerHTML=h;p.hidden=false;[...p.querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{if(gesperrt||p.hidden||!b.isConnected)return;audio();l[i]()})};p.hidden=true;
+ const live=S&&ph!=='heim'&&ph!=='ende';
+ $('mitte').innerHTML=live?'<span>'+min(S.r+1,SHOW.RUNDEN.length)+' / 8</span><i style="--fort:'+((S.auf.length+(S.eigen>=0?1:0))*100/19)+'%"></i>':'';
+ $('pause').disabled=offen();document.body.classList.toggle('spielt',ph!=='heim'&&ph!=='ende');$('kasse').innerHTML='<img alt="Blüten" src="'+BLUETE+'"> '+fmt(konto());if(!S||offen())return;p.style.gridTemplateColumns='';
+ if(ph==='angebot'){const m=!S.feil;if(!m)p.style.gridTemplateColumns='1fr 1fr';an('<button class="ja">Nehmen<small>+'+fmt(S.an)+'</small></button>'+(m?'<button class="mehr">Mehr!</button>':'')+'<button class="nein">Weiter</button>',annehmen,...(m?[mehr]:[]),weiter)}
  else if(ph==='tausch'){p.style.gridTemplateColumns='1fr 1fr';an('<button class="mehr" style="font-size:19px">Behalten</button><button class="ja">Tauschen</button>',()=>letzter(0),()=>letzter(1))}}
-function start(E){if(konto()<E)return;audio();buche(-E);D.e=E;D.n++;merke();S=SHOW.neu(E);sichern();zu();SND.wahl();wand={s:0,z:0};laune={m:0,h:3,i:0};sage('Welcher Becher ist deiner?');geh('eigen')}
-function tippe(b){if(ph==='auf'){if(f<offenB.l*.62)f=offenB.l*.62;return}if(!S||b<0||S.auf.includes(b))return;if(ph==='eigen'){S.eigen=b;sichern();SND.wahl();laune.i=1;sage('Nummer '+(b+1)+'! Jetzt '+SHOW.RUNDEN[0]+' andere öffnen.');geh('oeffnen');return}
- if(ph!=='oeffnen')return;if(b===S.eigen){sage('Finger weg, das ist deiner!');SND.nein();return}S.auf.push(b);const n=SHOW.zu(S).length;offenB={b,i:S.a[b],l:n<7?1.900:n<12?1.500:1.150};sichern();SND.wirbel(offenB.l*.45);offenB.p=0;geh('auf')}
+function start(E){
+ if(!['heim','ende'].includes(ph)||!WAHL().includes(E))return;
+ audio();einzeln(()=>{
+ if(!aktuell())return;
+ if(konto()<E)return heim();
+ wahlFokus=-1;const neu=SHOW.neu(E);
+ if(!buchen(-E,neu,{...D,e:E,n:D.n+1}))return;
+ S=neu;zu();SND.wahl();wand={s:0,z:0};laune={m:0,h:3,i:0};sage('Dein Glücksbecher?');geh('eigen')})}
+function tippe(b){if(ph==='auf'){if(f<offenB.l*.62)f=offenB.l*.62;return}if(gesperrt||!S||b<0||b>=SHOW.N||S.auf.includes(b))return;if(ph==='eigen'){S.eigen=b;if(!sichern())return;SND.wahl();laune.i=1;sage('Deiner ist die '+(b+1)+'!');geh('oeffnen');return}
+ if(ph!=='oeffnen')return;if(b===S.eigen){sage('Deiner!');SND.nein();return}S.auf.push(b);const n=SHOW.zu(S).length;offenB={b,i:S.a[b],l:n<7?1.900:n<12?1.500:1.150};if(!sichern())return;SND.wirbel(offenB.l*.45);offenB.p=0;geh('auf')}
 const GUT=['Weg mit dem Kleingeld!','Perfekt!','Den brauchte niemand.','Läuft bei dir!','Schaumfrei!'],SCHL=['Autsch!','Oh nein …','Das tut weh.','Der Hai grinst.','Verschüttet!'];
 function aufDeck(){const i=offenB.i,gut=i<10;offenB.p=1;SND.plopp();const [x,y]=mitte();for(let k=0;k<18;k++)teile.push({x,y:y-30,vx:(Math.random()-.5)*300,vy:-90-Math.random()*220,k:k%2?'#c8905a':'#fff3dc',l:.9,t:0,s:3+Math.random()*4,g:520});gut?SND.gut():SND.schlecht();laune={m:gut?1:2,h:gut?2:1,i:gut?1:2};if(gut)jubel=1;ruckel=i>16?.35:0;sage(gut?wahl(GUT):i===19?'Das war der grösste!':wahl(SCHL))}
 function nachAuf(){offenB=null;laune={m:0,h:3,i:0};const n=SHOW.offenIn(S);if(n>0){sage('Noch '+n+'.');geh('oeffnen')}else{laune.h=0;laune.m=3;sage(wahl(['Der Hai ruft an!','Telefon!','Moment, die Leitung …']));SND.telefon();geh('ring')}}
 function bieten(neu=1){if(neu){S.an=SHOW.angebot(S);sichern()}SND.angebot();wand={s:0,z:S.an};laune={m:3,h:0,i:0};sage(S.an>=S.E*1.500?'Das ist viel Latte!':S.an>=S.E?'Mehr als dein Einsatz.':wahl(['Latte or no Latte?','Was sagst du?','Nimmst du das?']));geh('angebot')}
-function mehr(){S.feil=1;const r=SHOW.feilschen(S);if(r.n){S.an=r.n;sichern();wand={s:wand.z,z:r.n};laune={m:1,h:1,i:1};SND.gut();jubel=1;sage(r.ja?'Der Hai legt drauf!':'Mehr gibt es nicht.');geh('angebot')}else{S.an=0;S.boese=1;S.weg=1;sichern();SND.auflegen();laune={m:2,h:2,i:2};wand={s:0,z:0};ruckel=.4;sage('Aufgelegt! Er ist beleidigt.');geh('beleidigt')}}
-function weiter(){SND.nein();laune={m:1,h:2,i:3};jubel=1;wand={s:0,z:0};S.an=0;S.weg=0;S.r++;sichern();if(S.r>=SHOW.RUNDEN.length){sage('Letzter Becher. Tauschen?');geh('tausch')}else{const n=SHOW.offenIn(S);sage('NO LATTE! Noch '+n+' öffnen.');geh('oeffnen')}}
-function annehmen(){const n=S.an;SND.feier();jubel=1;laune={m:1,h:2,i:1};regen(90);S.deal=n;zahlen(n);sage('LATTE! '+fmt(n)+' gehören dir.');geh('deal')}
-function zahlen(n){buche(n);S.fertig=n;try{delete localStorage['show-lauf']}catch{}if(n>D.best)D.best=n;merke()}
-function letzter(t){if(t){const [a]=SHOW.zu(S).filter(b=>b!==S.eigen);S.eigen=a;sage('Getauscht! Nummer '+(a+1)+'.');SND.wahl()}else sage('Nerven wie Drahtseile.');zahlen(SHOW.wert(S.a[S.eigen],S.E));laune.m=3;offenB={b:S.eigen,i:S.a[S.eigen],l:2.600,ich:1,p:0};SND.wirbel(1.200);geh('auf')}
+function mehr(){S.feil=1;const r=SHOW.feilschen(S);if(r.n){S.an=r.n;if(!sichern())return;wand={s:wand.z,z:r.n};laune={m:1,h:1,i:1};SND.gut();jubel=1;sage(r.ja?'Der Hai legt drauf!':'Mehr gibt es nicht.');geh('angebot')}else{S.an=0;S.boese=1;S.weg=1;if(!sichern())return;SND.auflegen();laune={m:2,h:2,i:2};wand={s:0,z:0};ruckel=.4;sage('Aufgelegt! Er ist beleidigt.');geh('beleidigt')}}
+function weiter(){SND.nein();laune={m:1,h:2,i:3};jubel=1;wand={s:0,z:0};S.an=0;S.weg=0;S.r++;if(!sichern())return;if(S.r>=SHOW.RUNDEN.length){sage('Letzter Becher. Tauschen?');geh('tausch')}else{const n=SHOW.offenIn(S);sage('NO LATTE! Noch '+n+' öffnen.');geh('oeffnen')}}
+function zahlen(n){
+ if(S.fertig!==undefined||!Number.isSafeInteger(n)||n<0)return false;
+ const d={...D,best:max(D.best,n),bilanz:(D.bilanz||0)+n-S.E,gespielt:(D.gespielt||0)+1,
+  siege:(D.siege||0)+(n>S.E?1:0),serie:n>S.E?(D.serie||0)+1:0};
+ d.reihe=max(d.serie,D.reihe||0);
+ if(!buchen(n,null,d))return false;
+ S.fertig=n;return true
+}
+function annehmen(){einzeln(()=>{
+ if(ph!=='angebot'||!S.an||!zahlen(S.an))return;
+ S.deal=S.an;SND.feier();jubel=1;laune={m:1,h:2,i:1};regen(90);sage('Abgemacht!');geh('deal')
+})}
+function letzter(t){einzeln(()=>{
+ if(ph!=='tausch')return;
+ const w=t?SHOW.zu(S).find(b=>b!==S.eigen):S.eigen;
+ if(!zahlen(SHOW.wert(S.a[w],S.E)))return;
+ if(t){S.eigen=w;sage('Getauscht! Nummer '+(w+1)+'.');SND.wahl()}else sage('Nerven wie Drahtseile.');
+ laune.m=3;offenB={b:w,i:S.a[w],l:2.600,ich:1,p:0};SND.wirbel(1.200);geh('auf')
+})}
+let wahlFokus=-1;
 const mitte=()=>[Z.gx+Z.gw/2,(Z.y0+Z.y1)/2];
-function schritt(dt){t+=dt;f+=dt;wortT+=dt;ruckel=max(0,ruckel-dt);jubel=max(0,jubel-dt*.45);wand.s+=(wand.z-wand.s)*min(1,dt*5);leise=ph==='angebot'||ph==='ring'?.18:.5;for(const q of teile){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.g)q.vy+=q.g*dt}teile=teile.filter(q=>q.t<q.l&&q.y<HH+30);if(offen())return;
+function schritt(dt){if(offen()&&ph!=='heim'&&ph!=='ende')return;t+=dt;f+=dt;wortT+=dt;ruckel=max(0,ruckel-dt);jubel=max(0,jubel-dt*.45);wand.s+=(wand.z-wand.s)*min(1,dt*5);leise=ph==='angebot'||ph==='ring'?.18:.5;for(const q of teile){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.g)q.vy+=q.g*dt}teile=teile.filter(q=>q.t<q.l&&q.y<HH+30);if(offen())return;
  if(ph==='auf'){if(!offenB.p&&f>offenB.l*.45)aufDeck();if(f>offenB.l){if(offenB.ich){offenB=null;schluss()}else nachAuf()}}
  else if(ph==='ring'&&f>1.450)bieten();else if(ph==='beleidigt'&&f>1.600)weiter();
  else if(ph==='deal'&&f>1.900){offenB={b:S.eigen,i:S.a[S.eigen],l:2.200,ich:1,p:0};SND.wirbel(.9);sage('Und in deinem Becher …');geh('auf')}}
@@ -86,42 +153,62 @@ function zeichne(){c.setTransform(K,0,0,K,0,0);c.globalAlpha=1;c.drawImage(buehn
  // LED-Wand
  {const lw=wide?w*.5:min(178,W*.46),lh=wide?112:92*klein,x=w/2-lw/2-(wide?0:4),y=wide?64:56;rr(x-6,y-6,lw+12,lh+12,12,INK);rr(x-3.500,y-3.500,lw+7,lh+7,10,'#3a2a6a');rr(x,y,lw,lh,7,lin(x,y,x,y+lh,'#1a0640','#3a0f7a'));for(let i=0;i<22;i++){const u=i/22,q=(u*2*(lw+lh)),p=q<lw?[x+q,y-2]:q<lw+lh?[x+lw+2,y+q-lw]:q<2*lw+lh?[x+lw-(q-lw-lh),y+lh+2]:[x-2,y+lh-(q-2*lw-lh)];const an=RM||(i+Math.floor(t*6))%3===0;el(...p,2.600,2.600,an?'#fffbe0':'#8a6a1a');if(an)glow(...p,8,'#ffd24a',.8)}
   const cx=x+lw/2;if(ph==='ring'){at(cx+(RM?0:sin(t*46)*3),y+lh*.5,lh/92*1.050,()=>{c.rotate(RM?0:sin(t*40)*.12);pa('M-34,-8 Q-34,-26 0,-26 Q34,-26 34,-8 L20,-4 Q18,-13 0,-13 Q-18,-13 -20,-4Z','#ff3a50',INK,3);pa('M-24,26 L-16,-5 L16,-5 L24,26Z','#ff3a50',INK,3);el(0,11,9,9,INK);el(0,11,6.500,6.500,'#fff')})}
-  else if(ph==='angebot'||ph==='deal'){txt(ph==='deal'?'LATTE!':'DER HAI BIETET',cx,y+lh*.2,passt(ph==='deal'?'LATTE!':'DER HAI BIETET',lw-20,17),'#ffb0ec');const s=fmt(ph==='deal'?S.deal:abs(wand.z-wand.s)<1?wand.z:wand.s);txt(s,cx,y+lh*.57,passt(s,lw-24,44)*(1+max(0,.25-f)*.8),'#ffe27a',4);if(BLATT.complete)c.drawImage(BLATT,cx-9,y+lh*.77,18,18)}
+  else if(ph==='angebot'||ph==='deal'){txt(ph==='deal'?'LATTE!':'DER HAI BIETET',cx,y+lh*.2,passt(ph==='deal'?'LATTE!':'DER HAI BIETET',lw-20,17),'#ffb0ec');const s=fmt(ph==='deal'?S.deal:S.an);txt(s,cx,y+lh*.57,passt(s,lw-32,38)*(RM?1:1+max(0,.25-f)*.45),'#ffe27a',4);}
   else if(ph==='tausch'){txt('TAUSCHEN?',cx,y+lh*.5,passt('TAUSCHEN?',lw-20,30),'#ffe27a',4)}
   else{txt('LATTE',cx,y+lh*.28,passt('LATTE',lw*.62,36),'#ff4a5e',4);txt('OR',cx,y+lh*.53,13,'#fff',2);txt('NO LATTE',cx,y+lh*.76,passt('NO LATTE',lw*.8,30),'#4ae0ff',4)}}
  // Der Hai in der Regie
  {const hw=wide?98:76*klein,hh=wide?138:112*klein,x=w-hw-(wide?14:10),y=wide?70:58,an=ph==='ring'||ph==='angebot'||ph==='beleidigt';if(an)glow(x+hw/2,y+hh/2,hw*1.200,ph==='beleidigt'?'#ff3a3a':'#ffd24a',.5+.3*sin(t*9));rr(x-5,y-5,hw+10,hh+10,12,INK);rr(x-2.500,y-2.500,hw+5,hh+5,10,an?'#ffd24a':'#5a4a8a');c.save();c.beginPath();c.roundRect(x,y,hw,hh,8);c.clip();c.fillStyle=lin(0,y,0,y+hh,'#2a4a7a','#0c1a3a');c.fillRect(x,y,hw,hh);for(let i=0;i<4;i++)rr(x+hw*.1+i*hw*.22,y+hh*.12,hw*.15,hh*.2,2,i%2?'#5af0c8':'#ffb04a');c.translate(x+hw/2+(ph==='beleidigt'&&!RM?sin(t*40)*2:0),y+hh*1.420+(RM?0:sin(t*2.200)*1.500));figur(1,laune.h,hh*1.180);c.restore();rr(x,y+hh-17*klein,hw,17*klein,0,'#160a2ed0');txt('DER HAI',x+hw/2,y+hh-8*klein,11*klein,'#ffe27a');pa(`M${x+5},${y+hh*.5} L${x+hw*.35},${y+3}`,null,'#ffffff28',7)}
  // Moderator und Kandidat
- {const h=(wide?150:116)*klein/(wide?1.250:1),hu=q=>RM?0:abs(sin(t*q))*jubel*10,mx=wide?w*.2:w*.165,ix=wide?w*.62:w*.6;for(const x of [mx,ix])el(x,b+13,h*.28,6,'#0006');
+ {const h=(wide?150:116)*klein/(wide?1.250:1),hu=q=>RM?0:abs(sin(t*q))*jubel*10,mx=wide?w*.2:w*.165,ix=wide?w*.765:w*.735;for(const x of [mx,ix])el(x,b+13,h*.28,6,'#0006');
   // Pult mit rotem Knopf
   at(mx,b+13-hu(9),1,()=>{if(!RM)c.rotate(sin(t*2.200)*.02);figur(0,laune.m,h)});at(ix,b+13-hu(10.500),1,()=>ich(laune.i,h));
-  if(wort&&wortT<6||ph==='angebot'||ph==='eigen'){const z=wide?15:13.500;c.font='800 '+z+'px '+UI;const max_=wide?w*.36:W*.4,l=[];let q='';for(const v of wort.split(' ')){if(q&&c.measureText(q+' '+v).width>max_){l.push(q);q=v}else q=q?q+' '+v:v}l.push(q);const bw=max(...l.map(s=>c.measureText(s).width))+20,bh=l.length*(z+3)+13,x=mx+h*.26,y=b+13-h*(wide?.62:.5)-bh/2,u=min(1,wortT*7);c.save();c.translate(x,y+bh/2);c.scale(u,u);c.translate(-x,-y-bh/2);pa(`M${x-9},${y+bh*.55} L${x+4},${y+bh*.3} L${x+4},${y+bh*.72}Z`,'#fff',INK,2.500);rr(x-2.500,y-2.500,bw+5,bh+5,13,INK);rr(x,y,bw,bh,11,'#fff');pa(`M${x-6},${y+bh*.54} L${x+4},${y+bh*.36} L${x+4},${y+bh*.66}Z`,'#fff');l.forEach((s,i)=>{c.font='800 '+z+'px '+UI;c.textAlign='left';c.textBaseline='middle';c.fillStyle='#2a1250';c.fillText(s,x+10,y+7+(i+.5)*(z+3))});c.restore()}}
+  if(wort&&(wortT<3.6||ph==='angebot'||ph==='eigen')&&ph!=='heim'){const z=wide?14:13;c.font='800 '+z+'px '+UI;const max_=max(78,ix-mx-h*.63-25),l=[];let q='';for(const v of wort.split(' ')){if(q&&c.measureText(q+' '+v).width>max_){l.push(q);q=v}else q=q?q+' '+v:v}l.push(q);const bw=max(...l.map(s=>c.measureText(s).width))+20,bh=l.length*(z+3)+13,x=(mx+ix-bw)/2,y=b+13-h*.46-bh/2,u=RM?1:.82+min(1,wortT*8)*.18;c.save();c.translate(x,y+bh/2);c.scale(u,u);c.translate(-x,-y-bh/2);pa(`M${x-9},${y+bh*.55} L${x+4},${y+bh*.3} L${x+4},${y+bh*.72}Z`,'#fff',INK,2.500);rr(x-2.500,y-2.500,bw+5,bh+5,13,INK);rr(x,y,bw,bh,11,'#fff');pa(`M${x-6},${y+bh*.54} L${x+4},${y+bh*.36} L${x+4},${y+bh*.66}Z`,'#fff');l.forEach((s,i)=>{c.font='800 '+z+'px '+UI;c.textAlign='left';c.textBaseline='middle';c.fillStyle='#2a1250';c.fillText(s,x+10,y+7+(i+.5)*(z+3))});c.restore()}}
  // Publikum von hinten
  {const n=Math.ceil(w/27),y=wide?HH-2:Z.sh+3;for(let i=0;i<=n;i++){const x=i*27+(hash(i)-.5)*8,h=(hash(i+9)*7)+(RM?0:abs(sin(t*(5+hash(i)*4)+i))*jubel*13),k=['#1c0c3a','#24104a','#1a0a34'][i%3];if(jubel>.2&&i%2)for(const s of [-1,1])ln(k,6,x+s*8,y-6-h,x+s*13,y-30-h);el(x,y-9-h,11,12,k);el(x-1,y-13-h,9,7,'#ffffff10');rr(x-14,y-3-h,28,20,8,k)}}c.restore();
  if(S&&ph!=='heim'){
   for(let i=0;i<20;i++){const q=S.a.indexOf(i),weg=S.auf.includes(q)&&!(offenB&&offenB.b===q&&!offenB.p)||ph==='ende',j=i%10,h=(Z.y1-Z.y0)/10,x=i<10?Z.xl:Z.xr,y=Z.y0+j*h,im=karte(i,weg);c.drawImage(im,x,y,im.w,im.h);if(offenB?.p&&offenB.i===i){const u=1-(f-offenB.l*.45)/(offenB.l*.55);c.globalAlpha=max(0,u);rr(x-2,y-2,Z.sp+4,h+1,9,'#ffffffb0');c.globalAlpha=1}}
-  for(let q=0;q<20;q++){const [x,y,s]=zelle(q);if(offenB?.b===q&&!offenB.ich)continue;if(S.auf.includes(q)){el(x,y+20*s,17*s,5*s,'#ffffff14');const v=fmt(SHOW.wert(S.a[q],S.E));txt(v,x,y+4*s,passt(v,48*s,13*s),'#6a58a0');continue}if(q===S.eigen){if(offenB?.ich)continue;el(x,y+4*s,28*s,30*s,'#ffd24a30');glow(x,y,46*s,'#ffd24a',.5+.2*sin(t*3))}el(x,y+27*s,20*s,5*s,'#0007');const wa=(ph==='eigen'||ph==='oeffnen'&&q!==S.eigen)&&!RM?sin(t*3+q*1.300)*1.500:0;const im=becherBild(q+1,q===S.eigen);stamp(im,x,y+wa,s*.92)}
+  for(let q=0;q<20;q++){const [x,y,s]=zelle(q);if(q===wahlFokus&&['eigen','oeffnen'].includes(ph))rr(x-s*28,y-s*31,s*56,s*64,11,'#6cfff680');if(offenB?.b===q&&!offenB.ich)continue;if(S.auf.includes(q)){el(x,y+20*s,17*s,5*s,'#ffffff14');const v=fmt(SHOW.wert(S.a[q],S.E));txt(v,x,y+4*s,passt(v,48*s,13*s),'#6a58a0');continue}if(q===S.eigen){if(offenB?.ich)continue;el(x,y+4*s,28*s,30*s,'#ffd24a30');glow(x,y,46*s,'#ffd24a',.5+.2*sin(t*3))}el(x,y+27*s,20*s,5*s,'#0007');const wa=(ph==='eigen'||ph==='oeffnen'&&q!==S.eigen)&&!RM?sin(t*3+q*1.300)*1.500:0;const im=becherBild(q+1,q===S.eigen);stamp(im,x,y+wa,s*.92)}
   // Unten: was zu tun ist
   const ux=Z.gx+Z.gw/2,uy=HH-Z.u/2-(wide?-2:4);const T_={eigen:'Becher wählen',oeffnen:SHOW.offenIn(S)>1?'Noch '+SHOW.offenIn(S)+' öffnen':'Noch einen öffnen',ring:'Anruf …',beleidigt:'Tuut … tuut …'}[ph];if(T_){const z=wide?20:22;c.font=z+'px '+FONT;const bw=c.measureText(T_).width+40;rr(ux-bw/2-3,uy-24,bw+6,48,24,INK);rr(ux-bw/2,uy-21,bw,42,21,lin(0,uy-21,0,uy+21,'#a04af0','#5a1ea8'));txt(T_,ux,uy+1,z,'#fff',2.500)}
   if(offenB){const [x0,y0,s0]=zelle(offenB.b),[mx,my]=mitte(),u=min(1,f/.28),e=1-(1-u)**3,zurueck=clamp((f-offenB.l+.22)/.22,0,1),q=e*(offenB.ich?1:1-zurueck),s=mix(s0*.92,wide?2.300:2.500,q),x=mix(x0,mx,q),y=mix(y0,my,q);c.globalAlpha=q*.72;rr(wide?Z.sw:0,wide?0:Z.sh,wide?W-Z.sw:W,HH,0,'#0c0420');c.globalAlpha=1;const p=offenB.p?clamp((f-offenB.l*.45)/.3,0,1):0;if(p){const gut=offenB.ich?offenB.i>=14:offenB.i<10;for(let i=0;i<12;i++){const a=i*TAU/12+t*.5;c.globalAlpha=.3*p*(1-zurueck);pa(`M${x},${y} L${x+cos(a-.12)*260},${y+sin(a-.12)*260} L${x+cos(a+.12)*260},${y+sin(a+.12)*260}Z`,gut?'#5af0a0':'#ff4a6a')}c.globalAlpha=1}
    const wk=!offenB.p&&!RM?sin(t*52)*min(1,f*2)*.05:0;c.save();c.translate(x,y+(p?14*s*.4*p:0));c.rotate(wk);stamp(becherBild(offenB.b+1,offenB.b===S.eigen),0,0,s);c.restore();if(p){const v=fmt(SHOW.wert(offenB.i,S.E)),z=passt(v,Z.gw*1.250,74)*(p<1?.5+p*.7:1.200-min(.2,(f-offenB.l*.45-.3)*1.500)),k=1-zurueck;c.globalAlpha=k;txt(v,x,y-62*s*.36,z,offenB.i<10?'#8ae8ff':'#ffd24a',8);c.globalAlpha=1}}}
  for(const q of teile){c.globalAlpha=min(1,(q.l-q.t)*2);if(q.k===0){c.save();c.translate(q.x,q.y);c.rotate(q.r+q.t*2);if(BLATT.complete)c.drawImage(BLATT,-q.s,-q.s,q.s*2,q.s*2);c.restore()}else if(q.g)el(q.x,q.y,q.s,q.s,q.k);else{c.save();c.translate(q.x,q.y);c.rotate(q.r+q.t*7);rr(-5,-3,10,6,1,q.k);c.restore()}c.globalAlpha=1}}
 // ===== Bedienung =====
-cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(offen()||!S)return;const x=e.clientX*W/innerWidth,y=e.clientY*HH/innerHeight,cw=Z.gw/Z.n,ch=(Z.y1-Z.y0)/Z.m,i=Math.floor((x-Z.gx)/cw),j=Math.floor((y-Z.y0)/ch);if(ph==='auf')return tippe(0);tippe(i>=0&&i<Z.n&&j>=0&&j<Z.m?j*Z.n+i:-1)},{passive:false});
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='Escape'&&S&&ph!=='heim'&&!offen())pause()});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(offen()||!S)return;const x=e.clientX*W/innerWidth,y=e.clientY*HH/innerHeight,cw=Z.gw/Z.n,ch=(Z.y1-Z.y0)/Z.m,i=Math.floor((x-Z.gx)/cw),j=Math.floor((y-Z.y0)/ch);if(ph==='auf')return tippe(0);wahlFokus=-1;tippe(i>=0&&i<Z.n&&j>=0&&j<Z.m?j*Z.n+i:-1)},{passive:false});
+addEventListener('keydown',e=>{
+ if(e.repeat||!S||ph==='heim'||ph==='ende')return;
+ if(e.key==='Escape'){if($('pW'))zu();else if(!offen())pause();return}
+ if(offen()||!['eigen','oeffnen'].includes(ph)||e.target.closest('button,a'))return;
+ const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-Z.n,ArrowDown:Z.n}[e.key];
+ if(d){e.preventDefault();wahlFokus=wahlFokus<0?0:(wahlFokus+d+SHOW.N)%SHOW.N}
+ if((e.key==='Enter'||e.key===' ')&&wahlFokus>=0){e.preventDefault();audio();tippe(wahlFokus)}
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&S&&!offen()&&!['heim','ende'].includes(ph))pause()
+});
 // ===== Fenster =====
 const box=$('box'),offen=()=>!box.hidden,zu=()=>{box.hidden=true;box.innerHTML='';pult()},kl=(id,fn)=>{const e=$(id);if(e)e.onclick=()=>{audio();SND.klick();fn()}},BI='<img alt="Blüten" src="'+BLUETE+'">';
 function fenster(h,k=''){box.innerHTML='<article class="'+k+'">'+h+'</article>';box.hidden=false;pult()}
-function heim(){S=null;offenB=null;teile=[];wand={s:0,z:0};laune={m:0,h:3,i:0};wort='';geh('heim');const l=WAHL();einE=clamp(l.indexOf(D.e)<0?1:l.indexOf(D.e),0,l.length-1);while(einE>0&&l[einE]>konto())einE--;fenster('<div class="logo">LATTE<i>OR NO LATTE</i></div><div class="eins"><button id="hM" aria-label="Weniger Einsatz">−</button><span>'+BI+'<b id="hE"></b></span><button id="hP" aria-label="Mehr Einsatz">+</button></div><p class="bis">Bis zu <b id="hB"></b></p><div class="btns"><button id="hS" class="gross">Einkaufen</button><button id="hR">Rangliste'+(D.best?'<small>Mein Rekord '+fmt(D.best)+'</small>':'')+'</button></div>','schmal');
- const z=()=>{const E=l[einE];$('hE').textContent=fmt(E);$('hB').textContent=fmt(E*SHOW.M.at(-1));$('hM').disabled=einE<=0;$('hP').disabled=einE>=l.length-1;const zw=konto()<E;$('hS').disabled=zw;$('hS').textContent=zw?'Zu wenig Blüten':'Einkaufen'};z();kl('hM',()=>{einE--;z()});kl('hP',()=>{einE++;z()});$('hS').onclick=()=>start(l[einE]);kl('hR',rang)}
+function heim(){S=null;offenB=null;teile=[];wand={s:0,z:0};laune={m:0,h:3,i:0};wort='';geh('heim');const l=WAHL();einE=clamp(l.indexOf(D.e)<0?1:l.indexOf(D.e),0,l.length-1);while(einE>0&&l[einE]>konto())einE--;fenster('<div class="plakat"><img src="../show.jpg" alt="Latte or No Latte"></div><div class="regie"><h2>Einsatz</h2><div class="eins"><button id="hM" aria-label="Weniger Einsatz">−</button><span>'+BI+'<b id="hE"></b></span><button id="hP" aria-label="Mehr Einsatz">+</button></div><p class="bis">Bis zu <b id="hB"></b></p><div class="btns"><button id="hS" class="gross">Auf Sendung</button><button id="hR">Mein Studio'+(D.best?'<small>Mein Rekord '+fmt(D.best)+'</small>':'')+'</button></div></div>','studio');
+ const z=()=>{const E=l[einE];$('hE').textContent=fmt(E);$('hB').textContent=fmt(E*SHOW.M.at(-1));$('hM').disabled=einE<=0;$('hP').disabled=einE>=l.length-1;const zw=konto()<E;$('hS').disabled=zw;$('hS').textContent=zw?'Zu wenig Blüten':'Auf Sendung'};z();kl('hM',()=>{einE--;z()});kl('hP',()=>{einE++;z()});$('hS').onclick=()=>start(l[einE]);kl('hR',bilanz)}
 function pause(){fenster('<h2>Pause</h2><div class="btns"><button id="pW" class="gross">Weiter</button></div>','schmal');kl('pW',zu)}
 function schluss(){const E=S.E,n=S.fertig,drin=SHOW.wert(S.a[S.eigen],E),d=n-E,deal=S.deal!==undefined;ph='ende';const gut=n>=E;if(gut){regen(n>=E*3?160:70);if(!deal)SND.feier()}else if(!deal)SND.ende();laune={m:gut?1:2,h:gut?2:1,i:gut?1:2};jubel=gut?1:0;
- fenster('<h2>'+(deal?drin<n?'Klug verkauft!':'Verpokert!':n>=E*3?'Sensation!':gut?'Gewonnen!':'Der Hai lacht')+'</h2><div class="zahl">'+fmt(n)+'</div>'+(deal?'<p class="war">Im Becher: <b>'+fmt(drin)+'</b></p>':'')+'<div class="bon"><p><span>Einsatz</span><b>'+fmt(E)+'</b></p><p><span>Bilanz</span><b class="'+(d<0?'minus':'plus')+'">'+(d<0?'−':'+')+fmt(abs(d))+'</b></p></div><div id="lb"></div><div class="btns"><button id="sN" class="gross">Nochmal</button><button id="sH">Einsatz ändern</button></div>','schmal');
- if(n>0)window.BOARD?.result($('lb'),'show','endless',n);const zw=konto()<E;$('sN').disabled=zw;$('sN').onclick=()=>start(E);kl('sH',heim)}
-function rang(){fenster('<h2>Rangliste</h2><div id="lb"></div><div class="btns"><button id="rZ" class="gross">Zurück</button></div>','schmal');window.BOARD?.panel($('lb'),'show','endless');kl('rZ',heim)}
+ fenster('<h2>'+(deal?drin===n?'Gleichstand':drin<n?'Klug verkauft!':'Verpokert!':n===E?'Einsatz zurück':n>=E*3?'Sensation!':gut?'Gewonnen!':'Der Hai lacht')+'</h2><div class="zahl">'+BI+fmt(n)+'</div>'+(deal?'<p class="war">Im Becher: <b>'+fmt(drin)+'</b></p>':'')+'<div class="bon"><p><span>Einsatz</span><b>'+fmt(E)+'</b></p><p><span>Bilanz</span><b class="'+(d<0?'minus':'plus')+'">'+(d<0?'−':'+')+fmt(abs(d))+'</b></p></div>'+(D.serie>1?'<p class="war">'+D.serie+' Gewinne in Folge</p>':'')+'<div class="btns"><button id="sN" class="gross">Nochmal</button><button id="sH">Einsatz ändern</button></div>','schmal');
+ const zw=konto()<E;$('sN').disabled=zw;$('sN').onclick=()=>start(E);kl('sH',heim)}
+function bilanz(){
+ const werte=[['Sendungen',D.gespielt||0],['Gewinne',D.siege||0],['Beste Serie',D.reihe||0],['Höchste Auszahlung',D.best],['Bilanz',D.bilanz||0]];
+ fenster('<h2>Mein Studio</h2><div class="bon">'+werte.map(([k,v])=>'<p><span>'+k+'</span><b>'+fmt(v)+'</b></p>').join('')+'</div><div class="btns"><button id="rZ" class="gross">Zurück</button></div>','schmal');kl('rZ',heim)
+}
 $('pause').onclick=()=>{audio();if(S&&ph!=='heim'&&!offen())pause()};const tonBild=()=>$('ton').setAttribute('aria-pressed',ton);$('ton').onclick=()=>{ton=!ton;try{localStorage.lattesound=ton?'on':'off'}catch{}audio();if(mg)mg.gain.value=ton?.6:0;tonBild();SND.klick()};tonBild();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)ac?.suspend();else ac?.resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)ac?.suspend();else if(ton)ac?.resume()});
 // Eine unterbrochene Sendung geht dort weiter, wo sie aufgehört hat
 function fortsetzen(){box.hidden=true;if(S.eigen<0){sage('Welcher Becher ist deiner?');geh('eigen')}else if(S.r>=SHOW.RUNDEN.length){sage('Letzter Becher. Tauschen?');geh('tausch')}else if(SHOW.offenIn(S)>0){sage('Wir sind zurück!');geh('oeffnen')}else if(S.an)bieten(0);else if(S.weg)geh('beleidigt');else bieten()}
-let lt=0;function bildlauf(n){const dt=min(.05,(n-lt)/1000||0);lt=n;schritt(dt);zeichne();requestAnimationFrame(bildlauf)}
+let lt=0;function bildlauf(n){
+ if(!document.hidden&&(!offen()||!lt||n-lt>=(ph==='ende'&&teile.length?32:90))){
+  const dt=min(offen()?.1:.05,(n-lt)/1000||0);lt=n;schritt(dt);zeichne()
+ }
+ requestAnimationFrame(bildlauf)
+}
+addEventListener('pageshow',e=>{if(e.persisted)aktuell()});
+addEventListener('storage',e=>{if(e.key==='show-lauf')aktuell()});
 addEventListener('resize',flaeche);flaeche();document.fonts.load('20px "Dela Gothic One"').catch(()=>{}).finally(()=>{leereCache();S?fortsetzen():heim();requestAnimationFrame(bildlauf);window.READY=1});
