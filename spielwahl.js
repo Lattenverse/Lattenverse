@@ -159,3 +159,5 @@ section img[src$="wirzqueerli.jpg"],section img[src$="sevderus.jpg"]{object-posi
   einblenden();
   if(history.state?.lmWahl&&!host.hidden)oeffnen();
 })();
+// Meldet, dass hier gerade gespielt wird, damit Freunde es in der Stadt sehen
+if(window.BOARD?.NETZ){const s=document.createElement('script');s.src='../live/live.js';document.head.append(s)}

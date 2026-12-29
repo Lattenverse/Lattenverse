@@ -7,18 +7,20 @@ function lage(){const h=UNTEN-OBEN,b=min(W-16,760);O.quer=W>HH*1.150&&h<420;O.b=
 const ort=i=>[O.kx+(i-2)*KB*1.060,O.ky];
 function stell(sofort){KL.forEach(q=>{const [x,y]=ort(q.i);q.tx=x;q.ty=y-(halt[q.i]&&M.h?KB*.12:0);q.b=KB;if(sofort){q.x=q.tx;q.y=q.ty;q.b0=q.b;q.w=q.tw;q.u=q.auf}})}
 const legen=(k,i)=>{const [x,y]=ort(i);KL=KL.filter(q=>q.i!==i);legKarte(k,x,y,KB,{i,vx:W+40,vy:O.ky-60})};
-function knoepfe(){const m=M.h;einsatzZeig(laeuft||!!m,m?m.E:einsatz());$('los').disabled=laeuft;$('los').textContent=m?'Tauschen':'Geben';$('risiko').hidden=!rz||laeuft||!!m}
+// Bester Gewinn einer Runde zählt für die Rangliste. Beim Verdoppeln erst, wenn genommen wurde.
+let beute=0;const zaehle=()=>{if(beute&&!offen()){const n=beute;beute=0;rekord('hand',n)}};
+function knoepfe(){zaehle();const m=M.h;einsatzZeig(laeuft||!!m,m?m.E:einsatz());$('los').disabled=laeuft;$('los').textContent=m?'Tauschen':'Geben';$('risiko').hidden=!rz||laeuft||!!m}
 async function geben(){if(laeuft||M.h)return;if(!reicht())return;const E=einsatz(),d=REGELN.stapel();laeuft=true;rz=0;fertig=0;zielG=anzG=0;schildT=null;M.h={deck:d.slice(5,10),k:d.slice(0,5),E};merke(-E);halt=[false,false,false,false,false];blattI=-1;KL=KL.map(q=>({...q,tx:-80,auf:q.u,weg:1}));knoepfe();await warte(140);KL=[];
   for(let i=0;i<5;i++){legen(M.h.k[i],i);await warte(110)}await warte(330);blattI=Q.blatt(M.h.k);if(blattI>=0)SND.klein();halt=Q.halten(M.h.k);if(halt.some(x=>x))SND.jeton();stell();laeuft=false;knoepfe()}
 async function tauschen(){const m=M.h;if(laeuft||!m)return;laeuft=true;const E=m.E,neu=m.k.map((k,i)=>halt[i]?k:m.deck.shift()),b=Q.blatt(neu),g=b>=0?Q.PLAN[b][1]*E:0,tausch=halt.map((h,i)=>h?-1:i).filter(i=>i>=0);M.h=null;gewinne(g);merke();knoepfe();blattI=-1;
   KL.forEach(q=>{if(tausch.includes(q.i)){q.tx=-90;q.ty=O.ky+40;q.tw=-.6}});if(tausch.length)SND.wende();await warte(180);for(const i of tausch){legen(neu[i],i);await warte(130)}await warte(tausch.length?340:120);halt=[false,false,false,false,false];stell();blattI=b;fertig=1;
-  if(g){const n=Q.PLAN[b][0].toUpperCase();if(b<=3)funken(O.kx,O.ky,30,'#ffe27a');if(g/E<10)melden(n,'+ '+fmt(g),'#ffd24a',1.300);await enthuelle(g,E);rz=g;await warte(300)}else{SND.nein();await warte(250)}
+  if(g){const n=Q.PLAN[b][0].toUpperCase();if(b<=3)funken(O.kx,O.ky,30,'#ffe27a');if(g/E<10)melden(n,'+ '+fmt(g),'#ffd24a',1.300);await enthuelle(g,E);rz=g;beute=g;await warte(300)}else{SND.nein();await warte(250)}
   laeuft=false;knoepfe()}
 const los=()=>M.h?tauschen():geben();
 // Verdoppeln: die eigene Karte muss höher sein als die der Bank
 function verdoppeln(){let n=rz,mal=0,frei=true;rz=0;knoepfe();const url=k=>{const p=pic('v'+k,120,170,()=>{c.translate(60,85);c.scale(1.150,1.150);karteBild(k)},2);return p.toDataURL()};
   const runde=()=>{const d=REGELN.stapel();dialog('<h2>Höher als die Bank?</h2><div class="hoch"><figure><img alt="Bank" src="'+url(d[0])+'"><figcaption>Bank</figcaption></figure><div>'+[1,2,3,4].map(i=>'<button data-i="'+i+'" aria-label="Karte '+i+'"><img alt="" src="'+url(-1)+'"></button>').join('')+'</div></div><div class="wette"><span><i>jetzt</i>'+fmt(n)+'</span><span><i>doppelt</i>'+fmt(n*2)+'</span></div><button class="gelb" id="nimm">Nehmen</button>','karten');$('nimm').onclick=()=>{SND.klick();zu()};
-    box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!frei)return;frei=false;box.querySelectorAll('button').forEach(q=>q.disabled=true);const k=d[+b.dataset.i],a=REGELN.rang(k),z=REGELN.rang(d[0]),e=a>z?1:a===z?0:-1;merke(e*n);b.classList.add('um');SND.wende();setTimeout(()=>b.firstChild.src=url(k),170);setTimeout(()=>{box.querySelectorAll('[data-i]').forEach(q=>{if(q!==b)q.firstChild.src=url(d[+q.dataset.i])});if(e>0){n*=2;mal++;SND.gewinn()}else if(e<0){n=0;SND.nein()}else SND.gleich();zielG=n;setTimeout(()=>{if(!n||mal>=5||box.hidden)zu();else{frei=true;runde()}},1300)},620)})};runde()}
+    box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!frei)return;frei=false;box.querySelectorAll('button').forEach(q=>q.disabled=true);const k=d[+b.dataset.i],a=REGELN.rang(k),z=REGELN.rang(d[0]),e=a>z?1:a===z?0:-1;merke(e*n);b.classList.add('um');SND.wende();setTimeout(()=>b.firstChild.src=url(k),170);setTimeout(()=>{box.querySelectorAll('[data-i]').forEach(q=>{if(q!==b)q.firstChild.src=url(d[+q.dataset.i])});if(e>0){n*=2;mal++;beute=n;SND.gewinn()}else if(e<0){n=0;SND.nein()}else SND.gleich();zielG=n;setTimeout(()=>{if(!n||mal>=5||box.hidden)zu();else{frei=true;runde()}},1300)},620)})};runde()}
 // ===== Zeichnen =====
 function plan(){const {x,py,pb,ph}=O,n=Q.PLAN.length,zh=ph/(n+.6),E=M.h?M.h.E:einsatz(),z=clamp(zh*.6,10,23);
   rr(x-3,py-3,pb+6,ph+6,16,INK);rr(x,py,pb,ph,14,lin(x,py,x,py+ph,'#1a2468','#0c1034'));rr(x+4,py+4,pb-8,ph-8,11,null,'#ffd24a',2);
@@ -38,4 +40,4 @@ cv.addEventListener('pointerdown',e=>{audio();if(feier){hopp=true;return}if(!M.h
 addEventListener('keydown',e=>{const i=+e.key-1;if(i>=0&&i<5&&M.h&&!laeuft&&!offen()){halt[i]=!halt[i];SND.jeton(halt[i]?1:-2);stell()}});
 start({lage,zeichne,schritt:kartenLauf,knoepfe,taste:()=>druecken('los'),schildY:()=>O.py+O.ph*.5,
   bereit(){const m=M.h;if(m){m.k.forEach((k,i)=>legen(k,i));blattI=Q.blatt(m.k);halt=Q.halten(m.k);stell(1)}},
-  regeln:()=>regelHtml([['Karten antippen','halten'],['Tauschen','einmal'],['Gewonnen ab','Paar Buben'],['Farben','Rose, Schelle, Schilte, Eichel'],['König, Dame, Bube','Pharao, Katze, Skarabäus'],['Verdoppeln','höhere Karte gewinnt'],['Zurück kommen im Schnitt','bis 99.5 %']])});
+  regeln:()=>regelHtml([['Karten antippen','halten'],['Tauschen','einmal'],['Gewonnen ab','Paar Buben'],['Farben','Rose, Schelle, Schilte, Eichel'],['König, Dame, Bube','Pharao, Katze, Skarabäus'],['Verdoppeln','höhere Karte gewinnt'],['Zurück kommen im Schnitt','bis 99.5 %']],rangKnopf('hand'))});
