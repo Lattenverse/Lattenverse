@@ -297,9 +297,8 @@ const AlpBild=(()=>{
     }
     for(const [i,[x,y]] of herde.entries()){
       l.push([y,()=>{
-        const fertig=st.kuh[i]<=Date.now(),s=min(Z*1.02,1.55);
+        const s=min(Z*1.02,1.55);
         ort(x,y,s,()=>{c.save();if(i===1)c.scale(-1,1);kuh(i,zeit+i);c.restore();
-          if(fertig){const b=-44+2*sin(i+zeit*2);kreis(-10,b,10,10,milch,kontur,1.2);ort(-10,b,1,()=>pfad('M0 6L-6 0Q-8 -7 0 -4Q8 -7 6 0Z','#e84266'))}
         });
         treffer.push([x,y-22*s,max(23,31*s),max(23,36*s),'kuh',i])
       }])
@@ -335,5 +334,7 @@ const AlpBild=(()=>{
       })
     }finally{c=alt}
   }
-  return {aufbau,zeichne,getroffen,bild};
+  // Zeichenwerkzeug für den Alpabzug, auf einer anderen Fläche
+  function mit(flaeche,f){const alt=c;c=flaeche;c.lineCap=c.lineJoin='round';try{f({ort,verl,kreis,rect,form,lin,pfad,text,blume,tanne,heimat,kuh,person})}finally{c=alt}}
+  return {aufbau,zeichne,getroffen,bild,mit};
 })();

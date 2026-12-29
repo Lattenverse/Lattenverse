@@ -18,3 +18,4 @@
 - Oberfläche: aufgeräumt halten. Keine Erklärsätze, keine doppelten Knöpfe (das Kreuz genügt), Schilder erst aus der Nähe. Kulissenhäuser sind absichtlich blasser als die eigenen Gebäude. Alle Gebäude und Figuren gleich behandeln, keine Sonderkacheln.
 - Neue Gebäude: in `GEB` hinten anhängen, dazu `ORT`, `GROSS`, `JOB`, `ZF`, `ZHOCH`, `hoch()`, `ware()` und die Nachtfarbe. Die Museggmauer hat keine Zukunftsplattform und baut ihre Türme selbst um.
 - Graffitis: `S.graf.l` merkt sich die Nummer der Wand in `WAND`. Neue Wände nur hinten anhängen.
+- Alp: `alp/trieb.js` enthält die Regeln des Alpabzugs ohne Grafik (in Node testbar), `alp/zug.js` Bild, Steuerung und Ton, `alp/spiel.js` Ausbau und Aufträge. Neue Level so prüfen, dass sie schaffbar bleiben.
