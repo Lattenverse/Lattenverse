@@ -15,3 +15,6 @@
 - Grundstücke: Alle wohnen in derselben Stadt, keine weiteren Viertel, genau acht Plätze. Jeder Spieler hat eine feste Nummer `S.p` (im Profil `g`), auf jedem Gerät gleich. Neue Plätze nur hinten an `PLATZ` anhängen. Das eigene Haus nie fest auf `PLATZ[0]` setzen, sondern `ortVon('haus')` verwenden.
 - Zutritt: Neue Leute brauchen einen Zugangscode. Im Projekt steht nur die Prüfsumme `SCHLOSS`, den Code selbst nie in Dateien oder Commits schreiben. Jedes Spiel prüft den Zutritt über `spielwahl.js` (die Alp selbst im Kopf).
 - Rundenlohn: Spiele melden Runden über `stadt-post`, `r:1` heisst Rekord. Meldet ein Spiel am Rundenende mehrere Werte, zählt das als eine Runde, ein Rekord in irgendeinem Wert muss aber erhalten bleiben.
+- Oberfläche: aufgeräumt halten. Keine Erklärsätze, keine doppelten Knöpfe (das Kreuz genügt), Schilder erst aus der Nähe. Kulissenhäuser sind absichtlich blasser als die eigenen Gebäude. Alle Gebäude und Figuren gleich behandeln, keine Sonderkacheln.
+- Neue Gebäude: in `GEB` hinten anhängen, dazu `ORT`, `GROSS`, `JOB`, `ZF`, `ZHOCH`, `hoch()`, `ware()` und die Nachtfarbe. Die Museggmauer hat keine Zukunftsplattform und baut ihre Türme selbst um.
+- Graffitis: `S.graf.l` merkt sich die Nummer der Wand in `WAND`. Neue Wände nur hinten anhängen.
