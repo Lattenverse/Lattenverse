@@ -470,7 +470,7 @@ function belohnung(wert,alt){
  const s=laden('stadt',null),p=laden('stadt-post',[]),d=new Date().toDateString(),g='michelle';
  if(!s?.geb||!Array.isArray(p))return 0;
  const n=(s.runden?.d===d&&s.runden[g]||0)+p.filter(x=>x.g===g&&x.d===d).length;
- const r=alt&&wert>alt?1:0,l=Math.round((15+35*wert/1000+25*r)*(n<6?1:.25)*(s.fak||1));
+ const r=wert>alt?1:0,l=Math.round((15+35*wert/1000+(alt?25*r:0))*(n<6?1:.25)*(s.fak||1));
  p.push({g,b:'fall',v:wert,l,d,t:Date.now(),r});
  return speichere('stadt-post',p)?l:0
 }

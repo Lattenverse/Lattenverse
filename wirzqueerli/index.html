@@ -465,8 +465,8 @@ function belohnung(alt){
     if(!s?.geb)return 0;
     const p=JSON.parse(localStorage.getItem('stadt-post')||'[]'),d=new Date().toDateString(),g='wirzqueerli';
     const n=p.filter(x=>x.d===d&&x.g===g).length+(s.runden?.d===d&&s.runden[g]||0);
-    const r=alt&&zahl>alt?1:0;
-    const l=Math.round((15+35*min(1,zahl/max(1,alt||zahl))+25*r)*(n<6?1:.25)*(s.fak||1));
+    const r=zahl>(alt||0)?1:0;
+    const l=Math.round((15+35*min(1,zahl/max(1,alt||zahl))+(alt?25*r:0))*(n<6?1:.25)*(s.fak||1));
     p.push({g,b:'schluck',v:zahl,l,d,t:Date.now(),r});
     localStorage.setItem('stadt-post',JSON.stringify(p));return l;
   }catch{return 0}
