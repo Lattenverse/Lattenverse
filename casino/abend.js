@@ -81,7 +81,7 @@ function runde(){H.freude(9);konfetti(90);champagner();SND.fertig();setTimeout(H
 // Mitspieler bekommen den Drink wirklich: gleicher Gruss wie in der Stadt, einmal pro Tag und Person
 function spendiert(n){const C=cas(),d=heute();if(C.dr?.d!==d)C.dr={d,l:[]};if(!n||C.dr.l.includes(n.key))return;C.dr.l.push(n.key);save();NETZ?.schreib('lattenstadt1-latte-'+n.key.slice(0,16)+'-'+new Date().toISOString().slice(0,10)+'-c',{n:NETZ.clean(lsG('latte-name'))},[['t','lattenstadt1-g-'+n.key.slice(0,16)]]).catch(()=>{})}
 // Zu viel: Filmriss mit Quittung
-const NACHT=['Taxi nach Kriens','Tattoo «MAMI»','Döner, 4 Stück','Karaoke-Busse','Heiratsantrag an Automat 7','Neuer Sombrero','Teppichreinigung','Alphorn, gebraucht','Pedalo auf dem See','Rede auf dem Pianoflügel'];
+const NACHT=['Taxi nach Kriens','Tattoo «MAMI»','Taube Döner, 4 Stück','Karaoke-Busse','Heiratsantrag an Automat 7','Neuer Sombrero','Teppichreinigung','Alphorn, gebraucht','Pedalo auf dem See','Rede auf dem Pianoflügel'];
 function filmriss(){if(mode!=='casino'||tuer||raz)return;zu();if(H.nah)H.showWeg();SND.platsch();H.blende(()=>{const g=Math.round(min(S.blu*.12,vip()?250:500)),l=[...NACHT].sort(()=>Math.random()-.5).slice(0,3),t=[.5,.3,.2].map(q=>Math.round(g*q));l.forEach((s,i)=>auf(s,t[i]));S.blu-=g;cas().aus=(S.cas.aus||0)+g;save();A.pg=1;A.kk=jz()+3e4;merk();H.geld();const [u,v]=wahl([[5,24.600],[12.600,14],[20,14.800],[9.500,14.200]]);H.ich.u=u;H.ich.v=v;H.ich.pfad=[];liegt=5;H.fahr(u,v,1.300);
   quittung('Gestern Nacht',l.map((s,i)=>[s,t[i],1]),'Autsch',()=>{sag(H.ich,'Was war das?',3)})})}
 // Türsteher holt Betrunkene
