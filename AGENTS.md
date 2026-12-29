@@ -19,3 +19,4 @@
 - Neue Gebäude: in `GEB` hinten anhängen, dazu `ORT`, `GROSS`, `JOB`, `ZF`, `ZHOCH`, `hoch()`, `ware()` und die Nachtfarbe. Die Museggmauer hat keine Zukunftsplattform und baut ihre Türme selbst um.
 - Graffitis: `S.graf.l` merkt sich die Nummer der Wand in `WAND`. Neue Wände nur hinten anhängen.
 - Alp: `alp/trieb.js` enthält die Regeln des Alpabzugs ohne Grafik (in Node testbar), `alp/zug.js` Bild, Steuerung und Ton, `alp/spiel.js` Ausbau und Aufträge. Neue Level so prüfen, dass sie schaffbar bleiben.
+- Sozialarbeiter: Texte in `SOZ_START`, `SOZ_THEMA`, `SOZ_LOS` und `SOZ_BILANZ`. Jede Antwort hat ihre eigene Reaktion, die genau auf sie eingeht. Gemerkte Antworten kommen in der Bilanz wieder vor.
