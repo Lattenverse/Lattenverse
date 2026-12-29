@@ -90,7 +90,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #2bc4bf;outline-offset:3p
 #shade{background:#0b234988;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:var(--top) var(--right) var(--base) var(--left)}
 article,article.breit{width:min(100%,416px);max-width:100%;max-height:calc(100dvh - var(--top) - var(--base) - 5px);position:relative;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:26px;box-shadow:0 5px 0 #0e2236,0 15px 48px #0b1e3a55,inset 0 3px 0 #fff;animation:up .2s ease-out;padding:20px 16px 16px;scrollbar-width:thin;scrollbar-color:#b4c7c5 transparent}
 article.breit{width:min(100%,468px)}
-#box .schliessen{position:absolute;right:8px;top:8px;width:42px;height:42px;border-radius:50%;background:#e5e7df;color:#294961;z-index:2}
+#box .schliessen{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;background:#e5e7df;color:#294961;z-index:2}
 #box .schliessen svg{stroke-width:3.2}
 h2,h3,.num,.nb em{font:400 24px/1.16 var(--display);letter-spacing:-.6px}
 h2{margin:2px 0 8px;text-wrap:balance}#box .schliessen+h2{margin:2px 34px 11px;font-size:clamp(18px,5.4vw,23px)}
@@ -357,7 +357,7 @@ p.sub.leise{font-size:12.5px;color:#4e6070;opacity:1}
 .speicher{border-radius:9px;background:#dae3dc;overflow:hidden;margin:6px 0 1px;height:6px}
 .speicher i{display:block;background:linear-gradient(90deg,#1a9783,#72cb65);height:100%;border-radius:9px}
 .lager small{display:block;color:#44656c;text-align:center;font-size:12px;padding-top:4px}
-#holen{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin:6px 0 1px;border:0;background:#176d61;box-shadow:0 2px #0a443b;min-height:42px;color:white;border-radius:11px;font:800 15px/1.3 var(--ui)}
+#holen{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin:6px 0 1px;border:0;background:#176d61;box-shadow:0 2px #0a443b;min-height:44px;color:white;border-radius:11px;font:800 15px/1.3 var(--ui)}
 #holen:disabled{background:#e8efeb;color:#3b5962;box-shadow:none}
 .bauansicht .btns{margin-top:11px;gap:8px}
 .dorfmenue .dorfkarte{position:relative}
@@ -401,7 +401,7 @@ p.sub.leise{font-size:12.5px;color:#4e6070;opacity:1}
  .gMenue button{font-size:11px;min-height:37px}
  .gOption{grid-area:2/2}.gStatus{grid-area:3/2;margin:2px}.gOption button{min-height:51px}.gOption canvas{height:31px}
  .gartendialog .btns{grid-column:1/-1;grid-template-columns:1fr 1fr 1fr;margin-top:3px}
- #box.gartendialog .btns button.big{grid-column:auto!important;min-height:43px;font-size:14px}
+ #box.gartendialog .btns button.big{grid-column:auto!important;min-height:44px;font-size:14px}
  .gartendialog .btns button{font-size:12px}
 }
 
@@ -413,11 +413,56 @@ p.sub.leise{font-size:12.5px;color:#4e6070;opacity:1}
 #alles{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--base) + 84px);display:flex;align-items:center;gap:7px;height:42px;padding:0 17px 0 11px;border-radius:22px;background:#fff9eb;border:2px solid var(--navy);box-shadow:0 3px 0 #061827;color:var(--ink);font:800 14.5px var(--ui)}#alles[hidden],.zu #alles{display:none}#alles .bl{width:24px;height:24px}
 .btns[hidden],.btns button[hidden]{display:none!important}
 .help div svg{width:26px;height:26px;color:#0a1b2b}
-#box.atlas .orte{display:flex;flex-wrap:nowrap;gap:5px;margin:4px 0 12px}#box.atlas .orte button{width:auto;overflow:visible;flex:1 1 auto;min-height:38px;min-width:0;padding:0 4px;border-radius:19px;background:var(--navy);border:0;color:#fff8e7;font:800 clamp(10.5px,3.2vw,13px) var(--ui)}#box.atlas .orte button:after{display:none}
+#box.atlas .orte{display:flex;flex-wrap:nowrap;gap:5px;margin:4px 0 12px}#box.atlas .orte button{width:auto;overflow:visible;flex:1 1 auto;min-height:44px;min-width:44px;padding:0 3px;border-radius:19px;background:var(--navy);border:0;color:#fff8e7;font:800 clamp(10.5px,3.2vw,13px) var(--ui)}#box.atlas .orte button:after{display:none}
 #box.atlas .sprung{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#box.atlas .sprung button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:86px;padding:8px 3px 7px;text-align:center}#box.atlas .sprung button:after{display:none}#box.atlas .sprung img,#box.atlas .sprung svg{width:34px;height:34px;color:#0a1b2b}#box.atlas .sprung b{padding:0;font:800 12px/1.2 var(--ui)}#box.atlas .sprung i{position:absolute;top:6px;right:7px;min-width:21px;height:21px;border-radius:11px;background:#ffd062;color:#402510;font:800 12px/21px var(--ui)}
 .bauansicht .lager{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.bauansicht .lager .speicher{grid-column:1;margin:4px 0 0}.bauansicht #holen{grid-column:2;grid-row:1/3;width:auto;min-width:104px;margin:0}
 #soz .minus{align-self:center;background:none;color:#c4102a;font:900 18px var(--ui);padding:0}#soz .minus .bl{width:22px;height:22px;vertical-align:-5px}#soz{height:min(46dvh,350px)}
 #box.schloss .btns{grid-template-columns:1fr}#box.schloss .btns button{grid-column:1}
+/* Berührungsflächen auch in kurzen Fenstern */
+#box:not(.schloss) :is(.reiter,.farb,.fz,.tz,.gMenue,.rl,.zi,.lb-tabs,.btns) button,
+#box .lb-link,#box .sprung button,body #ke #keB{
+ min-height:44px;min-width:44px
+}
+#box .tz{grid-template-columns:repeat(auto-fill,minmax(51px,1fr))}
+#box .reiter{gap:5px}
+#box .reiter button{padding:4px 8px}
+#box .wahl{overscroll-behavior:contain}
+#box .schliessen{display:grid;place-items:center}
+#box .schliessen svg{width:20px;height:20px}
+#box .gMenue button{overflow-wrap:anywhere}
+#box:not(.schloss) .btns button{height:auto}
+#box:not(.schloss) .btns .big{min-height:48px}
+#box.atlas .orte button{font-variant-numeric:tabular-nums}
+#box.atlas .sprung button{box-shadow:0 2px #c9d9cb,inset 0 2px #fff9}
+#box.atlas .sprung button:active{box-shadow:inset 0 2px #c9d9cb}
+#box .sp a:focus-visible{outline-offset:1px}
+@media(max-width:370px){#box.atlas .orte{flex-wrap:wrap}}
+@media(max-height:490px) and (orientation:landscape){
+ #box:not(.schloss) .btns button{padding-block:5px}
+ #box .reiter{gap:3px}
+ #box .reiter button{padding:2px 6px}
+ #box .tz{grid-template-columns:repeat(auto-fill,minmax(47px,1fr))}
+}
+#hud #kasse{height:48px;padding-inline:3px}
+#hud #kasse button{min-width:44px;padding-inline:6px}
+#alles,#zoom button,#soz .minus{min-height:44px;min-width:44px}
+#alles:active{transform:translate(-50%,2px)}
+#box.gartendialog .btns button{min-height:44px}
+@media(min-height:600px){
+ .gartendialog .gOption.pal{max-height:168px;gap:5px}
+ .gartendialog .gOption.pal button{min-height:48px}
+}
+@media(orientation:portrait) and (max-height:760px){
+ #box.gartendialog{padding:10px 13px}
+ .gartendialog .blick{width:min(100%,37dvh);margin-inline:auto}
+ .gartendialog .gMenue{margin:6px 0}
+ .gartendialog .gStatus{margin:6px 0}
+ .gartendialog .gOption{max-height:20dvh}
+ .gartendialog .gOption.pal{max-height:154px;gap:4px}
+ .gartendialog .gOption.pal button{min-height:46px;padding:1px}
+ .gartendialog .gOption button{min-height:56px}
+ .gartendialog .gOption canvas{height:33px}
+}
 </style></head><script src="musik.js"></script>
 <script>if(/[?&]ort=casino/.test(location.search))document.documentElement.classList.add('insCasino')</script><style>html.insCasino #game,html.insCasino #hud,html.insCasino #nav,html.insCasino #zoom,html.insCasino #shade{visibility:hidden}html.insCasino body{background:#12040c}</style>
 <body>
@@ -3791,7 +3836,7 @@ function etikett(s,x,y,sz,k,b){
 function ueber(){
   blasen=[];if(mode==='jacht')return;
   const j=jetzt(),z=cam.z,belegt=[],vorn=[],beschriftet=new Set();
-  const hit=(x,y,b,h,f)=>blasen.unshift({x,y,w:max(22,b/2+3),h:max(20,h/2+4),f});
+  const hit=(x,y,b,h,f)=>blasen.unshift({x,y,w:max(22,b/2+3),h:max(22,h/2+4),f});
   for(const {k,o} of alleH()){
     const nb=k[0]==='n',L=stufe(k),g=GROSS[k]??GROSS.haus,haus=k==='haus';
     const [ox,oy]=P3(...o),[x,y]=zuS(k==='mauer'?ox-184:ox,oy),yb=y+g*27*z+10;
@@ -3852,7 +3897,7 @@ function ueber(){
     }
   }
   // Graffitis: Schwamm antippen, dreimal schrubben
-  if(S.graf)for(const g of S.graf.l){const [a,b]=wandMitte(g[0]),[x,y]=zuS(a,b-30*WAND[g[0]][2]),Y=y+24*z;if(x<-20||x>W+20||y<-20||y>HH+20)continue;blasen.unshift({x,y:Y,w:max(24,34*z),h:max(20,24*z),f:()=>putzen(g[0])})}
+  if(S.graf)for(const g of S.graf.l){const [a,b]=wandMitte(g[0]),[x,y]=zuS(a,b-30*WAND[g[0]][2]),Y=y+24*z;if(x<-20||x>W+20||y<-20||y>HH+20)continue;blasen.unshift({x,y:Y,w:max(24,34*z),h:max(22,24*z),f:()=>putzen(g[0])})}
   for(const q of [...leute,...spieler]){
     if(q.da>0&&WIRKT[q.k]||!(q.red>0||q.ich||q.nb))continue;
     const [wx,wy]=P3(...wo(q)),[x,y]=zuS(wx,wy-55-figHoch(q));
