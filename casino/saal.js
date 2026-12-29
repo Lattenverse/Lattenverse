@@ -154,6 +154,23 @@ function grund(){const p=FLAECHE.map(q=>P3(...q)),um=(l,z=0)=>l.map(q=>P3(...q,z
   // Rondell und roter Läufer
   const [x,y]=P3(15.600,16);for(const [r,k] of [[176,'#7a4a1a'],[173,'#ffd24a'],[167,'#7a0c22'],[132,'#ffd24a'],[128,'#a81430'],[100,'#ffd24a'],[97,'#5a0818']])el(x,y,r,r*.5,k);for(let i=0;i<24;i++){const q=i*TAU/24;pa(`M${x+cos(q-.07)*134},${y+sin(q-.07)*67} L${x+cos(q)*164},${y+sin(q)*82} L${x+cos(q+.07)*134},${y+sin(q+.07)*67}Z`,i%2?'#ffd24a':'#ffe9a0')}
   const lauf=(a,b,w,k)=>fl(k,um([[a+w,a-w],[b+w,b-w],[b-w,b+w],[a-w,a+w]]),0);for(const [a,b] of [[17.900,23.300],[8,13.400]]){lauf(a,b,1.250,INK);lauf(a,b,1.200,'#ffd24a');lauf(a,b,1.080,SAMT);lauf(a,b,.86,'#ffd24a');lauf(a,b,.8,'#a81028')}
+  // Eingewebte Rauten und feine Goldkordeln im Samt
+  for(const [a,b] of [[17.9,23.3],[8,13.4]]){
+    const y0=a*32,y1=b*32;
+    rr(-50,y0,100,y1-y0,0,lin(-50,0,50,0,'#49022180','#fe48662e','#48021b75'));
+    for(const d of [-1,1])for(let j=0;j<8;j++){
+      const x=d*60,y=mix(y0,y1,(j+.5)/8);
+      fl('#ffc25f',[[x-4,y],[x,y-6],[x+4,y],[x,y+6]],.8,'#753522');
+      el(x,y,1.6,2.3,'#fff0aa');
+    }
+    for(let j=0;j<7;j++)for(const d of [-1,1]){
+      const x=d*24,y=y0+11+j*24;fl(null,[[x-19,y],[x,y-9],[x+19,y],[x,y+9]],1,'#ffd69630');
+    }
+  }
+  for(let j=0;j<32;j++){
+    const q=TAU*j/32;
+    el(x+cos(q)*115,y+sin(q)*57.5,3,1.8,j%2?'#ffe897':'#df982f');
+  }
   c.restore();ln('#e8a83a',5,...[[N,0],[N,20],[20,N],[0,N]].flatMap(q=>P3(...q)));ln(INK,1.400,...[[N,0],[N,20],[20,N],[0,N]].flatMap(q=>P3(...q,-2.500)));
   wandLinks(s=>seitenwand(s,1));wandRechts(s=>seitenwand(s,0));buehnenwand();
   // Schatten an den Wänden, Eingangsstufen
@@ -220,6 +237,11 @@ function bildZeichnen(dt){
   for(const [a,b] of [[[17.300,20.300],[18.900,21.900]],[[20.300,17.300],[21.900,18.900]],[[22.100,9.900],[25.500,9.900]]])add(max(a[0],b[0]),max(a[1],b[1])-.6,()=>kordel(a,b));
   if(an?.pos&&ich.pfad?.length){const [x,y]=P3(...an.pos),u=(t*1.400)%1;c.beginPath();c.ellipse(x,y,8+u*14,4+u*7,0,0,TAU);c.strokeStyle='rgba(255,226,122,'+(1-u)+')';c.lineWidth=3;c.stroke()}
   l.sort((a,b)=>a[0]-b[0]);for(const [,f] of l)f();for(const n of namen)schildchen2(...n);ab('welt',dt);
+  // Kleine Glanzpunkte im Goldband am Eingang
+  if(!RM&&sicht(0,650,160))for(const d of [-1,1]){
+    const y=583+(t*19+(d+1)*35)%147;
+    licht(d*54,y,22,'#ffcb77',.32*sin((y-583)*Math.PI/147))
+  }
   // Licht: Leuchter und warme Kegel
   for(const [x,y] of [[-330,118],[330,118],[0,300-40]].slice(0,2)){c.drawImage(pic('leucht',230,240,1.500,()=>{c.translate(0,46);leuchter()}),x-115,y-166,230,240);licht(x,y-10,190,'#ffcf7a',.5)}
   for(const [u,v,r,k,a] of [[18.800,8.600,190,'#ffe0a0',.22],[23.500,12.800,170,'#ffe0a0',.2],[16.600,11.800,150,'#ffe0a0',.18],[3.300,17.500,260,'#c86aff',.17],[6.500,20,220,'#ff7ab8',.12],[18.300,2.500,220,'#ffcf7a',.2]]){const [x,y]=P3(u,v);licht(x,y,r,k,a)}
