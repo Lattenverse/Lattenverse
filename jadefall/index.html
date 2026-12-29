@@ -471,5 +471,5 @@ $('pause').onclick=pause;$('help').onclick=()=>{audio();help()};$('go').onclick=
 let lt=0;function frame(n){const dt=min(.05,(n-lt)/1000||0);lt=n;t+=dt;update(dt);draw();const f=$('face');if(f&&(mode==='dialog'||mode==='pause')){const o=c;c=f.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,520,330);c.setTransform(1.720,0,0,1.720,260,332);jademann(mode==='pause'?'cool':S&&S.score>=store.best?'happy':'sad',iceShow);c=o}requestAnimationFrame(frame)}
 layout();document.fonts.ready.then(()=>Promise.all([document.fonts.load('40px "Dela Gothic One"','JADE'),document.fonts.load('40px "Dela Gothic One"','翡翠')]).catch(()=>{})).then(()=>{for(const k in cache)delete cache[k];bgKey='';$('kat').innerHTML=icon('kat');home();requestAnimationFrame(frame);window.READY=1});
 </script>
-<script src="../spielwahl.js?v=1"></script>
+<script src="../spielwahl.js?v=3"></script>
 </body></html>

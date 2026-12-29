@@ -713,5 +713,5 @@ const GES={dani:()=>at(0,-6,1.500,()=>kDani(1)),aldo:()=>at(0,-6,1.500,()=>kAldo
 let lt=0;function frame(n){const dt=min(.05,(n-lt)/1000||0);lt=n;t+=dt;update(dt);draw();const f=$('face');if(f&&(mode==='dialog'||mode==='pause')){const o=c;c=f.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,560,420);const n=WHO[faceF];c.setTransform(n?2.650:1.560,0,0,n?2.650:1.560,280,n?404:418);GES[faceF]?.();c=o}requestAnimationFrame(frame)}
 layout();document.fonts.ready.then(()=>document.fonts.load('40px "Dela Gothic One"','KNAST').catch(()=>{})).then(()=>{for(const k in cache)delete cache[k];raumB={};home();requestAnimationFrame(frame);window.READY=1});
 </script>
-<script src="../spielwahl.js?v=1"></script>
+<script src="../spielwahl.js?v=3"></script>
 </body></html>

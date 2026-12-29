@@ -662,5 +662,5 @@ const SN='<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/>',ton=()=>{$
 $('snd').onclick=()=>{sfx=!sfx;try{localStorage.lattesound=sfx?'on':'off'}catch{}ton();audio();if(sfx)SND.ui()};$('help').onclick=()=>{audio();SND.ui();help()};$('pause').onclick=pause;$('go').onclick=()=>{audio();SND.stufe();start()};$('rank').onclick=()=>{audio();SND.ui();board()};
 layout();document.fonts.ready.then(()=>document.fonts.load('40px "Dela Gothic One"','ANWALT').catch(()=>{})).then(()=>{for(const k in cache)delete cache[k];home();requestAnimationFrame(frame);window.READY=1});
 </script>
-<script src="../spielwahl.js?v=1"></script>
+<script src="../spielwahl.js?v=3"></script>
 </body></html>

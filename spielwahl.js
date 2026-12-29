@@ -1,6 +1,8 @@
 // Einheitliche Navigation für die eigenständigen Spiele. Das laufende Spiel behält seine eigene Steuerung.
 (()=>{
   'use strict';
+  // Nur für Leute mit Zutritt (siehe index.html der Stadt), alle anderen landen beim Schloss.
+  try{const l=localStorage;if(!l.getItem('stadt')&&l.getItem('latte-zugang')!=='1'&&!Object.keys(l).some(k=>k.startsWith('latte-best'))){location.replace('../');return}}catch{}
   const spiele=[
     ['longboard','Longboard'],['ausbruch','Ausbruch'],['angry','Angry Latten'],
     ['jump','Latten Jump'],['ninja','Latten Ninja'],['jade','Iced Out'],
