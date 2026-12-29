@@ -8,7 +8,7 @@
     ['jump','Latten Jump'],['ninja','Latten Ninja'],['jade','Iced Out'],
     ['jadefall','Jadefall'],['gaggi','Uhrenpalast'],['rohr','Gaggi-Leitung'],
     ['kanzlei','Kanzlei aufbauen'],['anwalt','Blaufahrt'],['knast','Knast-Ausbruch'],
-    ['spray','Sprayen und abhauen'],['sevderus','Fünf Prüfungen'],['wirzqueerli','Latte, bitte!'],['michelle','Akte Hufspur']
+    ['spray','Sprayen und abhauen'],['sevderus','Fünf Prüfungen'],['wirzqueerli','Latte, bitte!'],['michelle','Akte Hufspur'],['casino','Buch der Latten']
   ];
   const home=document.getElementById('home'),hier=location.pathname.split('/').filter(k=>k&&k!=='index.html').pop();
   const css=document.createElement('style');
