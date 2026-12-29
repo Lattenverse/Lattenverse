@@ -171,7 +171,7 @@ function zeichnen(dt){
   c.restore()}
 let vorher=0;function bild(z){const dt=min(.05,(z-vorher)/1000||.016);vorher=z;if(document.hidden){requestAnimationFrame(bild);return}t+=dt;zyk+=dt;walzenLauf(dt);const f=uhren;uhren=[];for(const u of f){u.t-=dt;if(u.t<=0)u.r();else uhren.push(u)}zeichnen(dt);requestAnimationFrame(bild)}
 // ===== Bedienung =====
-function anzeige(){$('k').textContent=fmt(anzK);$('g').textContent=anzG?fmt(anzG):'–';const gr=!S.frei&&S.gratis?.n>0;$('e').textContent=gr?S.gratis.n+' gratis':fmt(jetztE());$('ew').textContent=gr?fmt(S.gratis.e):'Einsatz'}
+function anzeige(){$('k').textContent=fmt(anzK);$('g').textContent=anzG?fmt(anzG):'–';const gr=!S.frei&&S.gratis?.n>0;$('e').textContent=fmt(jetztE());$('ew').textContent=gr?S.gratis.n+' × gratis':'Einsatz'}
 function knoepfe(){const zu=laeuft||!!S.frei||S.gratis?.n>0;$('min').disabled=zu||S.e<=0;$('plus').disabled=zu||S.e>=wahl().length-1;$('auto').classList.toggle('an',auto);$('turbo').classList.toggle('an',!!S.turbo);$('dreh').classList.toggle('laeuft',laeuft);$('tab').disabled=laeuft;anzeige()}
 let rz=0;function risiko(n){rz=n;$('risiko').hidden=!n}
 const box=$('box'),offen=()=>!box.hidden,zu=()=>{box.hidden=true;box.innerHTML='';knoepfe()};
