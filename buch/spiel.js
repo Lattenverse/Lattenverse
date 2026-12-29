@@ -31,9 +31,8 @@ const SND={
  karte(){rausch(0,.09,.16,3000,.8,1200)},ja(){[0,7,12,16].forEach((n,i)=>note(hz(67+n),i*.07,.28,.15))},nein(){note(260,0,.25,.16,'sawtooth',130);note(180,.16,.4,.16,'sawtooth',80)},
  leer(){note(200,0,.14,.12,'square',150)}
 };
-// Musik der Freispiele: Darbuka, Bass und eine Melodie aus der Tonleiter oben
-const MEL=[12,11,8,7,8,7,5,4,5,4,1,0,1,4,5,4,7,8,11,12,13,12,11,8,7,5,4,5,4,1,0,-1];
-let mt=0,ms=0;function musik(an){if(!ac)return;mu.gain.cancelScheduledValues(ac.currentTime);mu.gain.linearRampToValueAtTime(an?.62:0,ac.currentTime+(an?.6:.9));if(an&&!mt){let z=ac.currentTime+.1;ms=0;mt=setInterval(()=>{if(!ac||document.hidden)return;if(z<ac.currentTime)z=ac.currentTime+.05;while(z<ac.currentTime+.3){const d=z-ac.currentTime,i=ms%16,k=ms%128;if([0,6,10].includes(i))note(92,d,.18,.42,'sine',50,mu);if([4,12].includes(i))rausch(d,.1,.26,1900,1.200,900,'bandpass',mu);if(i%2||i===8)rausch(d,.035,.09,6200,1.400,5200,'bandpass',mu);if(i%8===0)note(hz([40,40,41,40,45,44,41,40][k>>4]),d,.42,.24,'triangle',undefined,mu);if(i%2===0&&(k<96||i<8))note(hz(64+MEL[(ms>>1)%32]),d,.26,.095,'sawtooth',undefined,mu);z+=.135;ms++}},90)}if(!an&&mt){clearInterval(mt);mt=0}}
+// Musik der Freispiele
+let mt=0;function musik(an){if(!ac)return;clearInterval(mt);mu.gain.value=1;const l=()=>LIED.takt(ac,mu,{an,laut:.62,tempo:1.08});if(an)mt=setInterval(l,120);l()}
 // ===== Fläche =====
 const cv=$('feld'),g2=cv.getContext('2d');c=g2;let W=0,HH=0,D=1,F={x:0,y:0,b:0,h:0},CB=0,CH=0,ALTAR={x:0,y:0,s:1},kul=null,kulF=null,seit=false;
 function flaeche(){D=min(devicePixelRatio||1,2.500);W=innerWidth;HH=innerHeight;cv.width=W*D;cv.height=HH*D;const pult=$('pult').getBoundingClientRect(),oben=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--o'))||0)+50,unten=pult.top-8,platz=unten-oben;

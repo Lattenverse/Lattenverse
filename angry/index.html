@@ -66,6 +66,7 @@ button#record{font:inherit;font-size:18px;box-shadow:none;cursor:pointer;color:#
 <button id="bowl" aria-label="Spezial-Schüssel einsetzen" hidden><svg viewBox="0 0 46 40"><path d="M7 2l5-1 9 16h-5z" fill="#e6edf5" stroke="#271b37" stroke-width="2"/><ellipse cx="23" cy="18" rx="21" ry="6.500" fill="#fff" stroke="#271b37" stroke-width="2.500"/><ellipse cx="23" cy="18" rx="16" ry="3.800" fill="#6d3a24"/><path d="M14 17l5-4 5 3 6-3 4 4-9 3z" fill="#c07a3c" stroke="#4a2212"/><path d="M2 19q3 18 15 19h12q12-1 15-19-21 9-42 0z" fill="#fff6e2" stroke="#271b37" stroke-width="2.500"/><path d="M5 27q18 7 36 0l-4 6q-14 5-28 0z" fill="#ff7714"/></svg><span id="bowln"></span></button>
 <div id="home"><button id="go" class="go"><svg viewBox="0 0 24 24"><path d="M4 2v20l17-10z"/></svg><b id="golabel"></b></button><div class="modes"><button id="levels">LEVELS</button><button id="games">SPIELE</button></div></div>
 <div id="shade" hidden><article role="dialog" aria-modal="true" aria-labelledby="heading"><h1 id="heading"></h1><div id="body"></div><button id="primary" class="go"></button><button id="extra" hidden></button><button id="share">Resultat teilen</button><button id="back">Startbild</button></article></div>
+<script src="../musik.js"></script>
 <script>(function(global,factory){typeof exports==="object"&&typeof module!=="undefined"?factory(exports):typeof define==="function"&&define.amd?define(["exports"],factory):(global=typeof globalThis!=="undefined"?globalThis:global||self,factory(global.planck={}))})(this,(function(exports2){"use strict";
 /**
  * Planck.js v1.4.2
@@ -821,15 +822,7 @@ const SND={
  hit(v){noise(420,.08,Math.min(.3,v*.02),'lowpass')},tap(){tone2(400,1300,.16,0,'sawtooth',.05)},win(){[0,4,7,12,7,12,16].forEach((q,i)=>tone2(392*2**(q/12),392*2**(q/12),.24,i*.1,'triangle',.13))},
  lose(){for(let i=0;i<3;i++){tone2(110+i*30,950+i*200,.36,i*.26,'triangle',.13);tone2(1000+i*90,170,.25,i*.26+.2,'sine',.07)}}
 };
-// kleiner Walzer im Guggen-Stil, eigene Melodie
-const CH=[[0,4,7],[0,4,7],[5,9,12],[0,4,7],[7,11,14],[7,11,14],[0,4,7],[0,4,7],[9,12,16],[4,7,11],[5,9,12],[0,4,7],[2,5,9],[7,11,14],[0,4,7],[7,11,14]],MEL=[12,-1,16,19,-1,16,17,16,14,16,-1,-1,14,-1,17,23,-1,21,19,-1,16,12,-1,-1,21,-1,24,19,-1,16,17,-1,21,19,-1,16,14,17,21,19,-1,14,12,-1,-1,11,12,14];
-function music(){
- if(!sfx||!ac||ac.state!=='running'||document.hidden||mode==='pause'){beatAt=0;return}if(!beatAt)beatAt=ac.currentTime+.05;
- while(beatAt<ac.currentTime+.15){const bar=Math.floor(beatNo/3)%16,b=beatNo%3,d=beatAt-ac.currentTime,w=worldOf(lvl),base=[196,174.6,164.8][w],q=n=>base*2**(n/12),quiet=mode==='play'?.55:1,ch=CH[bar];
-  if(b===0)tone2(q(ch[0]-12),q(ch[0]-12),.24,d,'triangle',.1*quiet);else for(const n of ch)tone2(q(n),q(n),.1,d,'square',.011*quiet);
-  const m=MEL[(bar*3+b)%48];if(m>=0&&(Math.floor(beatNo/48)%3!==2||mode!=='play'))tone2(q(m),q(m),.26,d,'square',.026*quiet);if(w===2&&b!==1)noise(b?5000:140,.07,.05*quiet,b?'highpass':'lowpass',1,d);
-  beatAt+=.3;beatNo++}
-}
+function music(){LIED.takt(ac,null,{an:sfx&&mode!=='pause',laut:.3})}
 function buzz(v){if(sfx)try{navigator.vibrate?.(v)}catch{}}
 // ===== Oberfläche =====
 function show(id,on){$(id).hidden=!on}
