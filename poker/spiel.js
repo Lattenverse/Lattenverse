@@ -41,3 +41,6 @@ addEventListener('keydown',e=>{const i=+e.key-1;if(i>=0&&i<5&&M.h&&!laeuft&&!off
 start({lage,zeichne,schritt:kartenLauf,knoepfe,taste:()=>druecken('los'),schildY:()=>O.py+O.ph*.5,
   bereit(){const m=M.h;if(m){m.k.forEach((k,i)=>legen(k,i));blattI=Q.blatt(m.k);halt=Q.halten(m.k);stell(1)}},
   regeln:()=>regelHtml([['Karten antippen','halten'],['Tauschen','einmal'],['Gewonnen ab','Paar Buben'],['Farben','Rose, Schelle, Schilte, Eichel'],['König, Dame, Bube','Pharao, Katze, Skarabäus'],['Verdoppeln','höhere Karte gewinnt'],['Zurück kommen im Schnitt','bis 99.5 %']],rangKnopf('hand'))});
+// Zusammen am Tisch (live/live.js)
+window.TISCH_STAND=()=>({e:M.h?M.h.E:einsatz(),g:M.h?-1:fertig?Math.round(zielG):-2,z:blattI});
+window.TISCH_TEXT=s=>(Q.PLAN[s.z]?.[0]||(s.g===-1?'spielt …':s.g===0?'nichts':'Einsatz '+fmt(s.e)))+(s.g>0?' +'+fmt(s.g):'');
