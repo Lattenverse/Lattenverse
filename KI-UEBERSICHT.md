@@ -11,9 +11,10 @@ Zuerst `AGENTS.md` lesen, dort stehen die verbindlichen Regeln. Diese Datei erkl
 - Währung: THC-Blüten, reines Spielgeld. Dazu Latten und Edelsteine.
 - `casino/`: begehbarer Saal, Slots, `tisch.js` als Unterbau für `roulette/`, `blackjack/`, `poker/`, `plinko/`, `drache/`, dazu Rausch und Schlägerei.
 - `keller/`: Anbau mit DEA, Razzia und Zelle. `crew/`: Rap-Crew in der Stadt.
+- `hafen/`: Schiffstation, Segelhafen, Boote fahren. `lido/`: Strandbad und Rutschen. `bahnhof/`: Bahnhof und Züge.
 - `freistoss/`: Freistoss in der Lattenarena. `doener/`: Taube Döner. `show/`: Latte or No Latte im Fernsehstudio.
 - Weitere Spiele: `longboard`, `ausbruch`, `angry`, `jump`, `ninja`, `jade`, `jadefall`, `gaggi`, `rohr`, `kanzlei`, `anwalt`, `knast`, `spray`, `sevderus`, `wirzqueerli`, `michelle`, `alp`.
-- `musik.js` und `lied.mp3`: gemeinsame Musik. `spielwahl.js`: Spielhalle.
+- `musik.js`: gemeinsame Musik, `ruhig.mp3` als Hintergrund, `lied.mp3` nur im Rapduell und an wenigen Stellen. `spielwahl.js`: Spielhalle.
 - `regeln.js` in mehreren Ordnern: Spielregeln ohne Grafik, mit Node prüfbar.
 
 ## Neues Gebäude oder Spiel
