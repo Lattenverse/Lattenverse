@@ -12,7 +12,7 @@
 - Figuren sind Zahlenreihen nach `TEIL` in `index.html`. Neue Merkmale und Werte nur hinten anhängen, `voll()` ergänzt alte Figuren.
 - Keine geschützten Figuren oder Markenlogos zeichnen, auch nicht als Verkleidung.
 - Häuser: Stufe 1 bis 6 (Wohnhaus bis 8) in den einzelnen Bauplänen, darüber in `zukunft()` und `zukunftLicht()`. Kosten, Waren und Boni stehen in `LH`.
-- Grundstücke: Alle wohnen in derselben Stadt, keine weiteren Viertel, genau acht Plätze. Jeder Spieler hat eine feste Nummer `S.p` (im Profil `g`), auf jedem Gerät gleich. Neue Plätze nur hinten an `PLATZ` anhängen. Das eigene Haus nie fest auf `PLATZ[0]` setzen, sondern `ortVon('haus')` verwenden.
+- Grundstücke: Alle wohnen in derselben Stadt, keine weiteren Viertel, genau sieben Plätze. Jeder Spieler hat eine feste Nummer `S.p` (im Profil `g`), auf jedem Gerät gleich. Neue Plätze nur hinten an `PLATZ` anhängen. Das eigene Haus nie fest auf `PLATZ[0]` setzen, sondern `ortVon('haus')` verwenden.
 - Zutritt: Neue Leute brauchen einen Zugangscode. Im Projekt steht nur die Prüfsumme `SCHLOSS`, den Code selbst nie in Dateien oder Commits schreiben. Jedes Spiel prüft den Zutritt über `spielwahl.js` (die Alp selbst im Kopf).
 - Rundenlohn: Spiele melden Runden über `stadt-post`, `r:1` heisst Rekord. Meldet ein Spiel am Rundenende mehrere Werte, zählt das als eine Runde, ein Rekord in irgendeinem Wert muss aber erhalten bleiben.
 - Oberfläche: aufgeräumt halten. Keine Erklärsätze, keine doppelten Knöpfe (das Kreuz genügt), Schilder erst aus der Nähe. Wohnhäuser in vollen Farben, nicht ausgrauen. Waren schweben immer über den Gebäuden und werden dort eingesammelt. Alle Gebäude und Figuren gleich behandeln, keine Sonderkacheln.
