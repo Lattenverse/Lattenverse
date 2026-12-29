@@ -193,6 +193,7 @@ p.sub.leise{font-size:12.5px;color:#4e6070;opacity:1}
 #nav .neu:after{content:'';width:10px;height:10px;position:absolute;top:1px;right:19%;border-radius:50%;border:2px solid #142d43;background:#ffc65b}
 .start #marke strong{font-size:min(9.25vw,5.2dvh,58px);margin-top:5px}
 @media(min-aspect-ratio:6/5) and (min-width:645px){.start #marke strong{font-size:min(4.4vw,8dvh)}}
+@media(min-aspect-ratio:6/5){.start #marke{background:radial-gradient(50% 46% at 50% 0,#10263bd1,#10263b90 42%,transparent)}}
 .btns button:last-child:nth-child(odd):not(.big+button){grid-column:auto}
 .btns button:only-child,.btns button.big{grid-column:1/-1!important}
 .willkommen .btns button.big{grid-column:1/2!important}
@@ -1721,6 +1722,8 @@ for(const x of [-1330,-1153,-996,-825,-555,-446,-338,-21,44,185,271,485,570,715,
   pflanze(x,hoehe(rathausquai,x)-35,1+Math.floor(hash(x)*3),.78+hash(x+2)*.26);
 for(const x of [-1377,-1275,-1194,-1050,-884,-785,-611,-418,-215,-136,15,159,288,448,630,802,941,1161,1337])
   pflanze(x,hoehe(bahnhofquai,x)+46,1+Math.floor(hash(x)*3),.8);
+// Waldrand im Süden, Gleise, Laden und Bahnhof bleiben frei
+for(let i=0;i<84;i++){const y=1692+hash(i+61)*104,x=(i+.15+hash(i+7)*.7)/84*3300-1650;if(abs(x-766-2*(y-1506))>95&&!(abs(x+374)<150&&y<1742)&&!(x>1010&&x<1560&&y<1712))pflanze(x,y,hash(i+3)<.34?1+Math.floor(hash(i+5)*2.99):0,.8+hash(i+9)*.5)}
 for(let i=0;i<112;i++){const x=hash(i)*3200-1600,y=-97+hash(i+29)*77;if(!(x>-770&&x<70&&y>-68&&i%4))kulissen.push([x,y,'baum',0,.72+hash(i+7)*.65])}
 for(const [x,y,n] of [
   [-1205,127,5],[-870,98,3],[-552,104,3],[-260,85,3],[-211,94,2],[42,152,2],
