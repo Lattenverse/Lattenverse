@@ -1,0 +1,24 @@
+# Lattenverse: Übersicht für KI-Modelle
+
+Zuerst `AGENTS.md` lesen, dort stehen die verbindlichen Regeln. Diese Datei erklärt nur den Aufbau.
+
+- Live: https://lattenverse.github.io/Lattenverse/ (GitHub Pages, Zweig `main`)
+- Technik: HTML5-Canvas und JavaScript, kein Build, keine Abhängigkeiten. Spielstand in `localStorage`.
+- Hauptziel: Handy im Hoch- und Querformat, dazu Desktop.
+
+## Aufbau
+- `index.html`: die Stadt mit Karte, Gebäuden (15 Stufen), Figuren, Wirtschaft (`LH`), Konto und Rangliste (`BOARD`).
+- Währung: THC-Blüten, reines Spielgeld. Dazu Latten und Edelsteine.
+- `casino/`: begehbarer Saal, Slots, `tisch.js` als Unterbau für `roulette/`, `blackjack/`, `poker/`, `plinko/`, `drache/`, dazu Rausch und Schlägerei.
+- `keller/`: Anbau mit DEA, Razzia und Zelle. `crew/`: Rap-Crew in der Stadt.
+- `freistoss/`: Freistoss in der Lattenarena. `doener/`: Taube Döner.
+- Weitere Spiele: `longboard`, `ausbruch`, `angry`, `jump`, `ninja`, `jade`, `jadefall`, `gaggi`, `rohr`, `kanzlei`, `anwalt`, `knast`, `spray`, `sevderus`, `wirzqueerli`, `michelle`, `alp`.
+- `musik.js` und `lied.mp3`: gemeinsame Musik. `spielwahl.js`: Spielhalle.
+- `regeln.js` in mehreren Ordnern: Spielregeln ohne Grafik, mit Node prüfbar.
+
+## Neues Gebäude oder Spiel
+In `index.html` eintragen: `GEB`, `RANG`, `ORT`, `GROSS`, `GASSEN`, `JOB`, `hoch`, `ZF`, `ZHOCH`, `ware`, `wareName`, `GID`, `EIGEN`. Spiele zusätzlich in `spielwahl.js`, Vorschaubild `<spiel>.jpg` (780×1170) und Ranglisten-Namen in `index.html` und `casino/board.js` (beide gleich halten).
+
+## Offen
+- Zweig `fernsehstudio`: Gebäude steht, die Show `show/` («Latte or No Latte») ist geschrieben, aber noch nie durchgespielt. Es fehlt `show.jpg`. Erst nach der Prüfung in `main` übernehmen.
+- Auf echten Handys und mit echtem Ton ungeprüft: Keller, Rap-Crew, Freistoss.
