@@ -14,7 +14,9 @@ function los(s,folge){if(!s||F)return;J.zu();const I=H.ich;I.pfad=[];
  const q=s.q||s,typ=s.gast?'spieler':s.tablett?'kellner':ART[s.wer]?s.wer:'gast',a=ART[typ],n=s.gast||{jade:'JADEMANN',anwalt:'ANWALTMANN',hai:'IMMOBILIENHAI',sevderus:'SEVDERUS',kellner:'KELLNER'}[typ]||(s.sucht!==undefined?'STAMMGAST':'GAST');
  F={mit:!!folge||Math.random()<.35,t:-1.900,s,a,typ,n:n.toUpperCase(),ich:neu({d:I.d,becher:I.becher,aus:100},100),er:neu({d:q.d,becher:q.becher,k:q.k,ruh:1.200,ph:'ruhe'},a.hp*(1+(folge||0)*.08)),wort:[],teile:[],still:0,wackel:0,folge:folge||0,wut:0,druck:0,ende:0,stern:0,sp:a.sp};
  if(folge&&folge.hp)F.ich.hp=folge.hp;document.body.classList.add('casKampf');H.freude(4);SND.nein();noise(.25,0,.4,300,120,.8);setTimeout(()=>F&&tone(880,.7,0,'square',.09),1100);setTimeout(()=>F&&tone(880,.9,0,'square',.09),1500);sag(s,wahl(a.sp),2)}
-const z=()=>({p:J.A?.pg||0,h:J.high(),k:J.kater(),zig:J.A?.zig>Date.now()});
+// Kampf ausserhalb des Casinos: o {n Name, d Figur, deko, hp, d_ Schaden, aus, ruh, sp, ich Lebenspunkte, ende(sieg, rest)}
+function strasse(o){if(F)return;const s={u:0,v:0};F={frei:o,mit:false,t:-1.900,s,a:{d:o.d_,aus:o.aus,ruh:o.ruh},typ:'frei',n:o.n.toUpperCase(),ich:neu({d:ichD(),becher:!S.ich&&S.figur==='becher',aus:100},100),er:neu({d:o.d,deko:o.deko,ruh:1.200,ph:'ruhe'},o.hp),wort:[],teile:[],still:0,wackel:0,folge:0,wut:0,druck:0,ende:0,stern:0,sp:o.sp};F.ich.hp=o.ich||100;document.body.classList.add('casKampf');SND.nein();setTimeout(()=>F&&tone(880,.7,0,'square',.09),1100);setTimeout(()=>F&&tone(880,.9,0,'square',.09),1500)}
+const z=()=>{if(F?.frei){const r=RAUSCH.lies();return{p:r.pg,h:r.high>0,k:r.kater>0,zig:r.zig>0}}return z0()},z0=()=>({p:J.A?.pg||0,h:J.high(),k:J.kater(),zig:J.A?.zig>Date.now()});
 const wort=(s,x,y,k='#ffe27a',g=30)=>F.wort.push({s,x,y,k,g,t:0,r:(Math.random()-.5)*.35});
 const teile=(x,y,n,k)=>{for(let i=0;i<n;i++)F.teile.push({x,y,vx:(Math.random()-.5)*320,vy:-60-Math.random()*220,k:Array.isArray(k)?k[i%k.length]:k,t:0,l:.5+Math.random()*.5,r:2+Math.random()*3})};
 function treffer(von,an,d,schwer){an.hp=max(0,an.hp-d);an.hit=0;F.still=schwer?.11:.055;F.wackel=schwer?12:6;const s=an===F.er?1:-1;wort(wahl(KNALL),s*(18+Math.random()*16),-58-Math.random()*24,schwer?'#ff7a4a':'#ffe27a',schwer?40:28);teile(s*24,-52,schwer?16:8,['#ffd24a','#fff','#ff6a4a']);if(schwer&&Math.random()<.5)F.teile.push({x:s*26,y:-50,vx:s*140,vy:-210,k:'zahn',t:0,l:1.300,r:4});noise(.09,0,schwer?.7:.45,schwer?420:900,160,.7);tone(schwer?110:160,.13,0,'sine',.4,55);if(an.hp<=0)ko(an)}
@@ -26,7 +28,7 @@ function schlag(schwer){const m=F.ich,e=F.er,Z=z();if(m.w>0||m.ex>0||m.stun>0||F
  const offen=e.stun>0||e.ph==='nach',d=(schwer?16:6.500)*(offen?1.750:1)*(1+Z.p*.07)*(Z.zig?.85:1)*(Z.k?.8:1);treffer(m,e,d,schwer||offen);if(offen)wort('KONTER!',0,-108,'#8aff9a',26);F.wut=min(100,F.wut+(schwer?14:7)+(offen?10:0));if(e.ph==='holt'&&(schwer||Math.random()<.18)&&e.hp>0){e.ph='ruhe';e.ruh=.6;e.w=0;e.stun=.35}}
 function block(){const m=F.ich;if(m.ex>.12||F.t<0||F.ende||m.stun>0)return;m.b=.42-min(.16,z().p*.03);m.bT=0;tone(520,.05,0,'triangle',.08)}
 // Gegenstand werfen, wenn genug Wut da ist. Kostet, landet auf der Quittung
-function wurf(){if(F.wut<60||F.ende||F.t<0||F.wurf)return;const p=40;if(S.blu<p){SND.nein();return wort('ZU TEUER!',-20,-90,'#ff9a9a',22)}F.wut=0;J.zahl(p,'Stuhl');F.wurf={t:0}}
+function wurf(){if(F.wut<60||F.ende||F.t<0||F.wurf)return;const p=40;if(S.blu<p){SND.nein();return wort('ZU TEUER!',-20,-90,'#ff9a9a',22)}F.wut=0;if(F.frei){S.blu-=p;save()}else J.zahl(p,'Stuhl');F.wurf={t:0}}
 function gegner(dt){const e=F.er,m=F.ich,Z=z(),v=Z.h?.62:1,a=F.a;if(e.stun>0){e.stun-=dt;e.w=0;return}
  if(e.ph==='ruhe'){e.ruh-=dt*v;if(e.ruh<=0){e.ph='holt';e.schwer=Math.random()<.28;e.h=a.aus*(e.schwer?1.350:1)*(e.hp<e.max*.3?.88:1);e.hMax=e.h}}
  else if(e.ph==='holt'){e.h-=dt*v;e.w=clamp(1-e.h/e.hMax,0,1);if(e.h<=0){e.ph='schlag';e.ex=.24;e.exMax=.24;e.w=0;const d=a.d*(e.schwer?1.700:1)*(.85+Math.random()*.3)*(Z.h?.7:1);
@@ -34,7 +36,7 @@ function gegner(dt){const e=F.er,m=F.ich,Z=z(),v=Z.h?.62:1,a=F.a;if(e.stun>0){e.
    else{treffer(e,m,d,e.schwer);F.wut=min(100,F.wut+9);if(e.schwer&&!Z.h&&m.hp>0)m.stun=.32}e.nach=.55}}
  else if(e.ph==='schlag'){if(e.ex<=0){e.ph='nach'}}else if(e.ph==='nach'){e.nach-=dt;if(e.nach<=0){e.ph='ruhe';e.ruh=a.ruh[0]+Math.random()*(a.ruh[1]-a.ruh[0])}}}
 function ko(an){F.ende=.001;an.ko=.001;F.sieg=an===F.er;F.still=.28;for(let i=0;i<3;i++)tone(880,.5,.5+i*.34,'square',.08);if(F.sieg){H.applaus();teile(24,-60,30,['#ffd24a','#fff','#8aff9a'])}else SND.weg?.()}
-function schluss(){const f=F,s=f.s,C=J.cas(),d=J.heute();ende();if(C.kt?.d!==d)C.kt={d,n:0};const sch=15+Math.floor(Math.random()*30),was=wahl(SCHADEN);
+function schluss(){if(F.frei){const f=F;ende();return f.frei.ende(f.sieg,f.ich.hp)}const f=F,s=f.s,C=J.cas(),d=J.heute();ende();if(C.kt?.d!==d)C.kt={d,n:0};const sch=15+Math.floor(Math.random()*30),was=wahl(SCHADEN);
  if(f.sieg){C.ko=(C.ko||0)+1;s.ko=75;lsS('latte-best-lattenmann1-casino-ko',C.ko);window.BOARD?.load('casino','ko').catch?.(()=>{});const l=C.kt.n<5?(f.typ==='sevderus'&&C.kt.s?100:f.a.lohn)+f.folge*15:0;C.kt.n++;if(f.typ==='sevderus')C.kt.s=1;S.blu=S.blu+l;save();if(l){J.auf('Preisgeld Schlägerei',-l)}if(S.blu>=sch){S.blu-=sch;C.aus=(C.aus||0)+sch;J.auf(was,sch)}save();J.merk();H.geld();if(l)J.floh('+'+l,'#8aff9a');H.freude(5);J.konfetti(50);SND.fertig();
   if(f.typ==='sevderus'){C.boss=1;save()}const n=f.folge+1,rest=min(100,f.ich.hp+35),k=[];
   if(f.typ==='anwalt'&&Math.random()<.5){const b=min(150,S.blu);S.blu-=b;C.aus+=b;J.auf('Klage Anwaltmann',b);save();H.geld();setTimeout(()=>mode==='casino'&&sag(s,'Du hörst von mir. Schon passiert.',3),900)}
@@ -54,7 +56,7 @@ function figur(q,sp,T){const G=q.hit<.25?1-q.hit/.25:0,E=q.ex>0?sin((1-q.ex/q.ex
  const b=q.b>0,w=q.w;if(!ko){if(b)arm(-sch[1],sch[0],17,-54);else arm(-sch[1],sch[0],10+lauf_*2,sch[0]-6)}
  if(hai_)hai(null);else if(q.becher)becherLauf(null);else kerl(d,null,{m:ko?'schlaf':G>.2?'schlaf':E>.2||w>.3?'wut':q===F?.ich&&F.sieg?'froh':'wut',arme:1});
  if(!hai_&&!q.becher&&(q.hp<q.max*.5||q===F?.ich&&J.A?.auge)){el(5.600,-57.400,5.200,4.600,'#4a1a6a77');}if(q.hp<q.max*.3&&!hai_&&!q.becher){pa('M-9,-66 L-3,-62 M-8,-61 L-4,-67',null,'#fff',2.500);el(2,-46.500,1.500,3.500,'#e0142c')}
- if(!ko){const pow=q.schwer?8.500:6.800;if(E>0)arm(sch[1],sch[0],sch[1]+E*(q.schwer?39:33),sch[0]-(q.schwer?14:18)*E,pow);else if(b)arm(sch[1],sch[0],21,-46);else if(w>0)arm(sch[1],sch[0],mix(18,-22,w),mix(sch[0]-4,sch[0]-13-(q.schwer?12:0),w),q.schwer?8.500:6.500);else arm(sch[1],sch[0],21+lauf_*2,sch[0]-3-lauf_*2)}
+ q.deko?.(T);if(!ko){const pow=q.schwer?8.500:6.800;if(E>0)arm(sch[1],sch[0],sch[1]+E*(q.schwer?39:33),sch[0]-(q.schwer?14:18)*E,pow);else if(b)arm(sch[1],sch[0],21,-46);else if(w>0)arm(sch[1],sch[0],mix(18,-22,w),mix(sch[0]-4,sch[0]-13-(q.schwer?12:0),w),q.schwer?8.500:6.500);else arm(sch[1],sch[0],21+lauf_*2,sch[0]-3-lauf_*2)}
  c.restore();if(q.stun>0||ko)for(let i=0;i<4;i++){const u=T*5+i*TAU/4;funkel(sp*(ko?-46:-2)+cos(u)*17,(ko?-22:-86)+sin(u)*5,5.500,'#ffe27a')}if(w>.05&&!ko)txt('!',0,-100-sin(T*20)*2,q.schwer?32:25,q.schwer?'#ff3a2a':'#ffd24a','center',5)}
 function balken(x,y,b,q,n,rechts){rr(x-3,y-3,b+6,24,9,INK);rr(x,y,b,18,6.500,'#4a1420');const u=max(0,q.hp/q.max);q.alt=q.alt==null?u:max(u,q.alt-.006);for(const [v,k] of [[q.alt,'#fff'],[u,u>.5?'#4ad85a':u>.25?'#ffb02a':'#ff3a3a']])if(v>.01)rr(rechts?x+b*(1-v):x,y,b*v,18,6.500,k);rr(x+3,y+2.500,b-6,4,2,'#ffffff44');txt(n,rechts?x+b-3:x+3,y+32,passt(n,b-6,14),'#fff',rechts?'right':'left',3.500)}
 // Andere prügeln mit: Staubwolke mit Fäusten, Füssen und Bechern
@@ -81,7 +83,7 @@ function bild(dt){if(!F)return;lauf(min(.05,dt||0));if(!F)return;const T=t,m=F.i
  {const [x,y,R]=PAD.m,u=F.wut/100,an=F.wut>=60;el(x,y,R+4,R+4,INK);el(x,y,R,R,an?'#ffb02a':'#4a3444');c.save();c.beginPath();c.arc(x,y,R,0,TAU);c.clip();c.fillStyle=an?'#ff7a1a':'#8a4a2a';c.fillRect(x-R,y+R-R*2*min(1,F.wut/60),R*2,R*2);c.restore();at(x,y-4,R/27,()=>{c.globalAlpha=an?1:.45;rr(-10,0,20,6,2,INK);rr(-8.500,1.200,17,3.500,1,'#c4162c');for(const q of [-7,7])ln(INK,4,q,6,q*1.200,17);ln(INK,4.500,-9,0,-11,-17,1,-17);c.globalAlpha=1});txt('40',x,y+R+13,13,an?'#ffe27a':'#a898a8','center',3.500);void u}
  txt('BLOCK',X1,Y+r+15,13,'#cfe4ff','center',3.500);txt('SCHLAG',X2,Y+r+15,13,'#ffd0c8','center',3.500)}
 const nah=(q,x,y,f=1.250)=>Math.hypot(x-q[0],y-q[1])<q[2]*f;
-return{los,ende,bild,get an(){return !!F},get F(){return F},schlag,block,wurf,
+return{los,strasse,ende,bild,get an(){return !!F},get F(){return F},schlag,block,wurf,
  druck(x,y){if(!F)return false;audio();if(PAD.m&&nah(PAD.m,x,y,1.200))return wurf(),true;if(x<W/2){block();F.links=1;return true}if(F.ich.ex<=0&&!(F.druck>0))F.druck=.001;return true},
  hoch(){if(!F)return;F.links=0;if(F.druck>0){F.druck=0;schlag(0)}},
  taste(e){if(!F)return false;if(e.repeat)return true;if(e.key==='ArrowLeft'||e.key==='a')block();else if(e.key==='ArrowRight'||e.key==='d')schlag(0);else if(e.key==='ArrowUp'||e.key==='w')schlag(1);else if(e.key===' '){e.preventDefault();wurf()}return true}}})();
