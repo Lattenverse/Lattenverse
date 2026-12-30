@@ -2,7 +2,7 @@
 // Jede Figur hat ihre eigene Grundhöhe in Hertz, Mitspieler eine aus ihrem Namen. Gesprochen wird nur, wenn man mit jemandem zu tun hat.
 window.STIMME=(()=>{
 'use strict';
-const HOEHE={sozi:148,hai:98,latte:138,jade:185,gaggi:172,anwalt:124,crew:210,samshel:210,benno:188,sevderus:92,pilot:120,becher:290,michelle:232,npc:190,dealer:112,rap:116,kasse:240,meister:128,taube:330};
+const HOEHE={sozi:148,hai:98,latte:138,jade:185,gaggi:172,anwalt:124,crew:210,samshel:210,benno:188,sevderus:92,pilot:120,becher:290,michelle:232,npc:190,dealer:112,rap:116,kasse:300,globus:158,balkon:84,meister:128,taube:330};
 const TITEL={'Sozialarbeiter':'sozi','Immobilienhai':'hai','Michelle Fuchs':'michelle'};
 // Klangfarbe je Vokal: zwei sanfte Betonungen in Hertz
 const VOKAL={a:[720,1180],e:[480,1750],i:[340,2050],o:[470,860],u:[340,720]},LEITER=[0,2,4,2,0,-1,2,5,4,0,-3,2];

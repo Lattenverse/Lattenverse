@@ -4,7 +4,10 @@ const $=k=>document.getElementById(k),fmt=n=>Math.round(n).toLocaleString('de-CH
 const liesStadt=()=>{try{return JSON.parse(localStorage.stadt||'null')}catch{return null}};
 const S=Object.assign({v:1,d:0,e:1,turbo:0,n:0,best:0,tag:'',frei:null,gratis:null},(()=>{try{return JSON.parse(localStorage.casino||'{}')}catch{return{}}})());
 // Die Stadt setzt d auf null, sobald sie abgerechnet hat: vor jedem Schreiben frisch lesen
-const frisch=()=>{try{S.d=+JSON.parse(localStorage.casino||'{}').d||0}catch{}},schreib=()=>{try{localStorage.casino=JSON.stringify(S)}catch{}},sichern=()=>{frisch();schreib()},konto=()=>max(0,Math.floor((liesStadt()?.blu||0)+S.d)),buche=n=>{frisch();S.d+=n;schreib()};
+// Gleiches gilt für die anderen Tische: ihre Einträge gehören ihnen, eine Kopie von vorher würde fertige Hände zurückbringen.
+// Nur das zuletzt geöffnete Fenster darf buchen, sonst zahlen Freispiele im zweiten Tab oder nach der Zurück-Taste doppelt.
+const MEIN=new Set(['v','e','turbo','n','best','tag','frei','gratis','st','tab']),TAB=Date.now().toString(36)+Math.random().toString(36).slice(2,7);S.tab=TAB;let altF=false,erst=true;
+const frisch=()=>{let a={};try{a=JSON.parse(localStorage.casino||'{}')||{}}catch{}if(!erst&&(altF||a.tab!==undefined&&a.tab!==TAB)){if(!altF){altF=true;if(!document.hidden)location.reload()}return}erst=false;for(const k in S)if(!MEIN.has(k)&&!(k in a))delete S[k];for(const k in a)if(!MEIN.has(k))S[k]=a[k];S.d=+a.d||0},schreib=()=>{if(altF)return;try{localStorage.casino=JSON.stringify(S)}catch{}},sichern=()=>{frisch();schreib()},konto=()=>max(0,Math.floor((liesStadt()?.blu||0)+S.d)),buche=n=>{frisch();if(altF)return;S.d+=n;schreib()};sichern();
 const stufe=()=>liesStadt()?.geb?.casino?.lv||1,HOCH=()=>BUCH.hoechst(stufe()),wahl=()=>BUCH.EINSAETZE.filter(e=>e<=HOCH());
 const einsatz=()=>wahl()[clamp(S.e,0,wahl().length-1)],jetztE=()=>S.frei?S.frei.e:S.gratis?.n>0?S.gratis.e:einsatz();
 {const d=new Date().toDateString();if(S.tag!==d&&liesStadt()){S.tag=d;if(!(S.gratis?.n>0))S.gratis={n:5,e:BUCH.EINSAETZE[min(BUCH.EINSAETZE.length-1,stufe())]};sichern()}}
@@ -195,7 +198,7 @@ const tonBild=()=>{$('ton').classList.toggle('aus',!ton);$('ton').setAttribute('
 const weiter=()=>{const w=intro?.fertig>.3?intro.weiter:ende&&ende.t>.6?(ende.n<ende.ziel?(hopp=true,null):ende.weiter):null;if(w){w();return true}if(intro||ende||feier){hopp=true;for(const u of uhren)if(!u.fest)u.t=0;return true}return false};
 cv.addEventListener('pointerdown',()=>{audio();if(!weiter()&&laeuft)spielen()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&offen())zu();else if((e.key===' '||e.key==='Enter')&&!offen()&&(e.target===document.body||e.target===cv||e.target.id==='dreh')){e.preventDefault();if(!e.repeat)$('dreh').click()}});
-addEventListener('resize',flaeche);document.addEventListener('visibilitychange',()=>{if(document.hidden){auto=false;ac?.suspend?.()}else{ac?.resume?.();if(!laeuft){anzK=zielK=konto();knoepfe()}}});addEventListener('pageshow',e=>{if(e.persisted){frisch();anzK=zielK=konto();knoepfe()}});
+addEventListener('resize',flaeche);document.addEventListener('visibilitychange',()=>{if(document.hidden){auto=false;ac?.suspend?.()}else{if(altF)return location.reload();ac?.resume?.();if(!laeuft){anzK=zielK=konto();knoepfe()}}});addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 (async()=>{tonBild();anzeige();await document.fonts.load('40px "Dela Gothic One"','LATTE 0123').catch(()=>{});flaeche();knoepfe();requestAnimationFrame(bild);window.READY=1;
   // Unterbrochene Freispiele gehen weiter
   if(S.frei){if(!S.frei.neu){anzG=zielG=S.frei.sum;anzeige()}laeuft=true;knoepfe();await warte(700);try{await freispiele()}finally{laeuft=false;knoepfe()}}})();

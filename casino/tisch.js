@@ -4,11 +4,15 @@ const SPIEL=document.body.dataset.spiel,MAES=!!document.body.dataset.maes; // da
 // ===== Kasse: Die Stadt führt den Bestand, casino.d ist die Differenz seither. Jedes Spiel hat seinen eigenen Platz im selben Eintrag. =====
 const alles=()=>{try{return JSON.parse(localStorage.casino||'{}')||{}}catch{return{}}},liesStadt=()=>{try{return JSON.parse(localStorage.stadt||'null')}catch{return null}};
 const M=alles()[SPIEL]||{};
-const merke=(n=0)=>{const a=alles();a.v=1;a.d=(+a.d||0)+n;a[SPIEL]=M;try{localStorage.casino=JSON.stringify(a)}catch{}};
+// Eine angefangene Hand, Münzen auf dem Schieber: gilt nur im zuletzt geöffneten Fenster. Ein zweiter Tab oder die Zurück-Taste würde dieselbe Hand sonst zweimal auszahlen.
+const TAB=Date.now().toString(36)+Math.random().toString(36).slice(2,7);let abgelaufen=false;M.tab=TAB;
+const veraltet=()=>{if(abgelaufen)return true;const q=alles()[SPIEL];if(!q||q.tab===undefined||q.tab===TAB)return false;abgelaufen=true;if(!document.hidden)location.reload();return true};
+const schreibe=n=>{const a=alles();a.v=1;a.d=(+a.d||0)+n;a[SPIEL]=M;try{localStorage.casino=JSON.stringify(a)}catch{}},merke=(n=0)=>{if(veraltet())return false;schreibe(n);return true};
+schreibe(0);addEventListener('pageshow',e=>{if(e.persisted)location.reload()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(abgelaufen=false,veraltet()))return});
 const konto=()=>max(0,Math.floor((liesStadt()?.blu||0)+(+alles().d||0)+1e-6)),stufe=()=>liesStadt()?.geb?.[MAES?'maes':'casino']?.lv||1,HOCH=()=>BUCH.hoechst(stufe()),WAHL=()=>BUCH.EINSAETZE.filter(e=>e<=HOCH());
 // Verbucht wird sofort, gezeigt erst, wenn die Kugel liegt: «verdeckt» ist, was noch niemand gesehen hat
 let verdeckt=0,anzK=konto(),anzG=0,zielG=0;
-const zahle=e=>merke(-e),gewinne=n=>{if(!n)return;verdeckt+=n;merke(n)};
+const zahle=e=>merke(-e),gewinne=n=>{if(!n||veraltet())return;verdeckt+=n;merke(n)};
 let gesetzt=0; // liegt auf dem Tisch, ist aber noch nicht verbucht
 const zeigK=()=>konto()-verdeckt-gesetzt;
 async function enthuelle(n,E,still){if(!n){anzG=zielG=0;return}verdeckt-=n;zielG=n;const x=n/E;if(x>=10&&!still)await feiern(n,E);else{if(!still)x>=3?SND.gewinn():SND.klein();await warte(still?0:260+min(900,x*160))}}

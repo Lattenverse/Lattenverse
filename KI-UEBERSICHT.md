@@ -11,11 +11,11 @@ Zuerst `AGENTS.md` lesen, dort stehen die verbindlichen Regeln. Diese Datei erkl
 - Währung: THC-Blüten, reines Spielgeld. Dazu Latten und Edelsteine.
 - `casino/`: begehbarer Saal, Slots, `tisch.js` als Unterbau für `roulette/`, `blackjack/`, `poker/`, `plinko/`, `drache/`, dazu Rausch und Schlägerei.
 - `keller/`: Anbau mit DEA, Razzia und Zelle. `crew/`: Rap-Crew in der Stadt.
-- `hafen/`: Schiffstation, Segelhafen, Boote fahren. `lido/`: Strandbad und Rutschen. `bahnhof/`: Bahnhof und Züge. `laden/`: begehbarer Item-Shop.
+- `hafen/`: Schiffstation, Segelhafen, Boote fahren. `lido/`: Strandbad und Rutschen. `bahnhof/`: Bahnhof und Züge. `globus/`: Fasnachtsglobus, begehbarer Laden mit Kostümen, Chef und Cyborg-Stubenfliege.
 - `maes/`: Lozärner Määs zum Herumlaufen mit Riesenrad, dazu `muenz/` (Münzschieber), `kran/` (Greifautomat), `western/`, `box/`, `putsch/`.
 - `guetsch/`: Hotel Château Gütsch. `fauna/`: Nachtklub Fauna zum Reingehen, mit Tanzspiel im Takt.
 - `fest/`: Feste nach Datum. Silvesterfeuerwerk als WebGL-Kino mit Musik vor einem gerechneten 3D-Panorama von Luzern, gestartet von drei Dampfschiffen, Bilder als `.webp`, Blender-Skripte dazu in `werkzeug/silvester/` (`?probe=silvester`) und Dreikönigskuchen (`?probe=koenig`).
-- `dreh/`: Videodreh am Bahnhof. `jagd.js` ist die Schnitzeljagd in der Stadt, `index.html` mit `film.js` der Musikfilm in Echtzeit-3D (three.js) über den ganzen Song, in dem man im Hintergrund mitspielt. Quellen und Blender-Skripte in `werkzeug/dreh/`.
+- `dreh/`: Videodreh am Bahnhof. `jagd.js` ist die Schnitzeljagd in der Stadt (nach gewonnenem Rap-Battle acht Leute anwerben, mit kleinen Aufgaben), `index.html` mit `film.js` der Musikfilm in Echtzeit-3D (three.js) über den ganzen Song, in dem man im Hintergrund mitspielt. Quellen und Blender-Skripte in `werkzeug/dreh/`.
 - `live/`: wer online ist, gemeinsam im Casino, im Shop, im Fauna und an der Määs, feste Grüsse. `stimme/`: Murmelstimmen.
 - `freistoss/`: Freistoss in der Lattenarena. `doener/`: Taube Döner. `show/`: Latte or No Latte im Fernsehstudio.
 - Weitere Spiele: `longboard`, `ausbruch`, `angry`, `jump`, `ninja`, `jade`, `jadefall`, `gaggi`, `rohr`, `kanzlei`, `anwalt`, `knast`, `spray`, `sevderus`, `wirzqueerli`, `michelle`, `alp`.
@@ -26,6 +26,6 @@ Zuerst `AGENTS.md` lesen, dort stehen die verbindlichen Regeln. Diese Datei erkl
 In `index.html` eintragen: `GEB`, `RANG`, `ORT`, `GROSS`, `GASSEN`, `JOB`, `hoch`, `ZF`, `ZHOCH`, `ware`, `wareName`, `GID`, `EIGEN`. Spiele zusätzlich in `spielwahl.js`, Vorschaubild `<spiel>.jpg` (780×1170) und Ranglisten-Namen in `index.html` und `casino/board.js` (beide gleich halten).
 
 ## Offen
-- Auf echten Handys und mit echtem Ton ungeprüft: Keller, Rap-Crew, Freistoss, Show, Boote, Rutschen, Bahnhof, Item-Shop, Määs mit allen Spielen, Nachtklub Fauna, Ultimates auf der Bühne, Live-Grüsse, Stimmen.
+- Auf echten Handys und mit echtem Ton ungeprüft: Keller, Rap-Crew, Freistoss, Show, Boote, Rutschen, Bahnhof, Fasnachtsglobus, Schnitzeljagd zum Videodreh, Määs mit allen Spielen, Nachtklub Fauna, Ultimates auf der Bühne, Live-Grüsse, Stimmen.
 - Gesamtrangliste nur mit erfundenen Einträgen geprüft, nicht gegen die echten Server.
 - Optik: Häuserzeilen wiederholen sich, Autos überdecken sich in Kurven, Namensschild von Haus und Figur steht manchmal doppelt, einfache Flachdächer (KKL, Revision, Bahnhof) wirken leerer als das Casino.
