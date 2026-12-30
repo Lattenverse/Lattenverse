@@ -14,7 +14,7 @@ Zuerst `AGENTS.md` lesen, dort stehen die verbindlichen Regeln. Diese Datei erkl
 - `hafen/`: Schiffstation, Segelhafen, Boote fahren. `lido/`: Strandbad und Rutschen. `bahnhof/`: Bahnhof und Züge. `laden/`: begehbarer Item-Shop.
 - `maes/`: Lozärner Määs zum Herumlaufen mit Riesenrad, dazu `muenz/` (Münzschieber), `kran/` (Greifautomat), `western/`, `box/`, `putsch/`.
 - `guetsch/`: Hotel Château Gütsch. `fauna/`: Nachtklub Fauna zum Reingehen, mit Tanzspiel im Takt.
-- `fest/`: Feste nach Datum. Silvesterfeuerwerk (`?probe=silvester`) und Dreikönigskuchen (`?probe=koenig`).
+- `fest/`: Feste nach Datum. Silvesterfeuerwerk als WebGL-Kino mit Musik (`?probe=silvester`) und Dreikönigskuchen (`?probe=koenig`).
 - `live/`: wer online ist, gemeinsam im Casino, im Shop, im Fauna und an der Määs, feste Grüsse. `stimme/`: Murmelstimmen.
 - `freistoss/`: Freistoss in der Lattenarena. `doener/`: Taube Döner. `show/`: Latte or No Latte im Fernsehstudio.
 - Weitere Spiele: `longboard`, `ausbruch`, `angry`, `jump`, `ninja`, `jade`, `jadefall`, `gaggi`, `rohr`, `kanzlei`, `anwalt`, `knast`, `spray`, `sevderus`, `wirzqueerli`, `michelle`, `alp`.

@@ -1,15 +1,15 @@
-// Silvester: Feuerwerk über dem See, 1. Januar 0 bis 1 Uhr Schweizer Zeit, jedes Jahr. Läuft in der Stadt-Engine von index.html.
-// Alles hängt nur an der Uhr: Jede Rakete ergibt sich aus ihrer Nummer (hash), darum sehen alle dasselbe zur selben Zeit. Kein Zustand, nichts übers Netz.
-// Wer nicht dabei war, bekommt beim ersten Öffnen bis und mit 3. Januar einmal eine kurze eigene Show (eigen), S.sv merkt sich das Jahr.
-// Ansehen ausserhalb der Nacht: ?probe=silvester startet zehn Sekunden vor Mitternacht.
+// Silvester: Uhr, Countdown und Karte. Punkt Mitternacht (1. Januar, Schweizer Zeit) läuft für alle gleichzeitig das Kino aus fest/feuer.js, gut eine Minute.
+// Wer nicht dabei war, bekommt es beim ersten Öffnen bis und mit 3. Januar einmal für sich allein (eigen), S.sv merkt sich das Jahr.
+// Kann das Gerät kein WebGL2, zeichnet diese Datei ein einfacheres Feuerwerk über die Karte: Jede Rakete ergibt sich aus ihrer Nummer (hash), kein Zustand, nichts übers Netz.
+// Ansehen ausserhalb der Nacht: ?probe=silvester.
 window.SILV=(()=>{
 'use strict';
-const STUNDE_=3600,KURZ=95,TAKT=.4,FLOSS=[[330,782],[606,742],[872,716]],PROBE=new URLSearchParams(location.search).get('probe')==='silvester';
+const ENDE=66,TAKT=.4,FLOSS=[[330,782],[606,742],[872,716]],PROBE=new URLSearchParams(location.search).get('probe')==='silvester';
 const FARB=[['#ff4a5a','#ffd24a'],['#5ac8ff','#ffffff'],['#ffd24a','#ff7a2a'],['#6aff8a','#ffe27a'],['#d86aff','#5af0ff'],['#ff6ac8','#ffffff'],['#3a8aff','#ff5a8a'],['#ffffff','#ffd24a'],['#5affd0','#b88aff'],['#ff8a2a','#ff3a5a']],GOLD=['#ffc24a','#ffe9a8'],CH=['#ff2a3a','#ffffff'];
 const AKT=[['kugel','doppel','ring','kugel'],['weide','weide','palme','knister'],['doppel','knister','kugel','form'],['palme','ring','weide','kugel'],['ch','ch','ring','form'],['knister','weide','knister','doppel'],['form','kugel','palme','ring']];
 // Zuschauer am Quai und auf dem Platz, mit Wunderkerzen
 const VOLK=[[-8,864],[52,882],[118,897],[172,924],[214,908],[262,936],[318,944],[352,974],[398,962],[420,1004],[150,960],[-300,828]];
-let ENDE=STUNDE_,eigen=0,gesehen=0,SEE=new URLSearchParams(location.search).get('ort')==='see',start=0,letzt=null,Q=1,lahm=0,ziel=0,chip=null,zeigt='';
+let eigen=0,frage=0,kino=null,seh=0,SEE=new URLSearchParams(location.search).get('ort')==='see',start=0,letzt=null,Q=1,lahm=0,ziel=0,chip=null,zeigt='';
 // ===== Uhr: Sekunden seit Mitternacht in der Schweiz (Winterzeit, UTC+1) =====
 function T(){if(eigen)return(performance.now()-eigen)/1000;if(PROBE)return start?(performance.now()-start)/1000:-1e9;const d=new Date(Date.now()+36e5),s=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()+d.getUTCMilliseconds()/1000,m=d.getUTCMonth(),g=d.getUTCDate();return m===11&&g===31?s-86400:m===0&&g<4?s+(g-1)*86400:-1e9}
 const jahr=()=>{const d=new Date(Date.now()+36e5);return String(d.getUTCFullYear()+(d.getUTCMonth()===11?1:0))};
@@ -52,7 +52,9 @@ function burst(o,b){const u=b/o.leb,al=u<.55?1:1-(u-.55)/.45,[k1,k2]=o.k,k=u<.38
  c.globalAlpha=1}
 function rakete(o,a){const u=a/o.auf,e=1-(1-u)**2,x=mix(o.x,o.X,e),y=mix(o.y,o.Y,e),v=max(0,u-.13),f=1-(1-v)**2;c.globalAlpha=.9;ln('#ffb85a',2.600,mix(o.x,o.X,f),mix(o.y,o.Y,f),x,y);c.globalAlpha=1;el(x,y,2.400,2.400,'#fff6d8');for(let i=0;i<5;i++){const w=max(0,u-.05-i*.035),g=1-(1-w)**2;rr(mix(o.x,o.X,g)+(hash(i+Math.floor(a*20))-.5)*7,mix(o.y,o.Y,g)+i*2,1.800,1.800,0,'#ffd88a')}}
 const sicht=(x,y,r)=>{const [X,Y]=zuS(x,y),q=r*cam.z;return X>-q&&X<W+q&&Y>-q&&Y<HH+q};
-function himmel(){const z=T();if(z<-3600||z>ENDE+20)return;const d=clamp((z+12)/9,0,1)*clamp((ENDE+16-z)/10,0,1);klang(z);
+// Nur ohne WebGL2, sonst übernimmt das Kino
+const karte_=()=>kino===false;
+function himmel(){const z=T();if(!karte_()||z<-60||z>ENDE+20)return;const d=clamp((z+12)/9,0,1)*clamp((ENDE+16-z)/10,0,1);klang(z);
  if(d>0){c.save();c.globalCompositeOperation='multiply';c.globalAlpha=d*.82;c.fillStyle='#2a2f66';c.fillRect(0,0,W,HH);c.restore()}
  if(z>=-1.300&&z<ENDE+8){const i1=Math.floor(z/TAKT),L=[];for(let i=i1-15;i<=i1;i++)if(i>-4)for(const o of salve(i)){const a=z-o.t;if(a>=0&&a<o.auf+o.leb&&(sicht(o.X,o.Y,o.R*1.700)||sicht(o.x,o.y,120)))L.push([o,a])}
   c.save();c.translate(W/2,HH/2);c.scale(cam.z,cam.z);c.translate(-cam.x,-cam.y);c.globalCompositeOperation='lighter';c.lineCap='round';
@@ -76,7 +78,7 @@ function klang(z){const v=letzt;letzt=z;if(v===null||z<v||z-v>1||!ac||!sfx)retur
  const f=faecher(z),g=faecher(v);if(z<ENDE&&f<g&&f<1.700)noise(.5,0,.16,700,2600,.8)}
 // ===== Auf der Karte: Flösse und Zuschauer =====
 function inStadt(add){kerzen.length=0;const z=T();if(!an())return;for(const [i,[x,y]] of FLOSS.entries())add(...raster(x,y),(X,Y)=>put(pic('floss',120,80,min(2.200,K*1.300),()=>{c.translate(0,10);el(0,9,50,13,'#0a24443c');stumpf(0,8,44,40,11,['#8a5a34','#6a4022','#a8744a'],1);for(let j=0;j<7;j++){const a=j/6*2-1,h=17+(1-abs(a))*7;rr(a*27-4.600,-8-h,9.200,h+5,1.500,INK);rr(a*27-3.200,-6.600-h,6.400,h+3,1,j%2?'#e0143c':'#ffd24a');el(a*27,-7-h,4.600,2,INK);el(a*27,-7-h,3,1.200,'#2a2440')}}),X,Y+sin(t*1.300+i*2)*1.200));
- if(z>-3600&&z<STUNDE_+900)for(const [i,[x,y]] of VOLK.entries())add(...raster(x,y),(X,Y)=>{const q=!RM&&laeuft()?abs(sin(t*4+i*1.700))*3:0;el(X,Y,13,5,'#00000038');at(X,Y-q,KS,()=>{put(kerlPic(npcD(i*23+6),-1,'froh'),0,-44);ln(INK,7,12,-34,21,-52);ln('#ffd8a8',4,12,-34,21,-52);ln('#8a8a9a',1.600,21,-52,25,-70)});kerzen.push([X+25*KS,Y-q-72*KS,i])})}
+ if(z>-3600&&z<900)for(const [i,[x,y]] of VOLK.entries())add(...raster(x,y),(X,Y)=>{const q=!RM&&laeuft()?abs(sin(t*4+i*1.700))*3:0;el(X,Y,13,5,'#00000038');at(X,Y-q,KS,()=>{put(kerlPic(npcD(i*23+6),-1,'froh'),0,-44);ln(INK,7,12,-34,21,-52);ln('#ffd8a8',4,12,-34,21,-52);ln('#8a8a9a',1.600,21,-52,25,-70)});kerzen.push([X+25*KS,Y-q-72*KS,i])})}
 // ===== Knopf mit Countdown =====
 const RAEUME={casino:()=>SAAL,laden:()=>LADEN,maes:()=>RUMMEL,fauna:()=>FAUNA};
 function zumSee(){if(RAEUME[mode])RAEUME[mode]().raus();if(mode==='dialog')stadt();if(mode!=='stadt')return;anflug({x:W>HH?600:520,y:W>HH?500:560,z:clamp(min(W/640,HH/(W>HH?760:900)),.45,1.050)})}
@@ -84,14 +86,20 @@ const uhr=s=>{s=Math.ceil(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);
 document.head.insertAdjacentHTML('beforeend','<style>#silv{display:none;position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:calc(var(--top) + 70px);min-height:44px;padding:0 18px;border-radius:99px;border:2px solid #fff5da;background:linear-gradient(120deg,#2a1a6a,#7a1a5a);box-shadow:var(--rim);color:#ffe9a8;font:850 15px/1 var(--ui);font-variant-numeric:tabular-nums;white-space:nowrap}#silv.on{display:block}.zu #silv{display:none}@media(orientation:landscape) and (max-height:520px){#silv{top:calc(var(--top) + 52px)}}</style>');
 document.body.insertAdjacentHTML('beforeend','<button id="silv"></button>');chip=document.getElementById('silv');chip.onclick=()=>{audio();SND.ui();zumSee()};
 function takt(){// jede Sekunde aus der Stadt-Schleife
- if(PROBE&&!start&&mode==='stadt'&&S)start=performance.now()+13000;
- const z=T(),drin=RAEUME[mode]&&z>-120&&z<900,s=S&&(mode==='stadt'&&z>-43200&&!(z>-11&&z<8)||drin)&&z<ENDE&&!eigen?(z<0?'Feuerwerk in '+uhr(-z):drin||Math.hypot(cam.x-560,cam.y-530)>420?'Zum Feuerwerk':''):'';if(s!==zeigt){zeigt=s;chip.textContent=s;chip.classList.toggle('on',!!s)}
+ if(PROBE&&!start&&!frage&&mode==='stadt'&&S){frage=1;dialog('<h2>Feuerwerk</h2>',[['Starten',()=>{audio();stadt();start=performance.now()+11200;takt()},'big']])}
+ const z=T(),drin=RAEUME[mode]&&z>-120&&z<ENDE-20,s=S&&(mode==='stadt'&&z>-43200&&!(z>-11&&z<8)||drin)&&z<ENDE&&!eigen&&mode!=='feuer'?(z<0?'Feuerwerk in '+uhr(-z):drin||Math.hypot(cam.x-560,cam.y-530)>420?'Zum Feuerwerk':''):'';if(s!==zeigt){zeigt=s;chip.textContent=s;chip.classList.toggle('on',!!s)}
  if(!S)return;const j=+jahr();
- if(eigen){if(z>15&&S.sv!==j){S.sv=j;save()}if(z>ENDE+20){eigen=0;ENDE=STUNDE_;lager.clear();letzt=null;nacht.j=-1}}
- else if(!PROBE&&S.sv!==j){if(z>=0&&z<STUNDE_&&mode==='stadt'&&++gesehen>45){S.sv=j;save()}else if(z>STUNDE_+20&&z<3*86400&&mode==='stadt'&&S.tut>1&&t-titleT>2){ENDE=KURZ;lager.clear();letzt=null;eigen=performance.now()+5000;zumSee();return}}
- if(z>-13&&z<30&&!ziel&&mode==='stadt'&&S){ziel=1;zumSee()}
+ if(kino===null&&z>-60&&z<3*86400)kino=!!window.FEUER?.kann();
+ // Alle zusammen um Mitternacht. Eine offene Liste schliesst sich dafür
+ if(!seh&&z>-11.500&&z<ENDE-26&&(mode==='stadt'||mode==='dialog'&&z<0)){seh=1;if(mode==='dialog')stadt();if(kino)vorhang();else zumSee()}
+ // Danach einmal für jeden, der es verpasst hat
+ else if(!PROBE&&!eigen&&!frage&&S.sv!==j&&z>ENDE+4&&z<3*86400&&mode==='stadt'&&S.tut>1&&t-titleT>2){if(ac?.state==='running')return allein();else{frage=1;dialog('<h2>Prosit Neujahr!</h2>',[['Feuerwerk',()=>{audio();stadt();allein()},'big']])}}
+ if(karte_()&&seh&&z>15&&S.sv!==j){S.sv=j;save()}if(eigen&&z>ENDE+20&&mode!=='feuer'){eigen=0;seh=1;letzt=null;nacht.j=-1}
  if(SEE&&mode==='stadt'&&S){SEE=0;zumSee()}}
+// Eigene Vorstellung, fünf Sekunden Countdown
+function allein(){eigen=performance.now()+5400;lager.clear();letzt=null;seh=1;if(kino)vorhang();else zumSee()}
+function vorhang(){const j=+jahr();mode='feuer';if(!FEUER.start(T,fehler=>{if(fehler)kino=false;else if(!PROBE){S.sv=j;save()}if(eigen&&!fehler){eigen=0;letzt=null}if(mode==='feuer')stadt();if(fehler)zumSee()})){kino=false;stadt();zumSee()}}
 // Bei Tag wird es für die Show dunkel
-let echt=0;const dunkel=()=>{const z=T();if(!(PROBE&&start||eigen))return;const u=clamp((z+8)/3,0,1)*clamp((ENDE+18-z)/8,0,1);nacht.j=-1;echt=nacht();nacht.n=max(echt,u)};
+let echt=0;const dunkel=()=>{const z=T();if(!karte_()||!(PROBE&&start||eigen))return;const u=clamp((z+8)/3,0,1)*clamp((ENDE+18-z)/8,0,1);nacht.j=-1;echt=nacht();nacht.n=max(echt,u)};
 function mess(dt){dunkel();if(!laeuft())return;lahm=mix(lahm,dt,.04);if(lahm>.034&&Q>.45){Q-=.12;lahm=.02}}
 return{himmel,inStadt,takt,mess,T,an,laeuft,zumSee,salve,PROBE,get Q(){return Q},set Q(v){Q=v}}})();
