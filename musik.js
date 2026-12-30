@@ -6,6 +6,8 @@ window.LIED=(()=>{
 'use strict';
 const hier=document.currentScript.src,V=.15,OHNE=151.579,TAKT=60/95*4;
 const ST={ruhig:{u:new URL('ruhig.mp3',hier).href,L:70.24390022675738,k:2},rap:{u:new URL('lied.mp3',hier).href,L:171.78948,k:1}};
+// Eigener Schalter für die Musik, gilt auf allen Seiten. Geräusche laufen weiter.
+const an_=()=>{try{return localStorage.getItem('latte-musik')!=='0'}catch{return true}};
 let s=null,q=null,g=null,f=null,kon=null,aus=null,tempo=1,t0=0,p0=0,frei=0;
 // Laden und entpacken, je Stück einmal. Bei einem Fehler erst nach 15 s wieder.
 const lade=(ac,n='rap')=>{const S=ST[n];if(S.b)return Promise.resolve(S.b);if(Date.now()<(S.pause||0))return Promise.resolve(null);
@@ -15,12 +17,12 @@ function start(ac,ziel,n,pos,v,dumpf){halt();s=n;kon=ac;aus=ziel;q=ac.createBuff
 // Stelle im laufenden Stück in Sekunden
 const pos=()=>q?(p0+(kon.currentTime-t0)*tempo)%ST[s].L:0;
 // Den Song an einer genauen Stelle ansetzen, zum Beispiel damit ein Takt auf einen Einsatz fällt (95 Schläge pro Minute, Takt 2.526 s)
-function ab(p,laut=.8,a=kon,z=aus){if(!a||!ST.rap.b)return false;start(a,z,'rap',p,1,0);g.gain.setTargetAtTime(laut,a.currentTime,.02);return true}
+function ab(p,laut=.8,a=kon,z=aus){if(!an_()||!a||!ST.rap.b)return false;start(a,z,'rap',p,1,0);g.gain.setTargetAtTime(laut,a.currentTime,.02);return true}
 function takt(ac,ziel,{an=true,laut=.8,tempo:v=1,dumpf=0,rap=false,vor=false}={}){
- if(!ac||!an||ac.state!=='running'||document.hidden)return halt();
+ if(!ac||!an||!an_()||ac.state!=='running'||document.hidden)return halt();
  let n=rap?'rap':'ruhig';if(!ST[n].b){lade(ac,n);if(!q||kon!==ac||!ST[s]?.b)return;n=s}
  // Der entpackte Song belegt viel Speicher und wird nach zwei Minuten ohne Einsatz wieder freigegeben
  if(vor&&!ST.rap.b)lade(ac);if(n==='rap'||vor)frei=Date.now()+12e4;else if(ST.rap.b&&Date.now()>frei){if(frei)ST.rap.b=null;else frei=Date.now()+12e4}if(!ST.rap.b)frei=0;
  const j=ac.currentTime;if(!q||kon!==ac||s!==n)start(ac,ziel,n,n==='ruhig'?Date.now()/1e3%ST[n].L:8*TAKT,v,dumpf);
  g.gain.setTargetAtTime(laut,j,.25);f.frequency.setTargetAtTime(dumpf||2e4,j,.2);if(Math.abs(v-tempo)>.004){p0=pos();t0=j;tempo=v;q.playbackRate.setValueAtTime(v,j)}}
-return{takt,ab,halt,lade,pos,L:ST.rap.L,V,OHNE,TAKT,bereit:()=>!!ST.rap.b,get laeuft(){return !!q},get stueck(){return s},get tempo(){return tempo}}})();
+return{takt,ab,halt,lade,pos,L:ST.rap.L,V,OHNE,TAKT,bereit:()=>!!ST.rap.b&&an_(),an:an_,schalte(j){try{localStorage.setItem('latte-musik',j?'1':'0')}catch{}if(!j)halt()},get laeuft(){return !!q},get stueck(){return s},get tempo(){return tempo}}})();

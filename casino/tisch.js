@@ -1,18 +1,18 @@
 // Gemeinsamer Unterbau der Tische: Kasse, Ton, Bühne, Teilchen, Fenster. Jedes Spiel meldet sich mit start({...}) an.
 const $=k=>document.getElementById(k),fmt=n=>(Math.round(n*10)/10).toLocaleString('de-CH').replace(/’/g,"'"),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const SPIEL=document.body.dataset.spiel;
+const SPIEL=document.body.dataset.spiel,MAES=!!document.body.dataset.maes; // data-maes: Spiel der Lozärner Määs statt des Casinos
 // ===== Kasse: Die Stadt führt den Bestand, casino.d ist die Differenz seither. Jedes Spiel hat seinen eigenen Platz im selben Eintrag. =====
 const alles=()=>{try{return JSON.parse(localStorage.casino||'{}')||{}}catch{return{}}},liesStadt=()=>{try{return JSON.parse(localStorage.stadt||'null')}catch{return null}};
 const M=alles()[SPIEL]||{};
 const merke=(n=0)=>{const a=alles();a.v=1;a.d=(+a.d||0)+n;a[SPIEL]=M;try{localStorage.casino=JSON.stringify(a)}catch{}};
-const konto=()=>max(0,Math.floor((liesStadt()?.blu||0)+(+alles().d||0)+1e-6)),stufe=()=>liesStadt()?.geb?.casino?.lv||1,HOCH=()=>BUCH.hoechst(stufe()),WAHL=()=>BUCH.EINSAETZE.filter(e=>e<=HOCH());
+const konto=()=>max(0,Math.floor((liesStadt()?.blu||0)+(+alles().d||0)+1e-6)),stufe=()=>liesStadt()?.geb?.[MAES?'maes':'casino']?.lv||1,HOCH=()=>BUCH.hoechst(stufe()),WAHL=()=>BUCH.EINSAETZE.filter(e=>e<=HOCH());
 // Verbucht wird sofort, gezeigt erst, wenn die Kugel liegt: «verdeckt» ist, was noch niemand gesehen hat
 let verdeckt=0,anzK=konto(),anzG=0,zielG=0;
 const zahle=e=>merke(-e),gewinne=n=>{if(!n)return;verdeckt+=n;merke(n)};
 let gesetzt=0; // liegt auf dem Tisch, ist aber noch nicht verbucht
 const zeigK=()=>konto()-verdeckt-gesetzt;
 async function enthuelle(n,E,still){if(!n){anzG=zielG=0;return}verdeckt-=n;zielG=n;const x=n/E;if(x>=10&&!still)await feiern(n,E);else{if(!still)x>=3?SND.gewinn():SND.klein();await warte(still?0:260+min(900,x*160))}}
-const rekord=(liste,x)=>{x=Math.floor(x);if(x<=(M.best||0))return;M.best=x;merke();if(window.BOARD)try{BOARD.result(document.createElement('div'),'casino',liste,x)}catch{}};
+const rekord=(liste,x)=>{x=Math.floor(x);if(x<=(M.best||0))return;M.best=x;merke();if(window.BOARD)try{BOARD.result(document.createElement('div'),MAES?'maes':'casino',liste,x)}catch{}};
 // ===== Ton =====
 let ton=true;try{ton=localStorage.lattesound!=='off'}catch{}
 let ac=null,mg=null;
@@ -29,7 +29,7 @@ const SND={
 };
 // ===== Oberfläche =====
 const KNOPF=(id,l,p)=>'<button class="rund" id="'+id+'" aria-label="'+l+'"><svg viewBox="0 0 24 24">'+p+'</svg></button>';
-document.body.insertAdjacentHTML('afterbegin','<canvas id="feld" aria-label="'+document.title.split(' ·')[0]+'"></canvas><div class="oben"><a class="rund" href="../?ort=casino&tisch='+SPIEL+'" aria-label="Zurück in den Saal"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a><i></i>'+KNOPF('regel','Regeln','<path d="M4 5h16M4 12h16M4 19h10"/>')+KNOPF('ton','Ton','<path d="M4 9.500v5h4l5 4v-13l-5 4z" fill="#fff6d8"/><path class="w" d="M16.500 9q2 3 0 6m2.700-8.500q4 5.500 0 11"/><path class="x" d="m17 9.500 5 5m0-5-5 5"/>')+'</div>');
+document.body.insertAdjacentHTML('afterbegin','<canvas id="feld" aria-label="'+document.title.split(' ·')[0]+'"></canvas><div class="oben"><a class="rund" href="../?ort='+(MAES?'maes':'casino')+'&tisch='+SPIEL+'" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a><i></i>'+KNOPF('regel','Regeln','<path d="M4 5h16M4 12h16M4 19h10"/>')+KNOPF('ton','Ton','<path d="M4 9.500v5h4l5 4v-13l-5 4z" fill="#fff6d8"/><path class="w" d="M16.500 9q2 3 0 6m2.700-8.500q4 5.500 0 11"/><path class="x" d="m17 9.500 5 5m0-5-5 5"/>')+'</div>');
 document.body.insertAdjacentHTML('beforeend','<div id="box" hidden role="dialog" aria-modal="true"></div>');
 const BLUETE="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-13 -13 26 26'%3E%3Cg fill='%233ac85a' stroke='%230a2a14' stroke-width='1.500'%3E%3Cpath id='a' d='M0 3C-3-3-3-8 0-12 3-8 3-3 0 3Z'/%3E%3Cuse href='%23a' transform='rotate(48)'/%3E%3Cuse href='%23a' transform='rotate(-48)'/%3E%3Cuse href='%23a' transform='rotate(96) scale(.8)'/%3E%3Cuse href='%23a' transform='rotate(-96) scale(.8)'/%3E%3C/g%3E%3Cpath d='M0 2V11' stroke='%230a2a14' stroke-width='2.500'/%3E%3C/svg%3E";
 $('pult').insertAdjacentHTML('afterbegin','<div class="anz"><div><img alt="Blüten" src="'+BLUETE+'"><b id="k">0</b></div><div><small>Gewinn</small><b id="g">–</b></div></div>');
@@ -83,7 +83,7 @@ const JF=['#e8e4da','#e0143c','#1f6ad0','#14a06a','#22243a','#8a3af0','#ff8a1a',
 const kurz=n=>n>=1e6?fmt(Math.floor(n/1e5)/10)+'M':n>=1e4?fmt(Math.floor(n/1e3))+'K':n>=1e3?fmt(Math.floor(n/100)/10)+'K':fmt(n);
 function chip(x,y,r,wert,f){const k=f||JF[max(0,BUCH.EINSAETZE.findLastIndex(e=>e<=wert))%JF.length],hell=k==='#e8e4da';el(x,y+r*.12,r+1.500,r+1.500,INK);el(x,y,r+1.200,r+1.200,INK);el(x,y,r,r,k);c.save();c.setLineDash([r*.5,r*.547]);c.beginPath();c.arc(x,y,r*.84,0,TAU);c.strokeStyle=hell?'#c8102c':'#fff';c.lineWidth=r*.28;c.stroke();c.restore();el(x,y,r*.66,r*.66,hell?'#fff':'#fffdf2',INK,r*.05);const s=kurz(wert);txt(s,x,y,passt(s,r*1.080,r*.62),INK)}
 // Bedienung oben und Rahmen
-$('regel').onclick=()=>{audio();SND.klick();dialog(T.regeln(),'breit');const r=$('rang');if(r)r.onclick=()=>{SND.klick();dialog('<h2>Rangliste</h2><div id="lb"></div>');window.BOARD?.panel($('lb'),'casino',r.dataset.l)}};
+$('regel').onclick=()=>{audio();SND.klick();dialog(T.regeln(),'breit');const r=$('rang');if(r)r.onclick=()=>{SND.klick();dialog('<h2>Rangliste</h2><div id="lb"></div>');window.BOARD?.panel($('lb'),MAES?'maes':'casino',r.dataset.l)}};
 const tonBild=()=>{$('ton').classList.toggle('aus',!ton);$('ton').setAttribute('aria-pressed',ton)};$('ton').onclick=()=>{audio();ton=!ton;try{localStorage.lattesound=ton?'on':'off'}catch{}if(mg)mg.gain.value=ton?.55:0;tonBild();SND.klick()};
 const regelHtml=(l,extra='')=>'<h2>'+document.title.split(' ·')[0]+'</h2><div class="regel">'+l.map(([a,b])=>'<div><span>'+a+'</span><b>'+b+'</b></div>').join('')+'</div>'+extra+'<p class="leise">Nur THC-Blüten, nie echtes Geld.</p>',rangKnopf=l=>'<button class="gelb" id="rang" data-l="'+l+'">Rangliste</button>';
 const druck=(k,f)=>{$(k).onclick=()=>{audio();f()}};

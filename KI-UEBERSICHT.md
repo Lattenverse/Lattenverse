@@ -12,7 +12,8 @@ Zuerst `AGENTS.md` lesen, dort stehen die verbindlichen Regeln. Diese Datei erkl
 - `casino/`: begehbarer Saal, Slots, `tisch.js` als Unterbau für `roulette/`, `blackjack/`, `poker/`, `plinko/`, `drache/`, dazu Rausch und Schlägerei.
 - `keller/`: Anbau mit DEA, Razzia und Zelle. `crew/`: Rap-Crew in der Stadt.
 - `hafen/`: Schiffstation, Segelhafen, Boote fahren. `lido/`: Strandbad und Rutschen. `bahnhof/`: Bahnhof und Züge. `laden/`: begehbarer Item-Shop.
-- `live/`: wer online ist, gemeinsam im Casino und Shop, feste Grüsse. `stimme/`: Murmelstimmen.
+- `maes/`: Lozärner Määs zum Herumlaufen mit Riesenrad, dazu `muenz/` (Münzschieber), `kran/` (Greifautomat), `western/`, `box/`, `putsch/`.
+- `live/`: wer online ist, gemeinsam im Casino, im Shop und an der Määs, feste Grüsse. `stimme/`: Murmelstimmen.
 - `freistoss/`: Freistoss in der Lattenarena. `doener/`: Taube Döner. `show/`: Latte or No Latte im Fernsehstudio.
 - Weitere Spiele: `longboard`, `ausbruch`, `angry`, `jump`, `ninja`, `jade`, `jadefall`, `gaggi`, `rohr`, `kanzlei`, `anwalt`, `knast`, `spray`, `sevderus`, `wirzqueerli`, `michelle`, `alp`.
 - `musik.js`: gemeinsame Musik, `ruhig.mp3` als Hintergrund, `lied.mp3` nur im Rapduell und an wenigen Stellen. `spielwahl.js`: Spielhalle.
@@ -22,6 +23,6 @@ Zuerst `AGENTS.md` lesen, dort stehen die verbindlichen Regeln. Diese Datei erkl
 In `index.html` eintragen: `GEB`, `RANG`, `ORT`, `GROSS`, `GASSEN`, `JOB`, `hoch`, `ZF`, `ZHOCH`, `ware`, `wareName`, `GID`, `EIGEN`. Spiele zusätzlich in `spielwahl.js`, Vorschaubild `<spiel>.jpg` (780×1170) und Ranglisten-Namen in `index.html` und `casino/board.js` (beide gleich halten).
 
 ## Offen
-- Auf echten Handys und mit echtem Ton ungeprüft: Keller, Rap-Crew, Freistoss, Show, Boote, Rutschen, Bahnhof, Item-Shop, Live-Grüsse, Stimmen.
+- Auf echten Handys und mit echtem Ton ungeprüft: Keller, Rap-Crew, Freistoss, Show, Boote, Rutschen, Bahnhof, Item-Shop, Määs mit allen Spielen, Ultimates auf der Bühne, Live-Grüsse, Stimmen.
 - Gesamtrangliste nur mit erfundenen Einträgen geprüft, nicht gegen die echten Server.
 - Optik: Häuserzeilen wiederholen sich, Autos überdecken sich in Kurven, Namensschild von Haus und Figur steht manchmal doppelt, einfache Flachdächer (KKL, Revision, Bahnhof) wirken leerer als das Casino.

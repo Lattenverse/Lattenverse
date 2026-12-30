@@ -1,4 +1,4 @@
-// Rap-Crew: Jamal Black Mamba, Jeko und Maho ziehen durch die Stadt, laufen dir nach und wollen deine Blüten.
+// Rap-Crew «Ultimates»: Jamal Black Mamba, Jeko und Maho ziehen durch die Stadt, laufen dir nach und wollen deine Blüten.
 // Zahlen, Mixtape kaufen, Battle, prügeln oder abhauen. Stand in S.rap {t letztes Treffen, tag in Ruhe bis, chef Siege}. Comicfiguren, Beute ist gedeckelt.
 window.CREW=(()=>{
 'use strict';
@@ -10,7 +10,7 @@ const kiste=T=>{const b=abs(sin(T*Math.PI*95/60)),s=1+b*.06;c.save();c.translate
 const megafon=()=>{c.save();c.translate(15,-35);c.rotate(-.25);pa('M-3,-3 L15,-10 L15,10 L-3,3Z','#e0243a',INK,1.800);rr(14,-11,4,22,2,INK);rr(15,-10,2,20,1,'#fff');rr(-7,-3,5,6,1.500,INK);rr(-2,3,4,8,1.500,INK);c.restore()};
 const L=[{k:'mamba',n:'Jamal Black Mamba',d:VOR.mamba,deko:schlange,hp:122,d_:12,aus:.46,ruh:[.5,1.050],sp:['Tssss.']},{k:'jeko',n:'Jeko',d:VOR.jeko,deko:kiste,hp:100,d_:10,aus:.6,ruh:[.65,1.300],sp:['Lauter!']},{k:'maho',n:'Maho',d:VOR.maho,deko:megafon,hp:86,d_:9,aus:.7,ruh:[.8,1.500],sp:['Hallo? Test, Test.']}];
 const std=()=>KR.std(S,LH),beute=()=>min(S.blu,max(5,Math.round(min(std()*.3,S.blu*.08+5)))),tape=()=>max(20,Math.round(std()*.12));
-const q0=neuL({k:'rap',d:VOR.mamba,name:'Rap-Crew',heim:nahe(-130,1513)},nahe(-130,1513),77);leute.push(q0);Object.assign(REDE,{rap:['Schöne Stadt. Wäre schade drum.','Kennst du unser Mixtape?','Wir sind nicht laut. Du bist leise.','Hast du mal zwei Blüten?']});
+const q0=neuL({k:'rap',d:VOR.mamba,name:'Ultimates',heim:nahe(-130,1513)},nahe(-130,1513),77);leute.push(q0);Object.assign(REDE,{rap:['Schöne Stadt. Wäre schade drum.','Kennst du unser Mixtape?','Wir sind nicht laut. Du bist leise.','Hast du mal zwei Blüten?']});
 function zeichne(q,x,y,r,lauf){const l=[[2,-r*33,-3],[1,-r*17,4],[0,0,0]].sort((a,b)=>a[2]-b[2]);for(const [i,dx,dy] of l){el(x+dx,y+dy,11,4,'#0a103038');at(x+dx,y+dy,KS,()=>{c.scale(r,1);const n=lauf?Math.floor(q.weg*3.4+i*2.700)%FRN:-1;put(kerlPic(L[i].d,n,q.jagt?'wut':'da'),0,-44+(lauf?0:sin(t*2.2+i)*.7));L[i].deko(t+i)})}
  if(!RM)for(let i=0;i<3;i++){const u=(t*.45+i/3)%1;c.globalAlpha=(1-u)*.9;const X=x-r*17+sin(u*6+i*2)*12,Y=y-40-u*34;ln(INK,3.400,X+3,Y,X+3,Y-9,X+8,Y-7);el(X,Y,4,3,INK);ln(['#ffd24a','#ff5ae0','#5af0c8'][i],1.600,X+3,Y,X+3,Y-9,X+8,Y-7);el(X,Y,2.700,1.900,['#ffd24a','#ff5ae0','#5af0c8'][i]);c.globalAlpha=1}}
 // ===== Verfolgen =====
@@ -18,7 +18,7 @@ function takt(){const q=q0,i=ichL();if(!i||!S)return;const r=S.rap,ab=r?jetzt()-
 const nahDran=()=>{if(mode!=='stadt')return 0;const [a,b]=P3(...wo(q0)),[x,y]=zuS(a,b);return x>0&&x<W&&y>0&&y<HH&&cam.z>.7?1:0};
 const bildTrio=()=>portrait('raptrio',()=>{for(const [i,x,s] of [[2,58,2.050],[1,242,2.050],[0,150,2.550]])at(x,i?282:292,s,()=>{kerl(L[i].d,null,{m:'wut'});L[i].deko(.4)})});
 const bildE=(i,m)=>portrait('rap'+i+(m||''),()=>at(140,292,3.200,()=>{kerl(L[i].d,null,{m:m||'wut'});L[i].deko(.4)}));
-const kopf=(i,s)=>'<div class="haik"><img alt="" src="'+(i==null?bildTrio():bildE(i))+'"><div><h2>'+(i==null?'Rap-Crew':L[i].n)+'</h2><p>'+s+'</p></div></div>';
+const kopf=(i,s)=>'<div class="haik"><img alt="" src="'+(i==null?bildTrio():bildE(i))+'"><div><h2>'+(i==null?'Ultimates':L[i].n)+'</h2><p>'+s+'</p></div></div>';
 const btn=l=>l.map(q=>[mitBl(q[0]),q[1],q[2]]);
 let uhr=0;const stopp=()=>clearInterval(uhr);
 const fertig=(d)=>{S.rap={...S.rap,t:jetzt(),...d};q0.jagt=q0.ruf=0;q0.w=1.500;save()};
