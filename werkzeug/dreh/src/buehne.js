@@ -33,14 +33,117 @@ export async function ladeSatz(weg,name,info,o){const {gunzipSync}=o;const d=gun
   else if(M==12){float k=R(w*1.3).r;f=vec3(.17,.155,.14)*(.25+1.2*k)*(.7+.5*r2.g);ho=k*.05;ro=.95;}
   else if(M==13){float k=R(vec2(w.x*.2,w.y*3.)).g;f*=vec3(.34,.20,.10)*(.6+.7*k);ro=.55;}
   else if(M==0){em=vec3(7.);f=vec3(.8);}
+  if(M==1||M==9){
+    // Wasser bleibt in Poren und Fugen stehen. Hohe Stellen trocknen schneller.
+    float mulde=smoothstep(.46,.60,r1.a*.52+r2.a*.38+r3.g*.10);
+    nass=mix(nass,mulde*naess,.38);
+    float kies=(r3.r-.50)*(1.-.85*nass);
+    f*=1.+.26*kies;ro=clamp(ro+.09*kies,.065,.88);
+    spi=mix(spi,.055+.91*nass,.45);
+    if(M==9){
+      float rand=abs(vW.x);
+      float fuge=smoothstep(2.5,3.35,rand);
+      f*=1.-.45*fuge*r2.g;
+      if(naess<.83){
+        float leit=1.-smoothstep(.09,.107,abs(rand-2.57));
+        float steg=1.-smoothstep(.018,.035,abs(fract((rand-2.57)*18.)-.5)*.075);
+        f=mix(f,vec3(.59,.55,.43)*(.66+.3*r3.r),leit*(.53+.44*steg));
+        ho+=leit*steg*.0025;spi*=1.-leit*.65;
+      }
+    }
+  }
+  if(M==6){
+    float kante=fract(vW.y*1.76);
+    float ritze=1.-smoothstep(.003,.025,min(kante,1.-kante));
+    float abrieb=1.-smoothstep(0.,1.5,vW.y);
+    f*=1.-.42*ritze-.40*abrieb*r1.g;
+    ho-=.003*ritze;
+  }
+  if(M==4){
+    float kalk=smoothstep(.55,.82,R(vW.zy*vec2(.8,.06)).g);
+    f*=1.-kalk*.21;ro+=kalk*.15;
+  }
   diffuseColor.rgb=f;`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=ro;').replace('#include <metalnessmap_fragment>','float metalnessFactor=me;')
     .replace('#include <normal_fragment_maps>',`{vec3 vp=-vViewPosition;vec3 sx=dFdx(vp),sy=dFdy(vp);float na=clamp(1.4-length(sx)*60.,0.,1.);vec2 dh=vec2(dFdx(ho),dFdy(ho))*na;vec3 r1_=cross(sy,normal),r2_=cross(normal,sx);float de=dot(sx,r1_)*faceDirection;vec3 g_=sign(de)*(dh.x*r1_+dh.y*r2_);vec3 nn=abs(de)*normal-g_;normal=dot(nn,nn)>1e-20?normalize(nn):normal;}`)
     .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=M==8?em:em*(G==0?gr[0]:G==1?gr[1]:gr[2]);`)
-    .replace('#include <aomap_fragment>',`{vec3 l=texture2D(lk,vAl).rgb;l=l*l*lkM;vec3 E=l.r*gr[0]+l.g*gr[1]+l.b*gr[2];float sch=1.;if(vWn.y>.5)for(int i=0;i<14;i++){vec4 b=fuss[i];if(b.w>0.){vec2 dd=vW.xz-b.xy;sch*=1.-b.w*exp(-dot(dd,dd)/(b.z*b.z));}}
+    .replace('#include <aomap_fragment>',`{vec3 l=texture2D(lk,vAl).rgb;l=l*l*lkM;vec3 E=l.r*gr[0]+l.g*gr[1]+l.b*gr[2];float sch=1.;if(vWn.y>.5)for(int i=0;i<14;i++){vec4 b=fuss[i];if(b.w>0.){vec2 dd=vW.xz-b.xy;float r=dot(dd,dd)/(b.z*b.z);
+    sch*=1.-b.w*(.62*exp(-r)+.38*exp(-.29*r));}}
+  reflectedLight.directDiffuse*=sch;
+  reflectedLight.directSpecular*=sch;
   reflectedLight.indirectDiffuse+=E*material.diffuseColor*sch;reflectedLight.indirectSpecular*=min(1.,dot(E,vec3(.5))+.05)*sch;
-  if(spi>0.&&spAn>.5){vec2 s=gl_FragCoord.xy/spG;s.x=1.-s.x;vec2 vz=(vec2(r1.g,r1.r)-.5)*.018+(vec2(R(w*.9).g,R(w*.9+.5).g)-.5)*.012;float ra_=ro*5.5;vec3 sb=textureLod(sp,s+vz*vec2(.6,1.6),ra_).rgb*.6+textureLod(sp,s+vz*vec2(.6,1.6)+vec2(0.,.012),ra_+1.).rgb*.4;float co=saturate(dot(geometryNormal,geometryViewDir));float fr=.035+.965*pow(1.-co,4.2);reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,vec3(0.),spi);totalEmissiveRadiance+=sb*fr*spi*mix(.75,1.15,nass);}}`)
+  if(spi>0.&&spAn>.5){vec2 s=gl_FragCoord.xy/spG;s.x=1.-s.x;vec2 vz=(vec2(r1.g,r1.r)-.5)*.018+(vec2(R(w*.9).g,R(w*.9+.5).g)-.5)*.012;float ra_=.5+ro*5.1;vec3 sb=textureLod(sp,s+vz*vec2(.6,1.6),ra_).rgb*.6+textureLod(sp,s+vz*vec2(.6,1.6)+vec2(0.,.012),ra_+1.).rgb*.4;float co=saturate(dot(geometryNormal,geometryViewDir));float fr=.035+.965*pow(1.-co,4.2);reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,vec3(0.),spi);totalEmissiveRadiance+=sb*fr*spi*sch*mix(.62,1.04,nass);}}`)
     .replace('#include <opaque_fragment>',`#include <opaque_fragment>
   {float de=length(vW-cameraPosition);float a=1.-exp(-de*dunst.w*(.7+.6*R(vW.xz*.03+zeit*.01).a));gl_FragColor.rgb=mix(gl_FragColor.rgb,dunst.rgb,a);}`)};
   m.customProgramCacheKey=()=>'satz';m.transparent=false;m.polygonOffset=false;
   const s=new T.Mesh(g,m);s.receiveShadow=true;s.matrixAutoUpdate=false;s.name=name;return s}
+
+// Einmal pro Kulisse. Schilder und Zifferblatt sind kleine lokale Texturen.
+export function bahnhof(sa){
+  function schild(parent,w,h,x,y,z,zeichnen,n=512){
+    const cv=document.createElement('canvas');cv.width=n;cv.height=Math.ceil(n*h/w);
+    zeichnen(cv.getContext('2d'),n,cv.height);
+    const karte=new T.CanvasTexture(cv);karte.colorSpace=T.SRGBColorSpace;
+    const a=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:karte,alphaTest:.45}));
+    a.position.set(x,y,z);parent.add(a);return a;
+  }
+  function rahmen(g,w,h,grund,rand){
+    g.fillStyle=grund;g.fillRect(0,0,w,h);
+    g.strokeStyle=rand;g.lineWidth=2;g.strokeRect(4,4,w-8,h-8);
+    g.textBaseline='middle';g.textAlign='center';
+  }
+  schild(sa.v,8.45,1.24,0,10.05,-13.53,(g,w,h)=>{
+    const gold=g.createLinearGradient(0,0,0,h);
+    gold.addColorStop(0,'#977042');gold.addColorStop(.42,'#ffeab0');gold.addColorStop(1,'#bf8338');
+    rahmen(g,w,h,'#191923','#916539');g.fillStyle=gold;g.font='bold 76px serif';
+    for(const [i,l] of [...'LUZERN'].entries())g.fillText(l,w/2+(i-2.5)*110,h*.55);
+    for(const x of [90,w-90]){g.beginPath();g.arc(x,h/2,9,0,Math.PI*2);g.fill()}
+  },768);
+  schild(sa.u,2.46,.41,0,2.49,-8.4,(g,w,h)=>{
+    rahmen(g,w,h,'#06132c','#748595');g.fillStyle='#fefbdf';g.font='bold 34px sans-serif';
+    g.fillText('↑   Gleise   1 – 7',w*.35,h/2+2);
+    g.fillStyle='#ffcf70';g.fillText('See  →',w*.81,h/2+2);
+    g.fillStyle='#8192ab';g.fillRect(w*.63,10,2,h-20);
+  });
+  const metall=new T.MeshStandardMaterial({metalness:.36,roughness:.43,color:0x40526a});
+  function halter(parent,x,y,z,h){
+    const m=new T.Mesh(new T.BoxGeometry(.033,h,.055),metall);
+    m.position.set(x,y,z);parent.add(m);
+  }
+  halter(sa.u,-.91,2.805,-8.4,.25);halter(sa.u,.91,2.805,-8.4,.25);
+  halter(sa.p,-1.48,3.93,-5.68,1.02);
+  const uhr=schild(sa.p,.91,.91,-1.48,3.04,-5.68,(g,w)=>{
+    const kreis=(r,farbe)=>{g.fillStyle=farbe;g.beginPath();g.arc(0,0,r,0,2*Math.PI);g.fill()};
+    g.translate(w/2,w/2);kreis(125,'#091021');kreis(119,'#807f75');kreis(113,'#f2e7c8');
+    for(let i=0;i<60;i++){
+      g.fillStyle='#122033';g.fillRect(-1.5,-105,3,i%5?7:17);g.rotate(Math.PI/30);
+    }
+    g.font='bold 26px sans-serif';g.textAlign='center';g.textBaseline='middle';
+    for(let i=1;i<=12;i++)g.fillText(i,72*Math.sin(i*Math.PI/6),-72*Math.cos(i*Math.PI/6));
+    for(const [winkel,l] of [[-.86,54],[.85,85]]){
+      g.save();g.rotate(winkel);g.fillRect(-4,-l,8,l+9);g.restore();
+    }
+    kreis(8,'#122033');
+  },256);
+  const zeiger=new T.Mesh(new T.PlaneGeometry(.009,.41).translate(0,.14,.004),new T.MeshBasicMaterial({color:0x8e532a}));
+  uhr.add(zeiger);
+  return t=>{zeiger.rotation.z=-t*Math.PI/30};
+}
+
+// Schatten unter dem Wagen und unmittelbar unter jedem Reifen.
+export function wagenSchatten(auto){
+  const sch=new T.Mesh(new T.PlaneGeometry(3.8,6.8),new T.ShaderMaterial({
+    depthWrite:false,transparent:true,
+    vertexShader:'varying vec2 st;void main(){st=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec2 st;
+      void main(){
+        vec2 a=abs(st);
+        float kern=length(max(a-vec2(.77,1.85),0.));
+        vec2 d=vec2(a.x-.86,abs(st.y+.05)-1.47);
+        float reifen=exp(-dot(d,d)*34.);
+        float w=.70*(1.-smoothstep(.0,.85,kern))+.39*reifen;
+        gl_FragColor=vec4(.002,.002,.007,min(w,.96));
+      }`
+  }));
+  sch.position.y=.008;sch.rotation.x=-Math.PI/2;sch.renderOrder=2;auto.add(sch);
+}
