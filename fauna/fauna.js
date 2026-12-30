@@ -5,7 +5,7 @@ window.FAUNA=(()=>{
 'use strict';
 const A=6.2,WH=170,GS=.8,FL=[-2.700,3.300],NEON=['#ff4ad8','#3af0c8','#ffd24a','#7a5aff','#5aff7a','#ff6a3a'],BPM=122,SB=60/BPM;
 const ORTE=[
- {id:'dj',n:'DJ Murmel',m:[-4.700,-4.700],s:[-2.900,-2.900],t:[70,70,-50]},
+ {id:'dj',n:'DJ Antoinne sein Sohn',m:[-4.700,-4.700],s:[-2.900,-2.900],t:[70,70,-50]},
  {id:'bar',n:'Bar',m:[-5.200,2],s:[-3.600,2],t:[84,80,-34]},
  {id:'tanz',n:'Tanzfläche',m:[.3,.3],s:[.3,.3],t:[150,74,-10]}
 ];
@@ -73,7 +73,7 @@ function bild(dt){if(!R)return;beat();const I=R.ich,hoch_=HH>W,z=hoch_?clamp(W/3
  O.sort((a,b)=>a[0]-b[0]);for(const [,[x,y],fn] of O)at(x,y,1,fn);
  // Discokugel und Scheinwerfer
  const [kx,ky]=P3(.3,.3,322);c.save();c.globalCompositeOperation='lighter';if(!RM)for(let i=0;i<8;i++){const q=t*.5+i*TAU/8,X=kx+cos(q)*230,Y=ky+322+sin(q)*105;c.fillStyle=lin(kx,ky,X,Y,NEON[i%6]+'50',NEON[i%6]+'00');c.beginPath();c.moveTo(kx,ky);c.lineTo(X-16,Y);c.lineTo(X+16,Y);c.fill()}c.restore();ln('#3a2a5a',2.500,kx,ky-52,kx,ky-16);el(kx,ky,17.500,17.500,INK);el(kx,ky,16,16,rad(kx-5,ky-6,22,'#fff','#b8c4e0','#4a5480'));for(let i=0;i<5;i++)for(let j=0;j<6;j++){const y=ky-11+i*5.500,w=Math.sqrt(max(0,240-(y-ky)**2)),x=kx+(((j/6+t*.06)%1)*2-1)*w;if(hash(i*7+j+Math.floor(t*5))<.4)rr(x-1.700,y-1.700,3.400,3.400,.5,'#ffffffd0')}glow(kx,ky,44,'#ffffff',.35);
- for(const o of ORTE){if(o.id==='tanz')continue;const [x,y]=P3(...o.m);schild(o.n,x,y-(o.id==='dj'?124:84),R.ziel===o?'#c4162c':'#14213f')}
+ for(const o of ORTE){if(o.id==='tanz'||o.id==='dj'&&R.redeT>0&&R.redeP?.[0]===-5.100)continue;const [x,y]=P3(...o.m);schild(o.n,x,y-(o.id==='dj'?124:84),R.ziel===o?'#c4162c':'#14213f')}
  if(R.redeT>0){R.redeT-=dt;const [x,y]=P3(...R.redeP);blase(R.rede,x,y-74)}for(const k of [...LV,I])if(k.red>0&&k.satz){k.red-=dt;const [x,y]=P3(k.u,k.v);blase(k.satz,x,y-74)}
  for(let i=R.konf.length-1;i>=0;i--){const p=R.konf[i];p.f+=dt;p.vy+=260*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.f>1.500){R.konf.splice(i,1);continue}at(p.x,p.y,1,()=>{c.rotate(p.f*p.q);rr(-3,-2,6,4,1,p.k)})}
  c.restore();if(R.tanz)tanzBild(dt)}
@@ -87,7 +87,7 @@ function tanzEnde(){const T=R.tanz,q=T.p/T.n.length,d=new Date().toDateString();
 function konfetti(n){if(RM)return;const [x,y]=P3(R.ich.u,R.ich.v,60);for(let i=0;i<n;i++)R.konf.push({x,y,vx:(Math.random()-.5)*240,vy:-60-Math.random()*170,f:0,q:(Math.random()-.5)*14,k:NEON[i%6]})}
 // ===== Karte unten =====
 const drink=()=>max(20,Math.round(std()*.01)),pegel=()=>RAUSCH.lies().pg,sag=(s,p)=>{R.rede=s;R.redeT=2.600;R.redeP=p;STIMME.sprich(s,'fauna')};
-function karte(o,info){R.auf=o;const e=$('fauK'),k=e.querySelector('.mk');e.querySelector('b').textContent=o.id==='dj'?TITEL[R.track]:o.n;const heute=S.fa?.d===new Date().toDateString()?S.fa.n:0;e.querySelector('span').innerHTML=mitBl(info||(o.id==='dj'?'DJ Murmel':o.id==='bar'?'Latte Martini':heute<3?'Heute noch '+(3-heute)+' × mit Blüten':'Nur noch zum Spass'));k.innerHTML=mitBl(o.id==='dj'?'Nächster':o.id==='bar'?'Trinken · '+fmt(drink())+' '+bl:'Tanzen');k.disabled=o.id==='bar'&&S.blu<drink();k.onclick=()=>{audio();SND.ui();if(o.id==='dj'){R.track=(R.track+1)%3;step=0;sag(['Pfiiif!','Hände hoch!','Alle Pfoten!'][R.track],[-5.100,-5.100]);return karte(o)}if(o.id==='bar'){if(pegel()>3.500){SND.nein();return sag('Für dich nur noch Sirup.',[-5.750,1.200])}const p=drink();S.blu-=p;try{const a=JSON.parse(sessionStorage.abend||'{}');sessionStorage.abend=JSON.stringify({d:new Date().toDateString(),sack:0,kb:0,kk:0,nase:0,zig:0,zettel:[],raz:0,...a,pg:pegel()+1,t:Date.now()})}catch{}save();geld();sag(['Zum Wohl!','Geschüttelt.','Mit Milchschaum.'][Math.floor(Math.random()*3)],[-5.750,1.200]);return karte(o)}tanzen()};e.classList.add('on')}
+function karte(o,info){R.auf=o;const e=$('fauK'),k=e.querySelector('.mk');e.querySelector('b').textContent=o.id==='dj'?TITEL[R.track]:o.n;const heute=S.fa?.d===new Date().toDateString()?S.fa.n:0;e.querySelector('span').innerHTML=mitBl(info||(o.id==='dj'?'DJ Antoinne sein Sohn':o.id==='bar'?'Latte Martini':heute<3?'Heute noch '+(3-heute)+' × mit Blüten':'Nur noch zum Spass'));k.innerHTML=mitBl(o.id==='dj'?'Nächster':o.id==='bar'?'Trinken · '+fmt(drink())+' '+bl:'Tanzen');k.disabled=o.id==='bar'&&S.blu<drink();k.onclick=()=>{audio();SND.ui();if(o.id==='dj'){R.track=(R.track+1)%3;step=0;sag(['Ich bin dem Antoinne sein Sohn!','Hände hoch!','Alle Pfoten!'][R.track],[-5.100,-5.100]);return karte(o)}if(o.id==='bar'){if(pegel()>3.500){SND.nein();return sag('Für dich nur noch Sirup.',[-5.750,1.200])}const p=drink();S.blu-=p;try{const a=JSON.parse(sessionStorage.abend||'{}');sessionStorage.abend=JSON.stringify({d:new Date().toDateString(),sack:0,kb:0,kk:0,nase:0,zig:0,zettel:[],raz:0,...a,pg:pegel()+1,t:Date.now()})}catch{}save();geld();sag(['Zum Wohl!','Geschüttelt.','Mit Milchschaum.'][Math.floor(Math.random()*3)],[-5.750,1.200]);return karte(o)}tanzen()};e.classList.add('on')}
 function zu(){if(R)R.auf=null;$('fauK').classList.remove('on')}const geld=()=>{$('fauG').innerHTML=mitBl(fmt(S.blu)+' '+bl)};
 function angekommen(){const a=R.ziel;R.ziel=null;if(!a)return;if(a==='raus')return raus();SND.ui();karte(a)}
 function nach(a,s){zu();const I=R.ich;R.ziel=a;I.w=[s];if(Math.hypot(I.u-s[0],I.v-s[1])<.15){I.w=[];angekommen()}}
