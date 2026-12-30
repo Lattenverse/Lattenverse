@@ -15,6 +15,7 @@ Zuerst `AGENTS.md` lesen, dort stehen die verbindlichen Regeln. Diese Datei erkl
 - `maes/`: Lozärner Määs zum Herumlaufen mit Riesenrad, dazu `muenz/` (Münzschieber), `kran/` (Greifautomat), `western/`, `box/`, `putsch/`.
 - `guetsch/`: Hotel Château Gütsch. `fauna/`: Nachtklub Fauna zum Reingehen, mit Tanzspiel im Takt.
 - `fest/`: Feste nach Datum. Silvesterfeuerwerk als WebGL-Kino mit Musik vor einem gerechneten 3D-Panorama von Luzern, gestartet von drei Dampfschiffen, Bilder als `.webp`, Blender-Skripte dazu in `werkzeug/silvester/` (`?probe=silvester`) und Dreikönigskuchen (`?probe=koenig`).
+- `dreh/`: Videodreh am Bahnhof. `jagd.js` ist die Schnitzeljagd in der Stadt, `index.html` mit `film.js` der Musikfilm in Echtzeit-3D (three.js) über den ganzen Song, in dem man im Hintergrund mitspielt. Quellen und Blender-Skripte in `werkzeug/dreh/`.
 - `live/`: wer online ist, gemeinsam im Casino, im Shop, im Fauna und an der Määs, feste Grüsse. `stimme/`: Murmelstimmen.
 - `freistoss/`: Freistoss in der Lattenarena. `doener/`: Taube Döner. `show/`: Latte or No Latte im Fernsehstudio.
 - Weitere Spiele: `longboard`, `ausbruch`, `angry`, `jump`, `ninja`, `jade`, `jadefall`, `gaggi`, `rohr`, `kanzlei`, `anwalt`, `knast`, `spray`, `sevderus`, `wirzqueerli`, `michelle`, `alp`.
