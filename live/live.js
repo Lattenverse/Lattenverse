@@ -12,7 +12,7 @@ const STADT=document.currentScript?.hasAttribute('data-stadt'),TAG='lattenstadt1
 const SPRUCH=['Hoi!','Sali zäme!','Latte?','Wie gohts?','Läuft.','Ja!','Nei.','Haha!','Krass!','Merci!','Schöns Huus!','Geili Chappe!','Chunnsch is Casino?','Chunnsch in Shop?','Wer spielt Poker?','Wer isch Nummer 1?','Ich bi pleite.','De Sozi chunnt!','DEA! Renn!','Ranzepfiife!','Hopp Lozärn!','Guete Rutsch!','Guet Nacht.','Tschüss zäme!'];
 const TISCH=['buch','roulette','blackjack','poker','plinko','drache'],MAES=['muenz','kran','western','box','putsch'];
 const NAMEN={longboard:'Longboard',ausbruch:'Ausbruch',angry:'Angry Latten',jump:'Latten Jump',ninja:'Latten Ninja',jade:'Iced Out',jadefall:'Jadefall',gaggi:'Uhrenpalast',rohr:'Gaggi-Leitung',kanzlei:'Kanzlei',anwalt:'Blaufahrt',knast:'Knast-Ausbruch',spray:'Sprayen',sevderus:'Fünf Prüfungen',michelle:'Akte Hufspur',doener:'Taube Döner',freistoss:'Freistoss',show:'Latte or No Latte',alp:'Alpabzug',latte:'Lattenmann'},
- ORTE={stadt:'In der Stadt',casino:'Im Casino',laden:'Im Item-Shop',jacht:'Auf dem See',rutsche:'Im Strandbad',buch:'Casino, Automat',roulette:'Casino, Roulette',blackjack:'Casino, Blackjack',poker:'Casino, Poker',plinko:'Casino, Plinko',drache:'Casino, Drachenflug',maes:'An der Määs',rad:'Im Riesenrad',muenz:'Määs, Münzschieber',kran:'Määs, Greifautomat',western:'Määs, Western-Revolver',box:'Määs, Boxautomat',putsch:'Määs, Putschiauto'};
+ ORTE={stadt:'In der Stadt',casino:'Im Casino',laden:'Im Item-Shop',jacht:'Auf dem See',rutsche:'Im Strandbad',buch:'Casino, Automat',roulette:'Casino, Roulette',blackjack:'Casino, Blackjack',poker:'Casino, Poker',plinko:'Casino, Plinko',drache:'Casino, Drachenflug',maes:'An der Määs',rad:'Im Riesenrad',fauna:'Im Fauna',muenz:'Määs, Münzschieber',kran:'Määs, Greifautomat',western:'Määs, Western-Revolver',box:'Määs, Boxautomat',putsch:'Määs, Putschiauto'};
 const E=k=>document.getElementById(k),lies=k=>{try{return localStorage.getItem(k)}catch{return null}},setz=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const aus=()=>lies('latte-live-aus')==='1',stumm=()=>lies('latte-live-spiel')==='0',ich=()=>N.clean(lies('latte-name')),wo_=o=>ORTE[o]||(NAMEN[o]?'Spielt '+NAMEN[o]:'Unterwegs');
 // Jede Meldung ersetzt die vorherige, darum muss ihre Zeit immer grösser sein als die letzte
@@ -35,7 +35,7 @@ function empfang(e){let o;try{o=JSON.parse(e.content)}catch{return}if(!o||typeof
   const w=o.w;if(Array.isArray(w)&&Number.isInteger(w[0])&&SPRUCH[w[0]]&&okZ(w[1],Date.now()-3e4,Date.now()+3e4)&&w[1]>(q.wz||0)){const schnell=Date.now()-(q.wt||0)<900;q.wz=w[1];if(!schnell){q.wt=Date.now();U.hoeren(q,SPRUCH[w[0]],typeof w[2]==='string'&&w[2]===BOARD.me.slice(0,16))}}}
 // ===== Oberfläche =====
 document.head.insertAdjacentHTML('beforeend',`<style>#liveB{position:fixed;z-index:4;left:var(--left,10px);top:calc(var(--top,10px) + 66px);width:50px;height:50px;border-radius:17px;border:2px solid #fff5da;background:#14304a;box-shadow:0 3px 0 #061827;display:grid;place-items:center;padding:0}#liveB[hidden]{display:none}#liveB svg{width:27px;height:27px}#liveB i{position:absolute;right:-7px;top:-7px;min-width:22px;height:22px;box-sizing:border-box;padding:0 5px;border-radius:12px;background:#28b45a;border:2px solid #fff;color:#fff;font:800 12px/18px system-ui,sans-serif;font-style:normal}
-body.zu:not(.imCasino):not(.imLaden):not(.imMaes) #liveB,body.start #liveB,body.imKeller #liveB,body.casShow #liveB,body.casTanz #liveB{display:none}body.imCasino #liveB{top:calc(env(safe-area-inset-top,0px) + 116px);left:max(10px,env(safe-area-inset-left,0px))}body:is(.imLaden,.imMaes) #liveB{top:calc(env(safe-area-inset-top,0px) + 62px);left:max(10px,env(safe-area-inset-left,0px));width:44px;height:44px}
+body.zu:not(.imCasino):not(.imLaden):not(.imMaes):not(.imFauna) #liveB,body.start #liveB,body.imKeller #liveB,body.casShow #liveB,body.casTanz #liveB{display:none}body.imCasino #liveB{top:calc(env(safe-area-inset-top,0px) + 116px);left:max(10px,env(safe-area-inset-left,0px))}body.imTanz #liveB{display:none}body:is(.imLaden,.imMaes,.imFauna) #liveB{top:calc(env(safe-area-inset-top,0px) + 62px);left:max(10px,env(safe-area-inset-left,0px));width:44px;height:44px}
 #liveT{position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 66px);display:grid;gap:6px;justify-items:center;pointer-events:none;width:min(400px,calc(100vw - 140px))}#liveT button{pointer-events:auto;display:flex;align-items:center;gap:7px;max-width:100%;min-height:44px;padding:4px 14px 4px 5px;border-radius:23px;border:2px solid #14304a;background:#fffaf0;color:#14304a;box-shadow:0 3px 0 #061827;font:700 14px/1.2 system-ui,sans-serif;animation:liveRein .25s}#liveT img{width:34px;height:34px;border-radius:50%;background:#bfe4f0;object-fit:cover;object-position:50% 20%}#liveT b{color:#1f7a44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#liveT span{white-space:nowrap}@keyframes liveRein{from{transform:translateY(-14px);opacity:0}}
 #liveV{position:fixed;inset:0;z-index:10;display:none;align-items:flex-end;justify-content:center;background:#06182766}#liveV.on{display:flex}#liveS{width:min(480px,100vw);max-height:min(78vh,620px);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:#fffaf0;border:2.500px solid #14304a;border-bottom:0;color:#14304a;font-family:system-ui,sans-serif;animation:liveHoch .22s}@keyframes liveHoch{from{transform:translateY(40px);opacity:.3}}
 #liveS .lk{display:flex;align-items:center;justify-content:space-between}#liveS .lk b{font-size:20px;font-weight:900}#liveS .lk button{width:44px;height:44px;margin:-6px -4px -6px 0;border:0;border-radius:50%;background:#ece4d4;color:#14304a;font:900 17px system-ui}
@@ -101,7 +101,7 @@ if(!STADT){const spiel=location.pathname.match(/\/([\w-]+)\/(?:index\.html)?$/)?
   const los=()=>setTimeout(start_,900);if(N.offen)los();else{const s=document.createElement('script');s.src='../casino/board.js';s.onload=()=>{N=window.BOARD.NETZ;los()};document.head.append(s)}
   return{oeffnen,sagen,get alle(){return liste()},empfang,SPRUCH}}
 // ===== Stadt =====
-const RAUM={casino:[0,28],laden:[-6.2,6.2],maes:[-10,10]},HAUS={jacht:'hafen',rutsche:'lido',laden:'laden',casino:'casino',maes:'maes',rad:'maes'};
+const RAUM={casino:[0,28],laden:[-6.2,6.2],maes:[-10,10],fauna:[-6.2,6.2]},HAUS={jacht:'hafen',rutsche:'lido',laden:'laden',casino:'casino',maes:'maes',rad:'maes',fauna:'fauna'};
 const hausVon=o=>TISCH.includes(o)?'casino':MAES.includes(o)?'maes':HAUS[o]||ORD.find(k=>GEB[k].sp.some(s=>s[0]===o))||null,strasse=q=>spieler.find(s=>s.id===q.key),imBild=f=>{const [x,y]=zuS(...P3(...wo(f)));return x>20&&x<W-20&&y>90&&y<HH-60};
 let sO='',sP=null,bT=0;
 // Kleine Bilder der Figuren für die Spielseiten, dort fehlt die Zeichnung
@@ -110,6 +110,7 @@ U={
   ort(){if(!S||document.body.classList.contains('start'))return null;const B=document.body.classList;
     if(B.contains('imCasino')&&SAAL.ich){const i=SAAL.ich,z=i.pfad?.at(-1);return{o:'casino',p:z||[i.u,i.v]}}
     if(LADEN.R){const i=LADEN.R.ich,z=i.w.at(-1);return{o:'laden',p:z||[i.u,i.v]}}
+    if(FAUNA.R){const i=FAUNA.R.ich,z=i.w.at(-1);return{o:'fauna',p:z||[i.u,i.v]}}
     if(RUMMEL.R){const i=RUMMEL.R.ich,z=i.w.at(-1);return RUMMEL.R.rad?{o:'rad'}:{o:'maes',p:z||[i.u,i.v]}}
     return{o:mode==='jacht'?'jacht':mode==='rutsche'?'rutsche':'stadt'}},
   neu:O=>sO!==O.o||!!O.p&&!!sP&&Math.hypot(O.p[0]-sP[0],O.p[1]-sP[1])>.3,gesendet(q){sO=q.o;sP=q.p},
@@ -123,13 +124,13 @@ U={
   // Ein Spruch kommt an: über der Figur, wenn man sie sieht, sonst als Meldung oben
   hoeren(q,s,mir){const O=U.ort();if(!O||mode==='kampf'||mode==='battle')return;
     if(O.o==='casino'&&(q.o==='casino'||TISCH.includes(q.o)&&q.u!==undefined)&&!SAAL.H.nah){SAAL.H.sag(q,s,3.800);if(!mir)return}
-    else if(O.o==='laden'&&q.o==='laden'||hausVon(O.o)==='maes'&&hausVon(q.o)==='maes'&&(O.o==='rad')===(q.o==='rad')){q.satz=s;q.red=3.800;if(!mir){STIMME.sprich(s,q.name);return}}
+    else if((O.o==='laden'||O.o==='fauna')&&q.o===O.o||hausVon(O.o)==='maes'&&hausVon(q.o)==='maes'&&(O.o==='rad')===(q.o==='rad')){q.satz=s;q.red=3.800;if(!mir){STIMME.sprich(s,q.name);return}}
     else if(mode==='stadt'&&q.o==='stadt'){const f=strasse(q);if(f){f.satz=s;f.red=4;f.w=max(f.w||0,3.500);if(imBild(f)&&!mir)return}}
     meldung(q,s);STIMME.sprich(s,q.name)},
-  gesagt(s){audio();const O=U.ort();if(O?.o==='casino')SAAL.H.sag(SAAL.ich,s,3.400);else if(O?.o==='laden'||hausVon(O?.o)==='maes'){Object.assign((LADEN.R||RUMMEL.R).ich,{satz:s,red:3.400});STIMME.sprich(s,ich())}
+  gesagt(s){audio();const O=U.ort();if(O?.o==='casino')SAAL.H.sag(SAAL.ich,s,3.400);else if(O?.o==='laden'||O?.o==='fauna'||hausVon(O?.o)==='maes'){Object.assign((LADEN.R||RUMMEL.R||FAUNA.R).ich,{satz:s,red:3.400});STIMME.sprich(s,ich())}
     else{const f=ichL();if(f){f.satz=s;f.red=3.500;f.w=max(f.w||0,3)}if(mode!=='stadt'||!f||!imBild(f)){meldung(null,s,1);STIMME.sprich(s,ich());if(f)f.laut=s}}
     if(S.lgr!==new Date().toDateString()){S.lgr=new Date().toDateString();LH.ziel(S,'reden',1);save()}},
-  hin(q){const z=q&&(q.o==='laden'?'laden':hausVon(q.o)==='casino'?'casino':hausVon(q.o)==='maes'?'maes':'');return z&&U.ort()?.o==='stadt'?z==='maes'?['An die Määs',()=>{audio();RUMMEL.rein()}]:z==='laden'?['In den Shop',()=>{audio();LADEN.rein()}]:['Ins Casino',()=>{audio();SAAL.rein()}]:null},
+  hin(q){const z=q&&(q.o==='laden'?'laden':hausVon(q.o)==='casino'?'casino':hausVon(q.o)==='maes'?'maes':q.o==='fauna'?'fauna':'');return z&&U.ort()?.o==='stadt'?z==='maes'?['An die Määs',()=>{audio();RUMMEL.rein()}]:z==='fauna'?['Ins Fauna',()=>{audio();FAUNA.rein()}]:z==='laden'?['In den Shop',()=>{audio();LADEN.rein()}]:['Ins Casino',()=>{audio();SAAL.rein()}]:null},
   zeigen(){const n=da.size,b=E('liveB');b.hidden=!n||!U.ort()||mode==='kampf'||mode==='battle'||mode==='jacht'||mode==='rutsche';b.querySelector('i').textContent=n;b.setAttribute('aria-label',n+' online, grüssen');for(const s of spieler)if(s.nb){const q=da.get(s.id);s.live=!!q;s.fern=!!q&&q.o!=='stadt'}},
   takt(){U.zeigen();if(Date.now()-bT>12e3){bT=Date.now();try{ablegen()}catch{}}}};
 const wart=setInterval(()=>{if(window.READY&&S&&!document.body.classList.contains('start')){clearInterval(wart);start_()}},700);

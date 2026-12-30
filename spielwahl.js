@@ -8,7 +8,7 @@
     ['jump','Latten Jump'],['ninja','Latten Ninja'],['jade','Iced Out'],
     ['jadefall','Jadefall'],['gaggi','Uhrenpalast'],['rohr','Gaggi-Leitung'],
     ['kanzlei','Kanzlei aufbauen'],['anwalt','Blaufahrt'],['knast','Knast-Ausbruch'],
-    ['spray','Sprayen und abhauen'],['sevderus','Fünf Prüfungen'],['michelle','Akte Hufspur'],['casino','Casino'],['doener','Taube Döner'],['freistoss','Freistoss'],['show','Latte or No Latte'],['muenz','Münzschieber'],['kran','Greifautomat'],['western','Western-Revolver'],['box','Boxautomat'],['putsch','Putschiauto'],['wirzqueerli','Latte, bitte!'],['alp','Alpabzug']
+    ['spray','Sprayen und abhauen'],['sevderus','Fünf Prüfungen'],['michelle','Akte Hufspur'],['casino','Casino'],['doener','Taube Döner'],['freistoss','Freistoss'],['show','Latte or No Latte'],['maes','Lozärner Määs'],['wirzqueerli','Latte, bitte!'],['alp','Alpabzug']
   ];
   const home=document.getElementById('home'),hier=location.pathname.split('/').filter(k=>k&&k!=='index.html').pop();
   const css=document.createElement('style');
