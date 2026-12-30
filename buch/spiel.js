@@ -22,6 +22,7 @@ const SND={
  buch(n){for(const [f,v] of [[1,.26],[2.01,.12],[2.76,.09],[4.1,.05]])note(hz(52+n*4)*f,0,1.5,v,'sine');note(hz(76+n*4),.06,.7,.09,'triangle');rausch(0,.5,.05,5000,.6,9000)},
  spannung(l){for(let i=0;i<l*11;i++)note(hz(48+i*.62),i/11,.1,.07+i*.003,'sawtooth');for(let i=0;i<l*2.500;i++){note(64,i/2.500,.16,.34,'sine',44);note(64,i/2.500+.17,.13,.24,'sine',44)}},
  zaehl(u){note(hz(72+Math.round(u*19)),0,.05,.05,'square')},
+ mini(){[0,7].forEach((n,i)=>note(hz(67+n),i*.06,.16,.08))},
  klein(){[0,4,7].forEach((n,i)=>note(hz(72+n),i*.07,.22,.13))},
  gewinn(){[0,4,5,7,8,12].forEach((n,i)=>{note(hz(64+n),i*.085,.3,.15,'triangle');note(hz(76+n),i*.085,.18,.05,'square')})},
  gross(){const m=[0,4,7,12,11,12,16,12,16,17,16,12,19];m.forEach((n,i)=>{note(hz(60+n),i*.13,.42,.17,'triangle');note(hz(72+n),i*.13,.26,.06,'square');if(i%2===0)note(hz(36+[0,5,7][Math.floor(i/4)%3]),i*.13,.4,.26,'sine')});rausch(0,1.500,.07,3000,.5,8000)},
@@ -80,7 +81,7 @@ async function grosserGewinn(n,E){const x=n/E,name=NAMEN.findLast(q=>x>=q[0]);if
 async function zeige(f,w,E){
   // Linien und Bücher
   const normal=w.treffer.reduce((a,q)=>a+q.g,0)+w.streu,F10=E/10;hopp=false;
-  if(normal){zeig={treffer:w.treffer,streu:w.streu,f,alle:1};zyk=0;const x=normal/10;if(x>=10&&!w.fuell)await grosserGewinn(normal*F10,E);else{x>=2?SND.gewinn():SND.klein();await zaehle(normal*F10,clamp(260+x*170,300,1700)*(S.turbo?.45:1));await warte(S.turbo?140:420)}zeig.alle=0;if(w.treffer.length>1&&(S.frei||auto)&&!S.turbo&&!w.fuell)await warte(500)}
+  if(normal){zeig={treffer:w.treffer,streu:w.streu,f,alle:1};zyk=0;const x=normal/10;if(x>=10&&!w.fuell)await grosserGewinn(normal*F10,E);else{x>=2?SND.gewinn():x>=1?SND.klein():SND.mini();await zaehle(normal*F10,(x<1?180:clamp(260+x*170,300,1700))*(S.turbo?.45:1));await warte(S.turbo?140:x<1?260:420)}zeig.alle=0;if(w.treffer.length>1&&(S.frei||auto)&&!S.turbo&&!w.fuell)await warte(500)}
   if(w.fuell){hopp=false;zeig=null;vollS=w.fuell.s;for(const i of w.fuell.walzen){SND.wachs(i);const s=t;while(t-s<.36){voll[i]=min(1,(t-s)/.34);await warte(10,1)}voll[i]=1;ruckel=RM?0:.16;funken(F.x+(i+.5)*CB,F.y+F.h/2,18,FARBE[vollS]);if(!hopp)await warte(S.turbo?30:110)}
     zeig={fuell:w.fuell,treffer:[],f,alle:1};const n=w.fuell.g*F10;if(w.fuell.g/10>=10)await grosserGewinn(n,E);else{SND.gewinn();await zaehle(n,S.turbo?600:1300)}await warte(S.turbo?200:600);zeig=null;const s=t;while(t-s<.2){for(const i of w.fuell.walzen)voll[i]=1-(t-s)/.2;await warte(10,1)}voll=[0,0,0,0,0]}
 }

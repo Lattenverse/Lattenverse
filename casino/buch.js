@@ -3,9 +3,9 @@
 const BUCH=(()=>{
   'use strict';
   const Z=['buch','pharao','katze','becher','skarab','rose','schelle','schilte','eichel','banner'];
-  // Gewinn je Linie in Linieneinsätzen für 2, 3, 4, 5 gleiche von links. Jeder Treffer bringt mindestens den ganzen Einsatz (10 Linien) zurück:
-  // Früher zahlten die meisten Treffer weniger als den Einsatz, das fühlte sich wie verlieren an. Quote 98 %, ein Drittel aller Drehs endet im Plus.
-  const GEW={pharao:[15,100,1000,5000],katze:[12,60,400,2000],becher:[10,30,150,750],skarab:[10,30,100,500],rose:[0,11,25,70],schelle:[0,11,25,70],schilte:[0,11,20,60],eichel:[0,11,20,60],banner:[0,11,20,60]};
+  // Gewinn je Linie in Linieneinsätzen für 2, 3, 4, 5 gleiche von links (Einsatz = 10 Linien). Wie im echten Casino: viele kleine Treffer.
+  // 57 % aller Drehs treffen: 33 % bringen einen Teil des Einsatzes zurück, 24 % den Einsatz oder mehr. Quote 98 %, selten mehr als 3 Nieten am Stück.
+  const GEW={pharao:[10,100,1000,5000],katze:[8,50,400,2000],becher:[5,30,150,750],skarab:[5,30,100,500],rose:[3,8,20,80],schelle:[3,8,20,80],schilte:[0,8,15,70],eichel:[0,8,15,70],banner:[0,8,15,70]};
   // Freispiele: so viel zahlt das ausgeloste Zeichen je Linie, wenn es 2, 3, 4, 5 Walzen füllt (immer alle 10 Linien)
   const FUELL={pharao:[6,60,500,5000],katze:[5,40,250,2000],becher:[3,15,90,600],skarab:[3,12,60,400],rose:[0,2,6,25],schelle:[0,2,6,25],schilte:[0,2,7,30],eichel:[0,2,6,25],banner:[0,2,6,25]};
   // Bücher irgendwo, in Gesamteinsätzen für 3, 4, 5
