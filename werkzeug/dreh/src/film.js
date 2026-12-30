@@ -83,7 +83,7 @@ export async function film(o){
   let nfuss=0;
   // Eine Figur aufstellen: c Clip, ab Versatz in Schlägen, h Handformen, rap Lippen, bl Blick zur Kamera
   function stell(f,p){if(!p){f.g.visible=false;return}if(p.rap&&!Z.star)Z.star=f;const g=f.g;g.visible=true;const en=p.eng?1:Z.breit;g.position.set((p.x||0)*en,f.boden+(p.y||0),p.z||0);g.rotation.set(0,p.r||0,0);const tz=(Z.s+(p.ab||0))*SCHLAG*(p.te||1);F.clipAuf(f,p.c||'steh',tz,1,!!p.weg);const b=f.b,K=F.KI,wi=p.wi??1,n=puls(p.n0||0,4.2);
-    if(p.weg){const h=b[0].position;g.position.add(v1.set(h.x,0,h.z).applyEuler(g.rotation).multiplyScalar(0))}else b[0].position.setX(b[0].position.x).setZ(b[0].position.z);
+
     const e=new T.Euler();b[K.Spine].quaternion.multiply(q1.setFromEuler(e.set(.05*wi*n,.06*wi*sin(Z.s*PI/2+(p.ab||0)),.03*wi*sin(Z.s*PI)))) ;b[K.Head].quaternion.multiply(q1.setFromEuler(e.set(.16*wi*n-.03,0,.04*wi*sin(Z.s*PI/2))));
     if(p.arm)p.arm(f);const hh=p.h||['locker','locker'],i=floor(Z.s/2+(p.ab||0)),fo=(q)=>Array.isArray(q)?q[((i%q.length)+q.length)%q.length]:q;F.hand(f,'L',fo(hh[0]));F.hand(f,'R',fo(hh[1]));g.updateMatrixWorld(true);if(p.ik)p.ik(f);if(p.bl!==0)blick(f,p.ziel||cam.position,p.bl??.8);
     if(f.kopf){const m=f.kopf.morphTargetInfluences,l=floor(Z.sp*30),r_=p.rap?mix(lipI(l,0),lipI(l+1,0),Z.sp*30%1):0,w=lipI(l,1);const li=(Z.t*.37+hs(M.indexOf(f)+3)*7)%1,zu=li<.035?sin(li/.035*PI):0;m[0]=r_*(.95-.35*w);m[1]=r_*(1-w)*.75;m[2]=r_*w*.7+(p.froh||0);m[3]=zu;m[4]=p.boese??(p.rap?.55:.2);m[5]=p.hoch??(p.rap?.35*puls(0,3):0);if(p.mund)p.mund(m)}
@@ -194,17 +194,44 @@ export async function film(o){
   const druck_=a=>{const s=Z.s,d=abs(s-Math.round(s)),gut=d<.13?2:d<.24?1:0;SP.n++;SP.tr+=gut?1:0;SP.pkt+=[2,6,10][gut]*(a===SP.art&&Z.s-SP.seit<3?.4:1);if(a==='flagge'&&SP.art==='flagge'||a==='flagge')SP.flg=(SP.flg+(SP.art==='flagge'?1:0))%6;if(a==='zeichen')SP.zei=(SP.zei+1)%ZEI.length;if(a==='tanz')SP.tz=((SP.tz??-1)+1)%TANZ.length;if(a==='nah'){SP.nahT=Z.s}SP.art=a;SP.seit=Z.s;return gut};
   let nahW=0,nahA=1;
   function spieler(q){const f=S;nahW=0;if(q.nah)return;if(!q.sp){stell(f,null);return}let [x,z,ry]=q.sp;const d=Z.s-SP.seit,akt=d<8?SP.art:'';let p={x,z,r:ry,c:'rap4',ab:5,h:LO,froh:.35,wi:1};if(akt==='tanz')p={...p,c:TANZ[SP.tz||0],ab:0,h:LO,froh:.9,bl:.5};if(akt==='zeichen')p={...p,c:['rap3','rap1','rap4'][SP.zei%3],h:[ZEI[SP.zei],ZEI[SP.zei]],boese:.8,froh:0};if(akt==='flagge')p={...p,c:'froh',froh:.9};
-    // Immer im Bild: Platz seitlich in den Ausschnitt rücken, auf die freie Seite neben der Hauptfigur
-    if(!q.nachher){const m=q.eng?1:Z.breit,c0=v1.set(p.x*m,1.2,p.z).applyMatrix4(cam.matrixWorldInverse),ti=-c0.z,hw=Math.tan(cam.fov*PI/360)*cam.aspect*ti;if(ti>.6&&hw>.3){const gr=max(.12,hw-.34),st=Z.star||A_,sv=v2.copy(st.g.position).applyMatrix4(cam.matrixWorldInverse),sx=st.g.visible?sv.x/-sv.z*ti:0;let x=c0.x;if(abs(x)>gr)x=gr*Math.sign(x);if(abs(x-sx)<.36*ti/max(.8,-sv.z)&&ti>-sv.z){const r_=gr-sx,l_=sx+gr;x=r_>l_?min(gr,sx+max(.42,r_*.8)):max(-gr,sx-max(.42,l_*.8))}const d=x-c0.x;v4.set(1,0,0).transformDirection(cam.matrixWorld);p.x=p.x*m+v4.x*d;p.z+=v4.z*d;p.eng=1}}
+    // Fester Standpunkt je Einstellung. Ausrichten an der mittleren Kameraposition,
+    // nie die Seite bei einer Überfahrt wechseln. Nur am Bildrand weich nachführen.
+    if(!q.nachher){
+      const m=Z.breit,c=q.c(.5),cx=c[0]*(m<1&&abs(c[0])>1.6?mix(1,m,.5):1);
+      const dx=c[3]*mix(1,m,.6)-cx,dz=c[5]-c[2],len=max(.001,Math.hypot(dx,dz));
+      const rx=-dz/len,rz=dx/len,ex=x*m-cx,ez=z-c[2],tiefe=(ex*dx+ez*dz)/len;
+      const mitte=ex*rx+ez*rz,breite=tiefe*Math.tan(c[6]*PI/360)*cam.aspect;
+      let platz=mitte;
+      if(breite>.35){
+        const rand=max(.12,breite-.32);
+        platz=kl(mitte,-rand,rand);
+        if(abs(platz)<min(.55,rand*.65))platz=(mitte<0?-1:1)*min(.70,rand*.70);
+      }
+      p.x=x*m+(platz-mitte)*rx;p.z=z+(platz-mitte)*rz;p.eng=1;
+      const blick=v1.set(p.x,1.4,p.z).applyMatrix4(cam.matrixWorldInverse);
+      const frei=max(.1,-blick.z*Math.tan(cam.fov*PI/360)*cam.aspect-.23);
+      const ueber=max(0,abs(blick.x)-frei);
+      const korr=-Math.sign(blick.x)*ueber*sm(0,.28,ueber)*sm(.45,1.1,-blick.z);
+      v4.set(1,0,0).transformDirection(cam.matrixWorld);
+      p.x+=v4.x*korr;p.z+=v4.z*korr;
+    }
     // Kamera stürmen: ganz nah vor die Linse
-    const n=SP.nahT!==undefined?Z.s-SP.nahT:99,w=n<7?sm(0,.8,n)*(1-sm(5.6,6.6,n)):0;if(w>0){cam.updateMatrixWorld();const te=Math.tan(cam.fov*PI/360),ab=.92/te*.36+.36;nahW=w;nahA=ab;const se=(SP.n%2?1:-1)*min(.42,te*cam.aspect*ab*.40),k=v1.set(se,-.06,-ab).applyMatrix4(cam.matrixWorld),ho=max(-.75,min(.55,k.y-1.62*(f.o.groesse||1))),wx=k.x,wz=k.z;p.x=mix(p.eng?p.x:p.x*Z.breit,wx,w);p.z=mix(p.z,wz,w);p.y=ho*w;p.eng=1;p.r=mix(p.r,Math.atan2(cam.position.x-wx,cam.position.z-wz),w);p.bl=1;p.froh=1;p.c=w>.5?'steh':'gang2';p.wi=1.6;p.te=1.4;const hf=SP.art==='zeichen'?ZEI[SP.zei]:'peace';p.h=[hf,hf];p.mund=m=>{m[0]=.35*w*(.5+.5*sin(Z.s*PI));m[5]=.8*w};
-      p.ik=g=>{const q=new T.Quaternion();cam.getWorldQuaternion(q);const zi=(s)=>v1.set(se+s*(.31+.02*sin(Z.s*PI)),-.13+.03*cos(Z.s*PI*2),-ab+.13).applyMatrix4(cam.matrixWorld).clone(),pl=s=>v2.set(s*.7,-1,0).applyQuaternion(q).clone();armIK(g,'Left',zi(1),pl(1),w);armIK(g,'Right',zi(-1),pl(-1),w)}}
-    stell(f,p);if(akt==='flagge'){const g=FL[SP.flg];schwenk(f,g,'stange2',0,w>0?.35:.8)}}
+    const n=SP.nahT!==undefined?Z.s-SP.nahT:99,w=n<7?sm(0,.8,n)*(1-sm(5.6,6.6,n)):0;if(w>0){cam.updateMatrixWorld();const te=Math.tan(cam.fov*PI/360),ab=.92/te*.36+.36;nahW=w;nahA=ab;const se=0,k=v1.set(se,-.06,-ab).applyMatrix4(cam.matrixWorld),ho=max(-.75,min(.55,k.y-1.62*(f.o.groesse||1))),wx=k.x,wz=k.z;p.x=mix(p.eng?p.x:p.x*Z.breit,wx,w);p.z=mix(p.z,wz,w);p.y=ho*w;p.eng=1;p.r=mix(p.r,Math.atan2(cam.position.x-wx,cam.position.z-wz),w);p.bl=1;p.froh=.45;p.c='steh';p.wi=1.6;p.te=1.4;const hf=SP.art==='zeichen'?ZEI[SP.zei]:'peace';p.h=[hf,hf];p.mund=m=>{m[0]=.35*w*(.5+.5*sin(Z.s*PI));m[5]=.8*w};
+      p.ik=g=>{const q=new T.Quaternion();cam.getWorldQuaternion(q);const zi=(s)=>v1.set(se+s*(min(.29,te*cam.aspect*ab*.64)+.012*sin(Z.s*PI)),-.13+.03*cos(Z.s*PI*2),-ab+.13).applyMatrix4(cam.matrixWorld).clone(),pl=s=>v2.set(s*.7,-1,0).applyQuaternion(q).clone();armIK(g,'Left',zi(1),pl(1),w);armIK(g,'Right',zi(-1),pl(-1),w)}}
+    stell(f,p);
+    if(w>0){
+      const kopf=welt(f,'Head').getWorldPosition(v1);
+      const mitte=v2.set(0,.11*nahA*Math.tan(cam.fov*PI/360),-nahA).applyMatrix4(cam.matrixWorld);
+      f.g.position.addScaledVector(mitte.sub(kopf),w);
+      f.g.updateMatrixWorld(true);
+    }
+    if(akt==='flagge'){const g=FL[SP.flg];schwenk(f,g,'stange2',0,w>0?.35:.8)}}
   // ---- Spiegelung am Boden
   const spRT=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter}),sk=new T.PerspectiveCamera();
-  function spiegeln(){sk.fov=cam.fov;sk.aspect=cam.aspect;sk.near=cam.near;sk.far=60;const m=cam.matrixWorld,p=v1.setFromMatrixPosition(m),d=v2.set(0,0,-1).transformDirection(m),u=v4.set(0,1,0).transformDirection(m);sk.position.set(p.x,-p.y,p.z);sk.up.set(u.x,-u.y,u.z).negate();sk.up.set(u.x,-u.y,u.z);const zi=new T.Vector3(p.x+d.x,-(p.y+d.y),p.z+d.z);sk.up.set(u.x,-u.y,u.z);sk.lookAt(zi);sk.updateProjectionMatrix();sk.updateMatrixWorld();
+  function spiegeln(){sk.fov=cam.fov;sk.aspect=cam.aspect;sk.near=cam.near;sk.far=60;const m=cam.matrixWorld,p=v1.setFromMatrixPosition(m),d=v2.set(0,0,-1).transformDirection(m),u=v4.set(0,1,0).transformDirection(m);sk.position.set(p.x,-p.y,p.z);const zi=new T.Vector3(p.x+d.x,-(p.y+d.y),p.z+d.z);sk.up.set(u.x,-u.y,u.z);sk.lookAt(zi);sk.updateProjectionMatrix();sk.updateMatrixWorld();
     const pl=new T.Plane(new T.Vector3(0,1,0),-.004).applyMatrix4(sk.matrixWorldInverse),cl=new T.Vector4(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant),pm=sk.projectionMatrix,q=new T.Vector4((Math.sign(cl.x)+pm.elements[8])/pm.elements[0],(Math.sign(cl.y)+pm.elements[9])/pm.elements[5],-1,(1+pm.elements[10])/pm.elements[14]);cl.multiplyScalar(2/cl.dot(q));pm.elements[2]=cl.x;pm.elements[6]=cl.y;pm.elements[10]=cl.z+1;pm.elements[14]=cl.w;sk.projectionMatrixInverse.copy(pm).invert();
-    B.SPIEGEL.an.value=0;const pe=ALLE.flatMap(f=>[f.pelz,...f.haare]).filter(q=>q?.visible);pe.forEach(q=>q.visible=false);nah(0);const ra_=rauch.visible;rauch.visible=false;r.shadowMap.autoUpdate=true;r.setRenderTarget(spRT);r.clear();r.render(sz,sk);r.shadowMap.autoUpdate=false;rauch.visible=ra_;pe.forEach(q=>q.visible=true);nah(1);B.SPIEGEL.an.value=1;B.SPIEGEL.bild.value=spRT.texture}
+    // Der Sampler darf nie das aktive Renderziel lesen, auch bei spAn=0.
+    B.SPIEGEL.an.value=0;B.SPIEGEL.bild.value=null;const pe=ALLE.flatMap(f=>[f.pelz,...f.haare]).filter(q=>q?.visible);pe.forEach(q=>q.visible=false);nah(0);const ra_=rauch.visible;rauch.visible=false;r.shadowMap.autoUpdate=true;r.setRenderTarget(spRT);r.clear();r.render(sz,sk);r.shadowMap.autoUpdate=false;rauch.visible=ra_;pe.forEach(q=>q.visible=true);nah(1);B.SPIEGEL.an.value=1;B.SPIEGEL.bild.value=spRT.texture}
   // Volle Netze nur, wo man sie sieht. Schatten und Spiegelung nehmen immer die Fernfassung
   const nah=an=>{for(const f of ALLE)if(f.nah.length){const d=f.g.position.distanceTo(cam.position)*Math.tan(cam.fov*PI/360),v=an&&(d<(stufe>1?1.75:stufe?1.05:.75)||f===Z.star&&d<(stufe>1?2.2:1.5));f.nah.forEach(q=>q.visible=v);f.fern.visible=!v}};
   // ---- Umgebungsspiegelung je Einstellung
@@ -243,7 +270,7 @@ export async function film(o){
     funken.visible=!!q.funken||q.b===62;if(funken.visible){const u=funken.material.uniforms;u.ze.value=echt;u.an.value=q.b===62?1-sm(.1,.3,k):1;(q.funken||[[-4,-7],[4,-7]]).forEach(([x,z],n)=>u.x.value[n].set(x*mix(1,Z.breit,.5),0,z))}
     konf.visible=!!q.konf;if(konf.visible){konf.material.uniforms.ze.value=(b-60)*TAKT;konf.material.uniforms.li.value.copy(G[1]).add(G[2]).multiplyScalar(.10).add(C0.setRGB(.5,.45,.4));konf.material.uniforms.m.value.set(0,0,-3.2)}
     LF.value.setRGB(9,8.4,7.6);
-    if(neu)umgebung();if(stufe>1||neu||!(nBild++&1))spiegeln();
+    if(neu)umgebung();if(stufe>1||neu||!(nBild++&1))spiegeln();else nah(1);
     const an=b<.6?1-sm(.02,.5,b):b>67.2?sm(67.25,67.95,b):0,fz=typeof q.fo==='function'?q.fo(k):q.fo||(mi?max(.4,v1.setFromMatrixPosition(welt(mi,'Head').matrixWorld).sub(cam.position).dot(v2.set(0,0,-1).transformDirection(cam.matrixWorld))-.07):4);schw.setRGB(...F_[2]).multiplyScalar(.10);lich.setRGB(1.03,1,.955);
     const fk=mix(fz,nahA-.05,sm(.35,.8,nahW));post.male(sz,cam,{zeit:echt,fokus:fk,dof:(q.dof??.26),belich:1.32,schatten:schw,lichter:lich,schwarz:an,weiss:0,bloom:.085,streif:.30,rand:.85,satt:1.12,ab:.65,balken:o.balken?o.balken():0});return i}
   return{SH,male,groesse,setzSkala(s){if(abs(s-skala)>.01){skala=s;groesse(...groesse_)}},skala:()=>skala,druck:druck_,SP,Z,SZ,ENDE:V0+ENDE*TAKT,TAKT,V0,r,cam,sz,teile:(a)=>{A_=M[a[0]];B_=M[a[1]];C_=M[a[2]]},ALLE,D}}
