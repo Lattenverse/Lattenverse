@@ -150,11 +150,16 @@ function geo(namen,o={}){
   let n=0,f=0;for(const k of namen){n+=K.teile[k].n;f+=K.teile[k].f}
   const p=new Float32Array(n*3),nr=new Int8Array(n*4),bi=new Uint8Array(n*4),bg=new Uint8Array(n*4),fa=new Uint8Array(n*4),pa=new Uint8Array(n*4),uv=new Int16Array(n*2),ix=n>65535?new Uint32Array(f*3):new Uint16Array(f*3);let a=0,b=0;const pz=o.pelz&&new Int16Array(n*4),pd=o.pelz&&new Uint8Array(n*4);
   for(const k of namen){const t=K.teile[k],sicht=sicht_(t);{const s=sicht(Int16Array,t.p,t.n*4);for(let i=0;i<t.n;i++)for(let k=0;k<3;k++)p[(a+i)*3+k]=s[i*4+k]*t.s}nr.set(sicht(Int8Array,t.nr,t.n*4),a*4);bi.set(sicht(Uint8Array,t.bi,t.n*4),a*4);bg.set(sicht(Uint8Array,t.bg,t.n*4),a*4);fa.set(sicht(Uint8Array,t.fa,t.n*4),a*4);pa.set(sicht(Uint8Array,t.pa,t.n*4),a*4);uv.set(sicht(Int16Array,t.uv,t.n*2),a*2);if(pz){pz.set(sicht(Int16Array,t.pz,t.n*4),a*4);pd.set(sicht(Uint8Array,t.pd,t.n*4),a*4)}
+    if(k.startsWith('kappe_')){
+      for(let j=3*a;j<3*(a+t.n);j+=3)p[j+1]+=.005+.018*T.MathUtils.smoothstep(p[j+2],.055,.19);
+    }
     if(/^(kette_|panzer_)/.test(k)){
       for(let j=3*a;j<3*(a+t.n);j+=3){
         const vorn=T.MathUtils.smoothstep(p[j+2],.015,.105);
         p[j+2]+=vorn*(k.startsWith('panzer')?.017:.013);
-        p[j]*=1.045;
+        const kragen=T.MathUtils.smoothstep(p[j+1],.6,.655);
+        p[j+2]+=.027*kragen*T.MathUtils.smoothstep(p[j+2],0,.062);
+        p[j]*=1.045+kragen*.06;
       }
     }
     const q=t.n<65536?sicht(Uint16Array,t.i,t.f*3):sicht(Uint32Array,t.i,t.f*3);for(let i=0;i<q.length;i++)ix[b+i]=q[i]+a;a+=t.n;b+=q.length}
@@ -181,6 +186,18 @@ export function clipAuf(f,name,t,w=1,fuss=true){const c=C.c[name],m=C.k.length;l
   for(let k=0;k<m;k++){const a=(i*m+k)*4,b=((i+1)*m+k)*4;qa.set(c.Q[a],c.Q[a+1],c.Q[a+2],c.Q[a+3]).normalize();qb.set(c.Q[b],c.Q[b+1],c.Q[b+2],c.Q[b+3]).normalize();qa.slerp(qb,r);const q=f.b[k].quaternion;if(w>=1)q.copy(qa);else q.slerp(qa,w)}
   const X=c.X,e=8/32767;v3.set((X[i*3]*(1-r)+X[i*3+3]*r)*e,(X[i*3+1]*(1-r)+X[i*3+4]*r)*e,(X[i*3+2]*(1-r)+X[i*3+5]*r)*e);if(!fuss){v3.x=v3.z=0}v3.multiplyScalar(f.schritt);v3.y+=f.hub;const p=f.b[0].position;if(w>=1)p.copy(v3);else p.lerp(v3,w);return c.d}
 // Hände: Beugung je Finger [Daumen, Zeige, Mittel, Ring, Klein], 0 gestreckt, 1 Faust
+// Handfläche und Finger im lokalen Ruheskelett ausrichten.
+const basisHand={};
+export function handLage(s,richtung){
+  if(!basisHand[s]){
+    const ursprung=new T.Vector3(...K.gelenk[KI[s==='L'?'LeftHand':'RightHand']]);
+    const finger=k=>new T.Vector3(...K.gelenk[KI[k+'.'+s]]).sub(ursprung);
+    const y=finger('finger3-3').normalize(),x=finger('finger1-3').multiplyScalar(s==='L'?-1:1);
+    const z=new T.Vector3().crossVectors(x,y).normalize();
+    basisHand[s]=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x.crossVectors(y,z),y,z)).invert();
+  }
+  return richtung.multiply(basisHand[s]);
+}
 const HAND={faust:[.75,1,1,1,1],offen:[.05,.06,.06,.08,.1],locker:[.3,.35,.42,.5,.55],zeig:[.7,.02,1,1,1],hoernli:[.8,.03,1,1,.03],drei:[.9,.03,.03,.03,1],peace:[.9,.03,.03,1,1],griff:[.55,.72,.75,.78,.8],shaka:[.0,1,1,1,.02],daumen:[-.15,1,1,1,1],latte:[.35,.55,.58,.6,.65]};export const HAENDE=Object.keys(HAND);
 const achsen={};
 function achse(s){if(achsen[s])return achsen[s];const P=n=>new T.Vector3(...K.gelenk[KI[n]]),E=n=>new T.Vector3(...K.ende[KI[n]]),h=P(s==='L'?'LeftHand':'RightHand'),z=P('finger2-1.'+s).sub(h),k=P('finger5-1.'+s).sub(h),n=new T.Vector3().crossVectors(z,k).normalize();if(s==='L')n.negate();/* Handrücken */const o={};for(let f=1;f<6;f++)for(let g=1;g<4;g++){const nm='finger'+f+'-'+g+'.'+s,d=E(nm).sub(P(nm)).normalize();const a=new T.Vector3().crossVectors(d,n).normalize();if(f===1){const q=z.clone().add(k).normalize();a.crossVectors(d,q.clone().addScaledVector(n,-.35)).normalize().negate()}o[f+'-'+g]=a}return achsen[s]=o}

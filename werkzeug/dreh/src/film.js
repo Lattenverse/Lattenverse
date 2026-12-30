@@ -96,10 +96,10 @@ export async function film(o){
       const id=ALLE.indexOf(f)+1,sek=Z.t+hs(id)*13,zyklus=sek/(2.8+.9*hs(id+4));
       const lid=zyklus%1,zu=sm(0,.018,lid)*(1-sm(.018,.052,lid));
       const atem=sin(sek*2.05+sin(sek*.86)*.7);
-      m[0]=.018+.012*atem+laut*(.68-.19*hell);
+      m[0]=.018+.012*atem+laut*(.61-.19*hell);
       m[1]=laut*(1-hell)*.46;
       m[2]=min(.9,laut*hell*.48+(p.froh||0)*.68);
-      m[3]=zu;m[4]=p.boese??(p.rap?.29+.14*laut:.10);
+      m[3]=Z.b>=58&&Z.b<60?0:zu;m[4]=p.boese??(p.rap?.29+.14*laut:.10);
       m[5]=p.hoch??(.055+.045*atem+(p.rap?.20*laut+.08*puls(0,3):0));
       if(p.mund)p.mund(m);
       const kopf=welt(f,'Head'),ziel=v4.copy(cam.position);
@@ -130,7 +130,11 @@ export async function film(o){
   const nahe=(p={})=>({c:'steh',wi:2.1,rap:1,bl:1,h:[ZE,ZF],arm:f=>{const n=puls(0,5),e=new T.Euler();f.b[F.KI.LeftShoulder].quaternion.multiply(q1.setFromEuler(e.set(0,0,.10*n)));f.b[F.KI.RightShoulder].quaternion.multiply(q1.setFromEuler(e.set(0,0,-.10*n)))},...p});
   const FARBE={blau:[[1.1,.75,.42],[.25,.75,3.6],[3.4,.22,1.5]],pink:[[.9,.55,.4],[3.6,.28,1.7],[.35,.55,3.6]],gruen:[[.5,.75,.4],[.35,2.9,.75],[.25,.9,2.8]],rot:[[1.,.45,.25],[3.8,.24,.12],[.9,.24,3.]],gold:[[1.5,.95,.45],[3.4,1.7,.45],[.7,.9,2.6]],kalt:[[.55,.75,1.1],[.6,1.5,3.],[1.1,1.7,2.6]],violett:[[.8,.5,.6],[1.5,.28,3.8],[.2,1.6,2.9]]};
   // Lila eingiessen: Doppelbecher steht auf dem Geld
-  const giess=()=>{const v=E.v,q=D.lila0,y=.143+.0525;A.berg(0,-2.0,.35);q.visible=true;q.position.set(0,y,-2.0);q.rotation.set(0,.4,0);const l=D.lila1;l.visible=true;l.position.set(-.20,y-.0285,-2.12);l.rotation.set(0,1.4,.03);const o=v(-.012,y+.235,-2.0),n=D.flasche;n.visible=true;n.rotation.set(0,.25,-2.02-.05*sin(Z.s*PI/2),'YXZ');n.position.copy(o).sub(v(0,.222,0).applyEuler(n.rotation));const s=E.strahl;s.visible=true;s.position.copy(o);const w=.5+.5*sin(Z.t*31);s.scale.set(1+.18*w,.190,1+.18*(1-w));s.rotation.set(.012*sin(Z.t*17),Z.t*3,.02+.012*cos(Z.t*13))};
+  const giess=()=>{const v=E.v,q=D.lila0,y=.143+.0525;A.berg(0,-2.0,.35);q.visible=true;q.position.set(0,y,-2.0);q.rotation.set(0,.4,0);const l=D.lila1;l.visible=true;l.position.set(-.20,y-.0285,-2.12);l.rotation.set(0,1.4,.03);const o=v(-.023+.004*sin(Z.t*3),y+.232,-2.0),n=D.flasche;
+    n.visible=true;n.rotation.set(0,.08,-2.02-.07*sin(Z.s*PI/2),'YXZ');
+    n.position.copy(o).sub(v(0,.236,0).applyEuler(n.rotation));
+    E.giessen(o,q);
+  };
   // Michelle reibt den Riesenbecher mit einem Block Butter ein
   const butterBecher=(von,bis)=>{const v=E.v,x=-.12,z=-4.6,a=D.riese,b=D.teller,y=Z.t*.4;for(const q of [a,b]){q.visible=true;q.position.set(x,0,z);q.rotation.y=y}a.material.userData.u.lampe.value.x=mix(von,bis,Z.k);b.material.userData.u.lampe.value.z=3+3*puls(0,3);
     const f=MI,dx=.98,ro=-1.12;A.michelle(x+dx,z+.10,ro,'steh',2,{eng:1,wi:1.5,bl:.32,froh:.7,arm:g=>{const e=new T.Euler();g.b[F.KI.LowerBack].quaternion.multiply(q1.setFromEuler(e.set(.13,0,.05*sin(Z.s*PI/2))))}});const w=Z.s*PI,ho=1.02+.12*sin(w*.5),r=.335+(ho-.10)*.127,wi=.95+.34*sin(w),P_=(s,h,o)=>v(x+sin(s)*(r+o),h,z+cos(s)*(r+o));
@@ -239,7 +243,17 @@ export async function film(o){
     }
     // Kamera stürmen: ganz nah vor die Linse
     const n=SP.nahT!==undefined?Z.s-SP.nahT:99,w=n<7?sm(0,.8,n)*(1-sm(5.6,6.6,n)):0;if(w>0){cam.updateMatrixWorld();const te=Math.tan(cam.fov*PI/360),ab=.92/te*.36+.36;nahW=w;nahA=ab;const se=0,k=v1.set(se,-.06,-ab).applyMatrix4(cam.matrixWorld),ho=max(-.75,min(.55,k.y-1.62*(f.o.groesse||1))),wx=k.x,wz=k.z;p.x=mix(p.eng?p.x:p.x*Z.breit,wx,w);p.z=mix(p.z,wz,w);p.y=ho*w;p.eng=1;p.r=mix(p.r,Math.atan2(cam.position.x-wx,cam.position.z-wz),w);p.bl=1;p.froh=.55;p.c='steh';p.wi=1.6;p.te=1.4;const hf=SP.art==='zeichen'?ZEI[SP.zei]:'peace';p.h=[hf,hf];p.mund=m=>{m[0]=.35*w*(.5+.5*sin(Z.s*PI));m[5]=.8*w};
-      p.ik=g=>{const q=new T.Quaternion();cam.getWorldQuaternion(q);const zi=(s)=>v1.set(se+s*(min(.29,te*cam.aspect*ab*.64)+.012*sin(Z.s*PI)),-.13+.03*cos(Z.s*PI*2),-ab+.13).applyMatrix4(cam.matrixWorld).clone(),pl=s=>v2.set(s*.7,-1,0).applyQuaternion(q).clone();armIK(g,'Left',zi(1),pl(1),w);armIK(g,'Right',zi(-1),pl(-1),w)}}
+      p.ik=g=>{
+        const q=cam.getWorldQuaternion(new T.Quaternion());
+        for(const s of [-1,1]){
+          const hand=s>0?'L':'R';
+          const ziel=new T.Vector3(s*(min(.31,te*cam.aspect*ab*.68)+.009*sin(Z.s*PI)),-.177+.02*cos(Z.s*PI),-ab+.12).applyMatrix4(cam.matrixWorld);
+          const pol=new T.Vector3(s*.72,-1,0).applyQuaternion(q);
+          const drehung=q.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(.12,-s*.32,-s*.16)));
+          armIK(g,s>0?'Left':'Right',ziel,pol,w,F.handLage(hand,drehung));
+        }
+      };
+    }
     stell(f,p);
     if(w>0){
       const kopf=welt(f,'Head').getWorldPosition(v1);
