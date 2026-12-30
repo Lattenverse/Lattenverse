@@ -1,18 +1,19 @@
 // Silvester: Feuerwerk über dem See, 1. Januar 0 bis 1 Uhr Schweizer Zeit, jedes Jahr. Läuft in der Stadt-Engine von index.html.
 // Alles hängt nur an der Uhr: Jede Rakete ergibt sich aus ihrer Nummer (hash), darum sehen alle dasselbe zur selben Zeit. Kein Zustand, nichts übers Netz.
+// Wer nicht dabei war, bekommt beim ersten Öffnen bis und mit 3. Januar einmal eine kurze eigene Show (eigen), S.sv merkt sich das Jahr.
 // Ansehen ausserhalb der Nacht: ?probe=silvester startet zehn Sekunden vor Mitternacht.
 window.SILV=(()=>{
 'use strict';
-const ENDE=3600,TAKT=.4,FLOSS=[[330,782],[606,742],[872,716]],PROBE=new URLSearchParams(location.search).get('probe')==='silvester';
+const STUNDE_=3600,KURZ=95,TAKT=.4,FLOSS=[[330,782],[606,742],[872,716]],PROBE=new URLSearchParams(location.search).get('probe')==='silvester';
 const FARB=[['#ff4a5a','#ffd24a'],['#5ac8ff','#ffffff'],['#ffd24a','#ff7a2a'],['#6aff8a','#ffe27a'],['#d86aff','#5af0ff'],['#ff6ac8','#ffffff'],['#3a8aff','#ff5a8a'],['#ffffff','#ffd24a'],['#5affd0','#b88aff'],['#ff8a2a','#ff3a5a']],GOLD=['#ffc24a','#ffe9a8'],CH=['#ff2a3a','#ffffff'];
 const AKT=[['kugel','doppel','ring','kugel'],['weide','weide','palme','knister'],['doppel','knister','kugel','form'],['palme','ring','weide','kugel'],['ch','ch','ring','form'],['knister','weide','knister','doppel'],['form','kugel','palme','ring']];
 // Zuschauer am Quai und auf dem Platz, mit Wunderkerzen
 const VOLK=[[-8,864],[52,882],[118,897],[172,924],[214,908],[262,936],[318,944],[352,974],[398,962],[420,1004],[150,960],[-300,828]];
-let SEE=new URLSearchParams(location.search).get('ort')==='see',start=0,letzt=null,Q=1,lahm=0,ziel=0,chip=null,zeigt='';
+let ENDE=STUNDE_,eigen=0,gesehen=0,SEE=new URLSearchParams(location.search).get('ort')==='see',start=0,letzt=null,Q=1,lahm=0,ziel=0,chip=null,zeigt='';
 // ===== Uhr: Sekunden seit Mitternacht in der Schweiz (Winterzeit, UTC+1) =====
-function T(){if(PROBE)return start?(performance.now()-start)/1000:-1e9;const d=new Date(Date.now()+36e5),s=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()+d.getUTCMilliseconds()/1000,m=d.getUTCMonth(),g=d.getUTCDate();return m===11&&g===31?s-86400:m===0&&g===1?s:-1e9}
+function T(){if(eigen)return(performance.now()-eigen)/1000;if(PROBE)return start?(performance.now()-start)/1000:-1e9;const d=new Date(Date.now()+36e5),s=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()+d.getUTCMilliseconds()/1000,m=d.getUTCMonth(),g=d.getUTCDate();return m===11&&g===31?s-86400:m===0&&g<4?s+(g-1)*86400:-1e9}
 const jahr=()=>{const d=new Date(Date.now()+36e5);return String(d.getUTCFullYear()+(d.getUTCMonth()===11?1:0))};
-const an=()=>{const z=T();return z>-64800&&z<ENDE+7200},laeuft=()=>{const z=T();return z>=0&&z<ENDE+8};
+const an=()=>{const z=T();return z>-64800&&z<3*86400},laeuft=()=>{const z=T();return z>=0&&z<ENDE+8};
 // ===== Figuren am Himmel: Punkte aus einer kleinen Zeichnung =====
 const FORM={
  jahr:g=>{g.font='41px '+FONT;g.fillText(jahr(),80,52)},latte:g=>{g.font='33px '+FONT;g.fillText('LATTE',80,52)},
@@ -23,11 +24,11 @@ const FORM={
 },punkte={};
 function form(n){if(punkte[n])return punkte[n];const b=document.createElement('canvas');b.width=160;b.height=104;const g=b.getContext('2d',{willReadFrequently:true});g.fillStyle=g.strokeStyle='#fff';g.lineWidth=4;g.textAlign='center';g.textBaseline='middle';FORM[n](g);const d=g.getImageData(0,0,160,104).data,l=[],w=n==='jahr'?2.800:n==='latte'?3:3.600,hy=n==='jahr'?1.650:n==='latte'?1.250:1;for(let y=0;y<104;y+=w/Math.sqrt(hy))for(let x=0;x<160;x+=w*(hy>1.5?.92:1)){const X=Math.round(x),Y=Math.round(y);if(d[(Y*160+X)*4+3]>120)l.push([(X-80)/64+(hash(X*7+Y)-.5)*.024,((Y-52)/64+(hash(X+Y*9)-.5)*.024)*hy])}return punkte[n]=l}
 // ===== Spielplan =====
-const dichte=z=>{if(z<0||z>=ENDE)return 0;if(z<80)return 2.700;if(z>=ENDE-60)return 3.600;const m=Math.floor(z/60),s=z%60;return s>42?2.300:s<5?.25:s>18&&s<25?1.700:.95+.5*hash(m+3)};
+const dichte=z=>{if(z<0||z>=ENDE)return 0;if(z<min(80,ENDE-50))return 2.700;if(z>=ENDE-min(60,ENDE*.45))return 3.600;const m=Math.floor(z/60),s=z%60;return s>42?2.300:s<5?.25:s>18&&s<25?1.700:.95+.5*hash(m+3)};
 const lager=new Map(),kerzen=[];
 function salve(i){if(lager.has(i))return lager.get(i);const z=i*TAKT,l=[],m=Math.floor(z/60),A=AKT[m%AKT.length];let n=Math.floor(dichte(z)+hash(i*7+1));
  if(i===-3||i>=0&&(z<ENDE-90&&m%10===0&&m&&Math.floor(z%60/TAKT)===2||Math.floor((z-ENDE+14)/TAKT)===0))l.push({t:z,auf:1.250,x:606,y:742,X:530,Y:330,R:226,art:'form',f:'jahr',k:GOLD,leb:5,q:i,laut:1});
- for(let j=0;j<n;j++){const h=k=>hash(i*13+j*37+k*101),nah=h(1)<.74&&z>3.400,F=FLOSS[Math.floor(h(2)*2.990)],a=z>ENDE-60&&h(9)<.4?'weide':A[Math.floor(h(3)*3.990)],o={t:z+h(4)*TAKT,q:i*9+j,art:a,laut:nah?1:.45};
+ for(let j=0;j<n;j++){const h=k=>hash(i*13+j*37+k*101),nah=h(1)<.74&&z>3.400,F=FLOSS[Math.floor(h(2)*2.990)],a=z>ENDE-min(60,ENDE*.3)&&h(9)<.4?'weide':A[Math.floor(h(3)*3.990)],o={t:z+h(4)*TAKT,q:i*9+j,art:a,laut:nah?1:.45};
   if(nah){o.x=F[0];o.y=F[1];o.X=F[0]+(h(5)-.5)*330;o.Y=F[1]-250-h(6)*300;o.R=110+h(7)*105;o.auf=1+h(8)*.5}else{o.x=-1250+h(5)*2700;o.y=260+h(6)*1300;o.X=o.x+(h(7)-.5)*70;o.Y=o.y-130-h(8)*140;o.R=54+h(9)*46;o.auf=.7+h(3)*.3;if(o.art==='form')o.art='kugel'}
   o.k=FARB[Math.floor(h(10)*9.990)];o.leb=2.400;if(a==='weide'){o.k=GOLD;o.leb=4.600;o.R*=1.120}if(a==='palme'){o.k=h(11)<.6?GOLD:FARB[3];o.leb=2.800}if(a==='knister'){o.leb=3.100}if(a==='ch'){o.k=CH;if(nah&&h(11)<.3){o.art='form';o.f='kreuz'}else o.art=h(11)<.6?'ring':'kugel'}if(o.art==='form'){o.f||=['becher','herz','blatt','krone','latte'][Math.floor(h(12)*4.990)];o.leb=3.300;o.R*=1.150}l.push(o)}
  lager.set(i,l);if(lager.size>90)lager.delete(lager.keys().next().value);return l}
@@ -75,7 +76,7 @@ function klang(z){const v=letzt;letzt=z;if(v===null||z<v||z-v>1||!ac||!sfx)retur
  const f=faecher(z),g=faecher(v);if(z<ENDE&&f<g&&f<1.700)noise(.5,0,.16,700,2600,.8)}
 // ===== Auf der Karte: Flösse und Zuschauer =====
 function inStadt(add){kerzen.length=0;const z=T();if(!an())return;for(const [i,[x,y]] of FLOSS.entries())add(...raster(x,y),(X,Y)=>put(pic('floss',120,80,min(2.200,K*1.300),()=>{c.translate(0,10);el(0,9,50,13,'#0a24443c');stumpf(0,8,44,40,11,['#8a5a34','#6a4022','#a8744a'],1);for(let j=0;j<7;j++){const a=j/6*2-1,h=17+(1-abs(a))*7;rr(a*27-4.600,-8-h,9.200,h+5,1.500,INK);rr(a*27-3.200,-6.600-h,6.400,h+3,1,j%2?'#e0143c':'#ffd24a');el(a*27,-7-h,4.600,2,INK);el(a*27,-7-h,3,1.200,'#2a2440')}}),X,Y+sin(t*1.300+i*2)*1.200));
- if(z>-3600&&z<ENDE+900)for(const [i,[x,y]] of VOLK.entries())add(...raster(x,y),(X,Y)=>{const q=!RM&&laeuft()?abs(sin(t*4+i*1.700))*3:0;el(X,Y,13,5,'#00000038');at(X,Y-q,KS,()=>{put(kerlPic(npcD(i*23+6),-1,'froh'),0,-44);ln(INK,7,12,-34,21,-52);ln('#ffd8a8',4,12,-34,21,-52);ln('#8a8a9a',1.600,21,-52,25,-70)});kerzen.push([X+25*KS,Y-q-72*KS,i])})}
+ if(z>-3600&&z<STUNDE_+900)for(const [i,[x,y]] of VOLK.entries())add(...raster(x,y),(X,Y)=>{const q=!RM&&laeuft()?abs(sin(t*4+i*1.700))*3:0;el(X,Y,13,5,'#00000038');at(X,Y-q,KS,()=>{put(kerlPic(npcD(i*23+6),-1,'froh'),0,-44);ln(INK,7,12,-34,21,-52);ln('#ffd8a8',4,12,-34,21,-52);ln('#8a8a9a',1.600,21,-52,25,-70)});kerzen.push([X+25*KS,Y-q-72*KS,i])})}
 // ===== Knopf mit Countdown =====
 const RAEUME={casino:()=>SAAL,laden:()=>LADEN,maes:()=>RUMMEL,fauna:()=>FAUNA};
 function zumSee(){if(RAEUME[mode])RAEUME[mode]().raus();if(mode==='dialog')stadt();if(mode!=='stadt')return;anflug({x:W>HH?600:520,y:W>HH?500:560,z:clamp(min(W/640,HH/(W>HH?760:900)),.45,1.050)})}
@@ -84,9 +85,13 @@ document.head.insertAdjacentHTML('beforeend','<style>#silv{display:none;position
 document.body.insertAdjacentHTML('beforeend','<button id="silv"></button>');chip=document.getElementById('silv');chip.onclick=()=>{audio();SND.ui();zumSee()};
 function takt(){// jede Sekunde aus der Stadt-Schleife
  if(PROBE&&!start&&mode==='stadt'&&S)start=performance.now()+13000;
- const z=T(),drin=RAEUME[mode]&&z>-120&&z<900,s=S&&(mode==='stadt'&&z>-43200&&!(z>-11&&z<8)||drin)&&z<ENDE?(z<0?'Feuerwerk in '+uhr(-z):drin||Math.hypot(cam.x-560,cam.y-530)>420?'Zum Feuerwerk':''):'';if(s!==zeigt){zeigt=s;chip.textContent=s;chip.classList.toggle('on',!!s)}
- if(PROBE)nachtAn();if(z>-13&&z<30&&!ziel&&mode==='stadt'&&S){ziel=1;zumSee()}
+ const z=T(),drin=RAEUME[mode]&&z>-120&&z<900,s=S&&(mode==='stadt'&&z>-43200&&!(z>-11&&z<8)||drin)&&z<ENDE&&!eigen?(z<0?'Feuerwerk in '+uhr(-z):drin||Math.hypot(cam.x-560,cam.y-530)>420?'Zum Feuerwerk':''):'';if(s!==zeigt){zeigt=s;chip.textContent=s;chip.classList.toggle('on',!!s)}
+ if(!S)return;const j=+jahr();
+ if(eigen){if(z>15&&S.sv!==j){S.sv=j;save()}if(z>ENDE+20){eigen=0;ENDE=STUNDE_;lager.clear();letzt=null;nacht.j=-1}}
+ else if(!PROBE&&S.sv!==j){if(z>=0&&z<STUNDE_&&mode==='stadt'&&++gesehen>45){S.sv=j;save()}else if(z>STUNDE_+20&&z<3*86400&&mode==='stadt'&&S.tut>1&&t-titleT>2){ENDE=KURZ;lager.clear();letzt=null;eigen=performance.now()+5000;zumSee();return}}
+ if(z>-13&&z<30&&!ziel&&mode==='stadt'&&S){ziel=1;zumSee()}
  if(SEE&&mode==='stadt'&&S){SEE=0;zumSee()}}
-const nachtAn=()=>{nacht.j=Math.floor(Date.now()/6e4);nacht.n=1};
-function mess(dt){if(!laeuft())return;lahm=mix(lahm,dt,.04);if(lahm>.034&&Q>.45){Q-=.12;lahm=.02}}
+// Bei Tag wird es für die Show dunkel
+let echt=0;const dunkel=()=>{const z=T();if(!(PROBE&&start||eigen))return;const u=clamp((z+8)/3,0,1)*clamp((ENDE+18-z)/8,0,1);nacht.j=-1;echt=nacht();nacht.n=max(echt,u)};
+function mess(dt){dunkel();if(!laeuft())return;lahm=mix(lahm,dt,.04);if(lahm>.034&&Q>.45){Q-=.12;lahm=.02}}
 return{himmel,inStadt,takt,mess,T,an,laeuft,zumSee,salve,PROBE,get Q(){return Q},set Q(v){Q=v}}})();
