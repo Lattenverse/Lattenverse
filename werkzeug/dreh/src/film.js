@@ -86,7 +86,29 @@ export async function film(o){
 
     const e=new T.Euler();b[K.Spine].quaternion.multiply(q1.setFromEuler(e.set(.05*wi*n,.06*wi*sin(Z.s*PI/2+(p.ab||0)),.03*wi*sin(Z.s*PI)))) ;b[K.Head].quaternion.multiply(q1.setFromEuler(e.set(.16*wi*n-.03,0,.04*wi*sin(Z.s*PI/2))));
     if(p.arm)p.arm(f);const hh=p.h||['locker','locker'],i=floor(Z.s/2+(p.ab||0)),fo=(q)=>Array.isArray(q)?q[((i%q.length)+q.length)%q.length]:q;F.hand(f,'L',fo(hh[0]));F.hand(f,'R',fo(hh[1]));g.updateMatrixWorld(true);if(p.ik)p.ik(f);if(p.bl!==0)blick(f,p.ziel||cam.position,p.bl??.8);
-    if(f.kopf){const m=f.kopf.morphTargetInfluences,l=floor(Z.sp*30),r_=p.rap?mix(lipI(l,0),lipI(l+1,0),Z.sp*30%1):0,w=lipI(l,1);const li=(Z.t*.37+hs(M.indexOf(f)+3)*7)%1,zu=li<.035?sin(li/.035*PI):0;m[0]=r_*(.95-.35*w);m[1]=r_*(1-w)*.75;m[2]=r_*w*.7+(p.froh||0);m[3]=zu;m[4]=p.boese??(p.rap?.55:.2);m[5]=p.hoch??(p.rap?.35*puls(0,3):0);if(p.mund)p.mund(m)}
+    if(f.kopf){
+      // Leicht vorgezogener Lippenansatz, gedämpfter Kiefer und eigener Blick je Figur.
+      const m=f.kopf.morphTargetInfluences,fr=Z.sp*30,l=floor(fr),u=fr-l;
+      const kanal=(delta,k)=>mix(lipI(l+delta,k),lipI(l+delta+1,k),u);
+      const stimme=p.rap?kanal(0,0):0;
+      const laut=p.rap?sm(.06,.96,stimme*.58+kanal(1,0)*.28+kanal(-1,0)*.14):0;
+      const hell=kanal(0,1)*.56+kanal(1,1)*.28+kanal(2,1)*.16;
+      const id=ALLE.indexOf(f)+1,sek=Z.t+hs(id)*13,zyklus=sek/(2.8+.9*hs(id+4));
+      const lid=zyklus%1,zu=sm(0,.018,lid)*(1-sm(.018,.052,lid));
+      const atem=sin(sek*2.05+sin(sek*.86)*.7);
+      m[0]=.018+.012*atem+laut*(.68-.19*hell);
+      m[1]=laut*(1-hell)*.46;
+      m[2]=min(.9,laut*hell*.48+(p.froh||0)*.68);
+      m[3]=zu;m[4]=p.boese??(p.rap?.29+.14*laut:.10);
+      m[5]=p.hoch??(.055+.045*atem+(p.rap?.20*laut+.08*puls(0,3):0));
+      if(p.mund)p.mund(m);
+      const kopf=welt(f,'Head'),ziel=v4.copy(cam.position);
+      kopf.worldToLocal(ziel).normalize();
+      const schritt=sek*1.3,ix=floor(schritt),a=sm(.03,.15,schritt-ix);
+      const sprung=n=>mix(hs(ix+n),hs(ix+n+1),a)-.5;
+      const folge=p.bl===0?0:.64;
+      f.mat.userData.u.blick.value.set(kl(ziel.x*folge,-.28,.28)+.11*sprung(9),kl(ziel.y*folge,-.16,.16)+.05*sprung(31));
+    }
     if(f.pelz)f.pelz.visible=!p.fern;
     // Schatten an den Füssen
     for(const s of ['Left','Right'])if(nfuss<14){v1.setFromMatrixPosition(welt(f,s+'Foot').matrixWorld);B.FUSS.value[nfuss++].set(v1.x,v1.z+.04,.17,.62*kl(1.2-(v1.y-.08)*4))}
@@ -216,7 +238,7 @@ export async function film(o){
       p.x+=v4.x*korr;p.z+=v4.z*korr;
     }
     // Kamera stürmen: ganz nah vor die Linse
-    const n=SP.nahT!==undefined?Z.s-SP.nahT:99,w=n<7?sm(0,.8,n)*(1-sm(5.6,6.6,n)):0;if(w>0){cam.updateMatrixWorld();const te=Math.tan(cam.fov*PI/360),ab=.92/te*.36+.36;nahW=w;nahA=ab;const se=0,k=v1.set(se,-.06,-ab).applyMatrix4(cam.matrixWorld),ho=max(-.75,min(.55,k.y-1.62*(f.o.groesse||1))),wx=k.x,wz=k.z;p.x=mix(p.eng?p.x:p.x*Z.breit,wx,w);p.z=mix(p.z,wz,w);p.y=ho*w;p.eng=1;p.r=mix(p.r,Math.atan2(cam.position.x-wx,cam.position.z-wz),w);p.bl=1;p.froh=.45;p.c='steh';p.wi=1.6;p.te=1.4;const hf=SP.art==='zeichen'?ZEI[SP.zei]:'peace';p.h=[hf,hf];p.mund=m=>{m[0]=.35*w*(.5+.5*sin(Z.s*PI));m[5]=.8*w};
+    const n=SP.nahT!==undefined?Z.s-SP.nahT:99,w=n<7?sm(0,.8,n)*(1-sm(5.6,6.6,n)):0;if(w>0){cam.updateMatrixWorld();const te=Math.tan(cam.fov*PI/360),ab=.92/te*.36+.36;nahW=w;nahA=ab;const se=0,k=v1.set(se,-.06,-ab).applyMatrix4(cam.matrixWorld),ho=max(-.75,min(.55,k.y-1.62*(f.o.groesse||1))),wx=k.x,wz=k.z;p.x=mix(p.eng?p.x:p.x*Z.breit,wx,w);p.z=mix(p.z,wz,w);p.y=ho*w;p.eng=1;p.r=mix(p.r,Math.atan2(cam.position.x-wx,cam.position.z-wz),w);p.bl=1;p.froh=.55;p.c='steh';p.wi=1.6;p.te=1.4;const hf=SP.art==='zeichen'?ZEI[SP.zei]:'peace';p.h=[hf,hf];p.mund=m=>{m[0]=.35*w*(.5+.5*sin(Z.s*PI));m[5]=.8*w};
       p.ik=g=>{const q=new T.Quaternion();cam.getWorldQuaternion(q);const zi=(s)=>v1.set(se+s*(min(.29,te*cam.aspect*ab*.64)+.012*sin(Z.s*PI)),-.13+.03*cos(Z.s*PI*2),-ab+.13).applyMatrix4(cam.matrixWorld).clone(),pl=s=>v2.set(s*.7,-1,0).applyQuaternion(q).clone();armIK(g,'Left',zi(1),pl(1),w);armIK(g,'Right',zi(-1),pl(-1),w)}}
     stell(f,p);
     if(w>0){
@@ -233,7 +255,7 @@ export async function film(o){
     // Der Sampler darf nie das aktive Renderziel lesen, auch bei spAn=0.
     B.SPIEGEL.an.value=0;B.SPIEGEL.bild.value=null;const pe=ALLE.flatMap(f=>[f.pelz,...f.haare]).filter(q=>q?.visible);pe.forEach(q=>q.visible=false);nah(0);const ra_=rauch.visible;rauch.visible=false;r.shadowMap.autoUpdate=true;r.setRenderTarget(spRT);r.clear();r.render(sz,sk);r.shadowMap.autoUpdate=false;rauch.visible=ra_;pe.forEach(q=>q.visible=true);nah(1);B.SPIEGEL.an.value=1;B.SPIEGEL.bild.value=spRT.texture}
   // Volle Netze nur, wo man sie sieht. Schatten und Spiegelung nehmen immer die Fernfassung
-  const nah=an=>{for(const f of ALLE)if(f.nah.length){const d=f.g.position.distanceTo(cam.position)*Math.tan(cam.fov*PI/360),v=an&&(d<(stufe>1?1.75:stufe?1.05:.75)||f===Z.star&&d<(stufe>1?2.2:1.5));f.nah.forEach(q=>q.visible=v);f.fern.visible=!v}};
+  const nah=an=>{for(const f of ALLE)if(f.nah.length){const d=f.g.position.distanceTo(cam.position)*Math.tan(cam.fov*PI/360),v=an&&(d<(stufe>1?1.75:stufe?1.25:.85)||f===Z.star&&d<(stufe>1?2.2:1.5));f.nah.forEach(q=>q.visible=v);f.fern.visible=!v}};
   // ---- Umgebungsspiegelung je Einstellung
   const pm=new T.PMREMGenerator(r),wr=new T.WebGLCubeRenderTarget(stufe>1?128:64,{type:T.HalfFloatType}),wk=new T.CubeCamera(.1,120,wr);let envRT=null;
   const versteck=f=>{const l=[];sz.traverse(q=>{if(q.isMesh&&q.visible&&!Object.values(SA).includes(q)&&q.parent){l.push(q);q.visible=false}});f();l.forEach(q=>q.visible=true)};
@@ -242,7 +264,7 @@ export async function film(o){
   let groesse_=[0,0],skala=1;function groesse(w,h,d){groesse_=[w,h,d];r.setPixelRatio(1);const a=max(2,floor(w*d*skala)&~1),b=max(2,floor(h*d*skala)&~1);r.setSize(a,b,false);post.groesse(a,b);cam.aspect=w/h;const q=stufe>1?2:3;spRT.setSize(max(2,floor(a/q)),max(2,floor(b/q)));B.SPIEGEL.groesse.value.set(a,b);Z.breit=w/h<1?.62:w/h<1.4?.82:1}
   let letzte=-1,erste=true,nBild=0;const C0=new T.Color(),schw=new T.Color(),lich=new T.Color();
   // Ein Bild: sp = Sekunden im Song
-  function male(sp,echt=sp){const b=kl((sp-V0)/TAKT,0,ENDE-.0001);Z.sp=sp;Z.t=echt;Z.b=b;Z.s=b*4;B.ZEIT.value=echt;let i=SZ.length-1;while(i>0&&SZ[i].b>b)i--;const q=SZ[i];Z.k=(b-q.b)/(q.e-q.b);const k=Z.k,neu=i!==letzte;letzte=i;nfuss=0;Z.star=null;
+  function male(sp,echt=sp){const b=kl((sp-V0)/TAKT,0,ENDE-.0001);Z.sp=sp;Z.t=echt;Z.b=b;Z.s=b*4;B.ZEIT.value=F.LICHT.zeit.value=echt;let i=SZ.length-1;while(i>0&&SZ[i].b>b)i--;const q=SZ[i];Z.k=(b-q.b)/(q.e-q.b);const k=Z.k,neu=i!==letzte;letzte=i;nfuss=0;Z.star=null;
     if(neu){nurSatz(q.s)}
     // Farben und Takt
     const F_=FARBE[q.l],h=q.h(k),rh=b>=8&&b<60&&b!==23?1:b>=60&&b<66?1:.25;const stark=q.h===undefined?1:1;G[0].setRGB(...F_[0]).multiplyScalar(h[0]*(1+.08*rh*puls(0,3)));G[1].setRGB(...F_[1]).multiplyScalar(h[1]*mix(1,.42+1.15*puls2(0,2.4),rh*.85));G[2].setRGB(...F_[2]).multiplyScalar(h[2]*mix(1,.42+1.15*puls2(1,2.4),rh*.85));B.LED.value=q.nachher?1-sm(.7,.95,k):1;
@@ -257,8 +279,8 @@ export async function film(o){
     spieler(q);E.nachher();ALLE.forEach(f=>HA.haarBild(f,cam,post.h,stufe>1?1:.7));
     // Führungslicht und Kanten um die Hauptfigur
     const ha_=[...M,MI,S].filter(f=>f.g.visible)[0],mi=q.nah?S:Z.star||[A_,B_,C_].find(f=>f.g.visible)||ha_,z0=q.kz?v1.set(...q.kz):mi?mi.g.position:v1.set(0,.8,-3),ri=v2.copy(cam.position).sub(z0).setY(0).normalize(),se=v4.set(ri.z,0,-ri.x),ks=i%2?1:-1;
-    KEY.target.position.set(z0.x,1.15,z0.z);KEY.position.copy(KEY.target.position).addScaledVector(ri,2.7).addScaledVector(se,1.9*ks).setY(2.75);KEY.intensity=74*(q.key??1);KEY.color.setRGB(1,.86,.72);KEY.angle=.62;
-    RA.target.position.set(z0.x,1.3,z0.z);RA.position.copy(RA.target.position).addScaledVector(ri,-2.9).addScaledVector(se,2.5*ks).setY(2.7);RA.color.copy(G[1]).multiplyScalar(1/max(.001,max(G[1].r,G[1].g,G[1].b)));RA.intensity=105*(q.rim??1)*mix(.75,1.25,puls2(0,2.4)*rh)*min(1,h[1]+.15);RB.target.position.copy(RA.target.position);RB.position.copy(RB.target.position).addScaledVector(ri,-2.7).addScaledVector(se,-2.6*ks).setY(2.4);RB.color.copy(G[2]).multiplyScalar(1/max(.001,max(G[2].r,G[2].g,G[2].b)));RB.intensity=105*(q.rim??1)*mix(.75,1.25,puls2(1,2.4)*rh)*min(1,h[2]+.15);
+    KEY.target.position.set(z0.x,1.15,z0.z);KEY.position.copy(KEY.target.position).addScaledVector(ri,2.7).addScaledVector(se,1.9*ks).setY(2.75);KEY.intensity=61*(q.key??1)*(q.dof>1?.87:1);KEY.color.setRGB(1,.86,.72);KEY.angle=.62;
+    RA.target.position.set(z0.x,1.3,z0.z);RA.position.copy(RA.target.position).addScaledVector(ri,-2.9).addScaledVector(se,2.5*ks).setY(2.7);RA.color.copy(G[1]).multiplyScalar(1/max(.001,max(G[1].r,G[1].g,G[1].b)));RA.intensity=85*(q.rim??1)*mix(.75,1.25,puls2(0,2.4)*rh)*min(1,h[1]+.15);RB.target.position.copy(RA.target.position);RB.position.copy(RB.target.position).addScaledVector(ri,-2.7).addScaledVector(se,-2.6*ks).setY(2.4);RB.color.copy(G[2]).multiplyScalar(1/max(.001,max(G[2].r,G[2].g,G[2].b)));RB.intensity=85*(q.rim??1)*mix(.75,1.25,puls2(1,2.4)*rh)*min(1,h[2]+.15);
     if(q.nachher){const e=1-sm(.7,.95,k);KEY.intensity*=e;RA.intensity*=e;RB.intensity*=e}
     sz.environmentIntensity=.75;
     // Dunst, Rauch, Kegel
@@ -272,5 +294,5 @@ export async function film(o){
     LF.value.setRGB(9,8.4,7.6);
     if(neu)umgebung();if(stufe>1||neu||!(nBild++&1))spiegeln();else nah(1);
     const an=b<.6?1-sm(.02,.5,b):b>67.2?sm(67.25,67.95,b):0,fz=typeof q.fo==='function'?q.fo(k):q.fo||(mi?max(.4,v1.setFromMatrixPosition(welt(mi,'Head').matrixWorld).sub(cam.position).dot(v2.set(0,0,-1).transformDirection(cam.matrixWorld))-.07):4);schw.setRGB(...F_[2]).multiplyScalar(.10);lich.setRGB(1.03,1,.955);
-    const fk=mix(fz,nahA-.05,sm(.35,.8,nahW));post.male(sz,cam,{zeit:echt,fokus:fk,dof:(q.dof??.26),belich:1.32,schatten:schw,lichter:lich,schwarz:an,weiss:0,bloom:.085,streif:.30,rand:.85,satt:1.12,ab:.65,balken:o.balken?o.balken():0});return i}
+    const fk=mix(fz,nahA-.05,sm(.35,.8,nahW));post.male(sz,cam,{zeit:echt,fokus:fk,dof:(q.dof??.19)*.66,belich:1.16,schatten:schw,lichter:lich,schwarz:an,weiss:0,bloom:.055,streif:.17,rand:.68,satt:1.035,ab:.29,balken:o.balken?o.balken():0});return i}
   return{SH,male,groesse,setzSkala(s){if(abs(s-skala)>.01){skala=s;groesse(...groesse_)}},skala:()=>skala,druck:druck_,SP,Z,SZ,ENDE:V0+ENDE*TAKT,TAKT,V0,r,cam,sz,teile:(a)=>{A_=M[a[0]];B_=M[a[1]];C_=M[a[2]]},ALLE,D}}
