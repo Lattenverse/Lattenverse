@@ -3,8 +3,11 @@
 const BUCH=(()=>{
   'use strict';
   const Z=['buch','pharao','katze','becher','skarab','rose','schelle','schilte','eichel','banner'];
-  // Gewinn je Linie in Linieneinsätzen für 2, 3, 4, 5 gleiche von links
-  const GEW={pharao:[10,100,1000,5000],katze:[5,50,400,2000],becher:[5,30,150,750],skarab:[5,30,100,500],rose:[0,5,25,125],schelle:[0,5,25,125],schilte:[0,4,20,100],eichel:[0,4,20,100],banner:[0,4,20,100]};
+  // Gewinn je Linie in Linieneinsätzen für 2, 3, 4, 5 gleiche von links. Jeder Treffer bringt mindestens den ganzen Einsatz (10 Linien) zurück:
+  // Früher zahlten die meisten Treffer weniger als den Einsatz, das fühlte sich wie verlieren an. Quote 98 %, ein Drittel aller Drehs endet im Plus.
+  const GEW={pharao:[15,100,1000,5000],katze:[12,60,400,2000],becher:[10,30,150,750],skarab:[10,30,100,500],rose:[0,11,25,70],schelle:[0,11,25,70],schilte:[0,11,20,60],eichel:[0,11,20,60],banner:[0,11,20,60]};
+  // Freispiele: so viel zahlt das ausgeloste Zeichen je Linie, wenn es 2, 3, 4, 5 Walzen füllt (immer alle 10 Linien)
+  const FUELL={pharao:[6,60,500,5000],katze:[5,40,250,2000],becher:[3,15,90,600],skarab:[3,12,60,400],rose:[0,2,6,25],schelle:[0,2,6,25],schilte:[0,2,7,30],eichel:[0,2,6,25],banner:[0,2,6,25]};
   // Bücher irgendwo, in Gesamteinsätzen für 3, 4, 5
   const STREU=[2,20,200],FREI=10,MAXFREI=100;
   const LINIEN=[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[1,2,2,2,1],[1,0,0,0,1],[2,2,1,0,0],[0,0,1,2,2],[2,1,1,1,0]];
@@ -35,12 +38,12 @@ const BUCH=(()=>{
     LINIEN.forEach((l,i)=>{const t=linie(l.map((r,w)=>f[w][r]));if(t){treffer.push({l:i,s:t.s,n:t.n,g:t.g});summe+=t.g}});
     const buecher=f.flat().filter(s=>s==='buch').length;let streu=0;if(buecher>=3){streu=STREU[Math.min(5,buecher)-3]*10;summe+=streu}
     let fuell=null;
-    if(extra){const walzen=[0,1,2,3,4].filter(w=>f[w].includes(extra)),g=walzen.length>1?GEW[extra][walzen.length-2]:0;if(g){fuell={s:extra,walzen,n:walzen.length,g:g*LINIEN.length};summe+=fuell.g}}
+    if(extra){const walzen=[0,1,2,3,4].filter(w=>f[w].includes(extra)),g=walzen.length>1?FUELL[extra][walzen.length-2]:0;if(g){fuell={s:extra,walzen,n:walzen.length,g:g*LINIEN.length};summe+=fuell.g}}
     return{treffer,buecher,streu,fuell,summe,frei:buecher>=3?FREI:0};
   }
   const lose=(rnd=zufall)=>Z[1+rnd(Z.length-1)];
   // Höchster Einsatz nach Stufe des Casinos
   const hoechst=stufe=>EINSAETZE[Math.min(EINSAETZE.length-1,stufe+2)];
-  return{Z,GEW,STREU,FREI,MAXFREI,LINIEN,EINSAETZE,WALZEN,zufall,feld,dreh,werte,lose,hoechst};
+  return{Z,GEW,FUELL,STREU,FREI,MAXFREI,LINIEN,EINSAETZE,WALZEN,zufall,feld,dreh,werte,lose,hoechst};
 })();
 if(typeof module!=='undefined')module.exports=BUCH;
