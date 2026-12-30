@@ -37,7 +37,7 @@ cv.addEventListener('pointerdown',e=>{if(mode==='kampf'){audio();KAMPF.druck(...
 // Der Songtext steht nirgends als Text, auch nicht hier. Ohne Ton kommen dafür die Zeilen unten: Richtig ist immer die erste, die sich reimt.
 // Wer im Part mindestens 70 % trifft, bekommt eine falsche Antwort weggestrichen. =====
 // Takte im Song, an denen ein Part von vier Takten beginnt, je Rapper in der Reihenfolge von L
-const TEILE=[[8,12,16],[44,48,52,56],[28,32,36,40]],SCHLAG=60/95,
+const TEILE=[[28,32,36,40],[44,48,52,56],[8,12,16]],SCHLAG=60/95,
 // Schläge zum Mitnicken in Vierteln, je Takt. Maho leicht, Jeko mit Vorschlag, Mamba mit Off-Beats
 MUSTER=[[[0,1,2,3],[0,1,1.5,2,3],[0,1,2,3],[0,1.5,2,2.5,3]],[[0,1,2,3],[0,1,2,3],[0,1,2,2.5],[0,1,2,3]],[[0,2],[0,2],[0,1,2,3],[0,2,3]]];
 const ZEILEN=[['Dein Haus ist so klein, da passt dein Ego nicht rein.','Und in deinen Text passt kein einziger Reim.','Es hat drei Zimmer, einen Balkon und einen Estrich.','Das ist nur gemietet, reg dich ab.'],

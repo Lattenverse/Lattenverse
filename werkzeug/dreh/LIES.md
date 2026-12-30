@@ -15,3 +15,5 @@ Reihenfolge (Python 3 mit `bpy`, `numpy`, `scipy`, `pillow`, `gpytoolbox`, dazu 
 7. `esbuild src/seite.js --bundle --minify --format=iife --target=es2020` ergibt `dreh/film.js`.
 
 `src/film.js` ist die Regie: `SZ` enthält alle Einstellungen mit Takt, Kulisse, Farben, Kamera, Figuren und Platz des Spielers. `R0` legt fest, wer die drei Parts rappt.
+
+Haare: `haare1.py` (Rapper, Spieler) und `haare2.py` (Michelle) setzen Wurzeln und Leitsträhnen, `src/haare.js` macht daraus jede Strähne einzeln und beleuchtet sie. Vorher müssen `teile2.py` und `teile3.py` gelaufen sein, sie schreiben die Kopfdaten. `teile3.py` baut Michelle mit eigenem Skelett. Alles, was zum Rapvideo-Klischee gehört (lila Becher, Butter, Geldregen, Fahnen, Pumpgun, Glitzern), steht in `src/extra.js`, was wann kommt in `ZU` in `src/film.js`.

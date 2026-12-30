@@ -15,7 +15,7 @@ def blatt(d,x,y,r,f):
     d.line((x,y,x+r*.05,y+r*.4),fill=f,width=max(2,int(r*.05)))
 def becher(d,x,y,s,f,g):
     d.polygon([(x-s*.42,y-s*.5),(x+s*.42,y-s*.5),(x+s*.3,y+s*.6),(x-s*.3,y+s*.6)],fill=f);d.rounded_rectangle((x-s*.5,y-s*.66,x+s*.5,y-s*.48),s*.06,fill=g);d.rectangle((x-s*.4,y-s*.1,x+s*.4,y+s*.2),fill=g)
-A=Image.new('RGBA',(CW*8,CH*2),(0,0,0,0))
+A=Image.new('RGBA',(CW*9,CH*2),(0,0,0,0))
 def zelle(i,hinten,fn):
     im=Image.new('RGBA',(CW,CH),(0,0,0,0));fn(ImageDraw.Draw(im),im);A.paste(im,(i*CW,0 if hinten else CH))
 # Zelle: Breite .48 m, Höhe .62 m, y=.08 unten bis .70 oben; Brust etwa y=.5 -> Zeile .32*CH
@@ -39,7 +39,9 @@ def z6(d,im):text(d,CW/2,150,'6000','graduate',110,(250,205,60,255),maxw=240)
 def z6h(d,im):text(d,CW/2,140,'LUZERN','bungee',70,(250,205,60,255),maxw=250)
 def z7(d,im):text(d,CW/2-64,120,'REGIE','anton',28,W)
 def z7h(d,im):text(d,CW/2,150,'REGIE','anton',110,W)
-for i,(a,b) in enumerate(((z0,z0h),(z1,z1h),(z2,z2h),(z3,z3h),(z4,z4h),(z5,z5h),(z6,z6h),(z7,z7h))):zelle(i,0,a);zelle(i,1,b)
+def z8(d,im):text(d,CW/2-52,150,'DEA','anton',38,(250,196,20,255))
+def z8h(d,im):text(d,CW/2,165,'DEA','anton',150,(250,196,20,255),maxw=250);text(d,CW/2,262,'LUZERN','anton',34,(250,196,20,255))
+for i,(a,b) in enumerate(((z0,z0h),(z1,z1h),(z2,z2h),(z3,z3h),(z4,z4h),(z5,z5h),(z6,z6h),(z7,z7h),(z8,z8h))):zelle(i,0,a);zelle(i,1,b)
 # Druck leicht rissig
 a=np.asarray(A).copy();rng=np.random.default_rng(1);from scipy.ndimage import gaussian_filter as g
 n=g(rng.normal(size=a.shape[:2]),1.2);n/=n.std();a[:,:,3]=(a[:,:,3]*np.clip(1.02-.5*(n>1.9),0,1)).astype('u1');Image.fromarray(a).save('./web/druck.png')

@@ -188,6 +188,31 @@ def kette(auf,name,unten=.485,dicke=.0052,med=True):
         be=dreh_([(.0,-.014),(.0085,-.014),(.0125,.012),(.0145,.0125),(.0145,.0155),(.011,.018),(0,.019)],18);bv=be[0]*[1,1,.32];bv=lage(bv,c+np.array([0,-.041,.0165]));r=rohr(np.stack([.0055*np.cos(a[::12]),.0055*np.sin(a[::12]),0*a[::12]],1)+c+np.array([0,-.007,.007]),.0016,6,True);W,F=verbinde((W,F),(m0,k[1]),(bv,be[1]),r)
     teil(name,W,F,gvon(auf,W),10,0,(1.,.72,.24),ao_=np.full(len(W),.9))
 kette('hoodie','kette_m');kette('trikot','kette_t',.52,.0042,False);kette('puffer','kette_p',.5,.0052)
+# Mehr Eis: dicke Panzerkette eng am Hals, Uhr, Armband, Ringe
+def vereist(n):TEILE[n]['typ']=np.where(np.asarray(TEILE[n]['typ'])==10,22,TEILE[n]['typ'])
+for auf,name,y,di in(('hoodie','panzer_m',.565,.0088),('trikot','panzer_t',.575,.0088)):kette(auf,name,y,di,False)
+kette('trikot','kette_h',.470,.0052)
+for n in('kette_m','kette_h','panzer_m','panzer_t','kette_t','kette_p'):vereist(n)
+def schmuck():
+    l=[];g=[]
+    for s in('Left','Right'):
+        a_,b_=j(s+'ForeArm'),j(s+'Hand');d=(b_-a_)/np.linalg.norm(b_-a_);z=j('finger2-1.'+s[0])-b_;k=j('finger5-1.'+s[0])-b_;hr=np.cross(z,k);hr/=np.linalg.norm(hr);hr=hr if hr[1]>0 else -hr;w=np.cross(d,hr);w/=np.linalg.norm(w);hr=np.cross(w,d);m=(A[:,KI[s+'ForeArm']]+A[:,KI[s+'Hand']]>.6);m=m&np.isin(np.arange(len(V)),np.unique(bF))
+        def ring(h,r_,n,auf):
+            c=b_-d*h;q=V[m]-c;q=q[np.abs(q@d)<.012];t=np.linspace(0,2*np.pi,n,False);u=np.cos(t)[:,None]*w+np.sin(t)[:,None]*hr;rr=np.array([np.percentile(np.maximum(q@x,0)[(q@x)>.8*np.linalg.norm(q,axis=1)],80) if ((q@x)>.8*np.linalg.norm(q,axis=1)).any() else .028 for x in u]);rr=ni.gaussian_filter1d(rr,2,mode='wrap')+auf;return c,c+u*rr[:,None],u
+        G1=np.zeros(len(KN));G1[KI[s+'ForeArm']]=.75;G1[KI[s+'Hand']]=.25
+        def dazu(v,f,t,c,G=G1):l.append((v,np.asarray(f),t,c));g.append(np.broadcast_to(G,(len(v),len(KN))))
+        for h in((.040,) if s=='Left' else (.032,.046)):
+            c,P,u=ring(h,0,34,.0045)
+            for i in range(34):
+                R=np.stack([d,np.cross(u[i],d),u[i]],1);v,f=quader(.013 if s=='Left' else .0085,.0078,.0045,.0012);dazu(v@R.T+P[i],f,22,GOLD)
+        if s=='Left':
+            c,P,u=ring(.040,0,34,.0045);i=int(np.argmax(u@hr));R=np.stack([w,d,hr],1);R=R if np.linalg.det(R)>0 else np.stack([-w,d,hr],1);o=P[i]
+            for pr,t,co in((dreh_([(.0,.0),(.0195,.0),(.0205,.003),(.0205,.008),(.0185,.0105),(.0160,.0105)],36),22,GOLD),(dreh_([(.0162,.0098),(.0,.0102)],36),11,(.02,.03,.07))):v=pr[0][:,[0,2,1]]*[1,-1,1];f=np.asarray(pr[1]);n=norm(v,f);f=f if (n[:,2]*np.sign(1)).mean()>0 else f[:,::-1];dazu(v@R.T+o,f,t,co)
+            for a,L,x in((.5,.012,.0011),(-1.1,.0085,.0014)):v,f=rohr(np.stack([np.zeros(3),np.array([np.sin(a)*L,np.cos(a)*L,0])])+[0,0,.0112],x*.6,5);dazu(v@R.T+o,f,10,(.9,.9,.92))
+        for fi in((2,4) if s=='Left' else (3,5)):
+            n1='finger%d-1.%s'%(fi,s[0]);a1=j(n1);b1=j('finger%d-2.%s'%(fi,s[0]));e=b1-a1;L=np.linalg.norm(e);e/=L;p=np.cross(e,[0,1,0]);p/=np.linalg.norm(p);q_=np.cross(p,e);q_=q_ if q_@hr>0 else -q_;c=a1+e*L*.62;t=np.linspace(0,2*np.pi,20,False);r_=.0094 if fi<5 else .0082;P=c+np.cos(t)[:,None]*p*r_+np.sin(t)[:,None]*q_*r_;G2=np.zeros(len(KN));G2[KI[n1]]=1;v,f=rohr(P,.0017,6,True);dazu(v,f,22,GOLD,G2);v,f=quader(.012,.011,.0052,.0016);R=np.stack([p,e,q_],1);R=R if np.linalg.det(R)>0 else np.stack([-p,e,q_],1);dazu(v@R.T+c+q_*(r_+.0022),f,22,GOLD,G2)
+    W=np.vstack([x[0] for x in l]);o=np.cumsum([0]+[len(x[0]) for x in l]);F=np.vstack([x[1]+o[i] for i,x in enumerate(l)]);teil('schmuck',W,F,np.vstack(g),np.concatenate([np.full(len(x[0]),x[2]) for x in l]),0,np.vstack([np.broadcast_to(x[3],(len(x[0]),3)) for x in l]))
+GOLD=(1.,.74,.28);schmuck()
 # Schuhe
 sd,_=PX.lade('clothes/shoes06/shoes06.json');sF,_u=PX.faces(sd);sS,so,sr,sw=PX.setze(sd,V,B.V0);P=sS+so*.1;F=tri(sF);y=P[:,1];yb=y.min();print('Schuh',yb,y.max());N=norm(P,F);so_=y<yb+.026;G=np.zeros((len(P),len(KN)))
 for s,n in((1,'Left'),(-1,'Right')):
@@ -205,14 +230,15 @@ def lod(n,z):
     t=TEILE[n];V_,F_=t['V'],t['F'];p,f=weniger(V_,F_,z/len(F_));p,f=kompakt(p,f);d,i=cKDTree(V_).query(p,k=1);teil(n+'_g',p,f,t['G'][i],t['typ'][i],t['zone'][i],t['farbe'][i],t['uv'][i],t['ao'][i],t['N'][i],**({'auge':t['auge']} if 'auge' in t else {}))
 for n,z in(('kopf_neutral',3000),('kopf_afro',3000),('haende',1100),('arme',900),('schuh',900),('beine',500)):lod(n,z)
 # ---- Haare in Schalen
-def pelz(name,kn,maske,laenge,richt,lagen,farbe=(1,1,1),zone=5,teiler=1,dichte=900.):
+def pelz(name,kn,maske,laenge,richt,lagen,farbe=(1,1,1),zone=5,teiler=1,dichte=900.):  # nur noch der Haaransatz, die Strähnen kommen aus haare.py
+    lagen=1;kraft=dict(bart_m=.97,bart_n=.72,bart_sj=.66,bart_sh=.80,bart_z=.90).get(name,.62 if name[:5]=='braue' else .97)
     W=KOPFV[kn];N=norm(W,bF);m=maske(W,N)*(kw>.9);f=bF[(m[bF]>.02).any(1)]
     P,F,n,q=kompakt(W,f,N,m)
     for _ in range(teiler):P,F,n,q=subdiv(P,F,n,q);n/=np.linalg.norm(n,axis=1,keepdims=True)
     q=np.clip(maske(P,n),0,1) if teiler else q;L=laenge(P) if callable(laenge) else np.full(len(P),laenge);D=richt(P,n);D/=np.linalg.norm(D,axis=1,keepdims=True)
     f_=F[(q[F]>.02).any(1)];P,f_,n,q,L,D=kompakt(P,f_,n,q,L,D);k=len(P);VV=np.tile(P,(lagen,1));t=np.repeat((np.arange(lagen)+1)/lagen,k);kr=np.tile(D,(lagen,1))*0
-    vs=np.tile(n*.35,(lagen,1))*(t*np.tile(L,lagen))[:,None]+np.tile(D,(lagen,1))*(t**1.25*np.tile(L,lagen))[:,None]
-    di,ii=cKDTree(W[np.unique(bF)]).query(P);ii=np.unique(bF)[ii];MO=[(mn,np.tile(X[ii],(lagen,1)),np.zeros((len(VV),3))) for mn,X in XM[kn].items()];nn=np.tile(n,(lagen,1));FF=np.vstack([f_+i*k for i in range(lagen)]);teil(name,VV,FF,starr(VV,Head=1.) if name[:4]!='bart' else np.tile(A_kopf(kn,P),(lagen,1)),14,zone,farbe,N=nn,ao_=np.ones(len(VV)),pelz=dict(v=vs,k=t,d=np.tile(q,lagen)),uv=None,morph=MO if name[:4]!='haar' else None)
+    vs=n*(.0009 if name[:4]=='haar' else .0004)
+    di,ii=cKDTree(W[np.unique(bF)]).query(P);ii=np.unique(bF)[ii];MO=[(mn,np.tile(X[ii],(lagen,1)),np.zeros((len(VV),3))) for mn,X in XM[kn].items()];nn=np.tile(n,(lagen,1));FF=np.vstack([f_+i*k for i in range(lagen)]);teil(name,VV,FF,starr(VV,Head=1.) if name[:4]!='bart' else np.tile(A_kopf(kn,P),(lagen,1)),14,zone,farbe,N=nn,ao_=np.ones(len(VV)),pelz=dict(v=vs,k=t,d=np.tile(q,lagen),s=kraft),uv=None,morph=MO if name[:4]!='haar' else None)
 def A_kopf(kn,P):d,i=cKDTree(KOPFV[kn]).query(P,k=3);g=A[i].mean(1);return g/g.sum(1,keepdims=True)
 sm=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def lm(kn):  # Gesichtspunkte
@@ -237,7 +263,7 @@ pelz('bart_m','mamba',voll('mamba'),lambda P:.007+.013*sm(-P[:,1],-lm('mamba')[1
 pelz('bart_n','neutral',voll('neutral'),.0045,ab(0,-.7,.2,.6),4,teiler=0)
 for k,n in(('jeko','j'),('maho','h')):pelz('bart_s'+n,k,schnauz(k),.008,lambda P,n_:n_*.35+np.stack([np.sign(P[:,0])*.7,np.full(len(P),-.55),np.full(len(P),.15)],1),7,teiler=1)
 pelz('bart_z','maho',ziege('maho'),.02,ab(0,-.9,.25,.3),8,teiler=1)
-for k,n in(('mamba','m'),('jeko','j'),('maho','h'),('neutral','n')):pelz('braue_'+n,k,braue(k),.0055,lambda P,n_:n_*.35+np.stack([np.sign(P[:,0])*.9,np.full(len(P),.25),np.zeros(len(P))],1),4,teiler=1)
+for k,n in(('mamba','m'),('jeko','j'),('maho','h'),('neutral','n'),('afro','a')):pelz('braue_'+n,k,braue(k),.0055,lambda P,n_:n_*.35+np.stack([np.sign(P[:,0])*.9,np.full(len(P),.25),np.zeros(len(P))],1),4,teiler=1)
 def klump(P):
     return np.clip(.5+.25*(np.sin(P[:,0]*150+np.sin(P[:,2]*90)*2)+np.sin(P[:,2]*170+np.sin(P[:,0]*110+P[:,1]*80)*2)),0,1)
 def wuschel(P,n):
@@ -263,8 +289,8 @@ def schreib(pfad):
         sei=(N[:,2:3]>-.05)*255 if t['uv'].max()<8 else np.zeros((m,1));e['fa']=ein(np.hstack([np.round(np.clip(t['farbe'],0,1)*255),sei]).astype('u1'));e['pa']=ein(np.stack([t['typ'],t['zone'],np.round(t['ao']*255),np.zeros(m)],1).astype('u1'));e['uv']=ein(np.round(np.clip(t['uv'],-7.9,7.9)*4096).astype('<i2'));F=t['F'];e['i']=ein(F.astype('<u2' if m<65536 else '<u4'))
         if t.get('morph'):e['mo']={k:[ein(np.hstack([np.round(a/.06*32767).clip(-32767,32767),np.zeros((m,1))]).astype('<i2')),ein(np.hstack([np.round(np.clip(b,-1,1)*127),np.zeros((m,1))]).astype('i1'))] for k,a,b in t['morph']}
         if 'auge' in t:e['auge']=t['auge'][0].round(5).tolist()
-        if 'pelz' in t:q=t['pelz'];e['pz']=ein(np.hstack([np.round(q['v']/.06*32767).clip(-32767,32767),np.round(q['k']*32767)[:,None]]).astype('<i2'));e['pd']=ein(np.stack([np.round(q['d']*255)]*4,1).astype('u1'))
+        if 'pelz' in t:q=t['pelz'];e['pz']=ein(np.hstack([np.round(q['v']/.06*32767).clip(-32767,32767),np.round(q['k']*32767)[:,None]]).astype('<i2'));e['pd']=ein(np.stack([np.round(q['d']*255),np.full(m,round(q['s']*255)),np.zeros(m),np.zeros(m)],1).astype('u1'))
         kopf_['teile'][n]=e
     import gzip;open(pfad+'.bin','wb').write(dat);open(pfad+'.bin.gz','wb').write(gzip.compress(bytes(dat),9));print('gz',len(gzip.compress(bytes(dat),9)));json.dump(kopf_,open(pfad+'.json','w'),separators=(',',':'));print('Bytes',len(dat),'Dreiecke',sum(len(t['F']) for t in TEILE.values()))
 schreib('./web/teile')
-import pickle;0 and pickle.dump({k:{a:b for a,b in t.items() if a in('V','F','N','typ','zone','farbe')} for k,t in TEILE.items()},open('./teile.pkl','wb'))
+import pickle;pickle.dump(dict(KOPFV=KOPFV,XM=XM,A=A,bF=bF,kw=kw,V=V,J=J),open("./kopfdaten.pkl","wb"))
