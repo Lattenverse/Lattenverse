@@ -86,18 +86,20 @@ const uhr=s=>{s=Math.ceil(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);
 document.head.insertAdjacentHTML('beforeend','<style>#silv{display:none;position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:calc(var(--top) + 70px);min-height:44px;padding:0 18px;border-radius:99px;border:2px solid #fff5da;background:linear-gradient(120deg,#2a1a6a,#7a1a5a);box-shadow:var(--rim);color:#ffe9a8;font:850 15px/1 var(--ui);font-variant-numeric:tabular-nums;white-space:nowrap}#silv.on{display:block}.zu #silv{display:none}@media(orientation:landscape) and (max-height:520px){#silv{top:calc(var(--top) + 52px)}}</style>');
 document.body.insertAdjacentHTML('beforeend','<button id="silv"></button>');chip=document.getElementById('silv');chip.onclick=()=>{audio();SND.ui();zumSee()};
 function takt(){// jede Sekunde aus der Stadt-Schleife
- if(PROBE&&!start&&!frage&&mode==='stadt'&&S){frage=1;dialog('<h2>Feuerwerk</h2>',[['Starten',()=>{audio();stadt();start=performance.now()+11200;takt()},'big']])}
+ if(PROBE&&!start&&!frage&&mode==='stadt'&&S){frage=1;window.FEUER?.laden().catch(()=>{});dialog('<h2>Feuerwerk</h2>',[['Starten',()=>{audio();stadt();start=performance.now()+11200;takt()},'big']])}
  const z=T(),drin=RAEUME[mode]&&z>-120&&z<ENDE-20,s=S&&(mode==='stadt'&&z>-43200&&!(z>-11&&z<8)||drin)&&z<ENDE&&!eigen&&mode!=='feuer'?(z<0?'Feuerwerk in '+uhr(-z):drin||Math.hypot(cam.x-560,cam.y-530)>420?'Zum Feuerwerk':''):'';if(s!==zeigt){zeigt=s;chip.textContent=s;chip.classList.toggle('on',!!s)}
  if(!S)return;const j=+jahr();
- if(kino===null&&z>-60&&z<3*86400)kino=!!window.FEUER?.kann();
+ // Bilder fürs Kino zehn Minuten vorher holen. Klappt das zweimal nicht, bleibt das einfache Feuerwerk
+ if(kino===null&&z>-600&&z<3*86400&&(PROBE||z<ENDE||S.sv!==j)){kino=!!window.FEUER?.kann();if(kino)FEUER.laden().catch(()=>FEUER.laden()).catch(()=>{kino=false})}
+ const da=kino===false||!!window.FEUER?.bereit;
  // Alle zusammen um Mitternacht. Eine offene Liste schliesst sich dafür
- if(!seh&&z>-11.500&&z<ENDE-26&&(mode==='stadt'||mode==='dialog'&&z<0)){seh=1;if(mode==='dialog')stadt();if(kino)vorhang();else zumSee()}
+ if(!seh&&da&&z>-11.500&&z<ENDE-26&&(mode==='stadt'||mode==='dialog'&&z<0)){seh=1;if(mode==='dialog')stadt();if(kino)vorhang();else zumSee()}
  // Danach einmal für jeden, der es verpasst hat
- else if(!PROBE&&!eigen&&!frage&&S.sv!==j&&z>ENDE+4&&z<3*86400&&mode==='stadt'&&S.tut>1&&t-titleT>2){if(ac?.state==='running')return allein();else{frage=1;dialog('<h2>Prosit Neujahr!</h2>',[['Feuerwerk',()=>{audio();stadt();allein()},'big']])}}
+ else if(da&&!PROBE&&!eigen&&!frage&&S.sv!==j&&z>ENDE+4&&z<3*86400&&mode==='stadt'&&S.tut>1&&t-titleT>2){if(ac?.state==='running')return allein();else{frage=1;dialog('<h2>Prosit Neujahr!</h2>',[['Feuerwerk',()=>{audio();stadt();allein()},'big']])}}
  if(karte_()&&seh&&z>15&&S.sv!==j){S.sv=j;save()}if(eigen&&z>ENDE+20&&mode!=='feuer'){eigen=0;seh=1;letzt=null;nacht.j=-1}
  if(SEE&&mode==='stadt'&&S){SEE=0;zumSee()}}
-// Eigene Vorstellung, fünf Sekunden Countdown
-function allein(){eigen=performance.now()+5400;lager.clear();letzt=null;seh=1;if(kino)vorhang();else zumSee()}
+// Eigene Vorstellung mit ganzem Countdown, da gehen in der Stadt die Lichter aus
+function allein(){eigen=performance.now()+10900;lager.clear();letzt=null;seh=1;if(kino)vorhang();else zumSee()}
 function vorhang(){const j=+jahr();mode='feuer';if(!FEUER.start(T,fehler=>{if(fehler)kino=false;else if(!PROBE){S.sv=j;save()}if(eigen&&!fehler){eigen=0;letzt=null}if(mode==='feuer')stadt();if(fehler)zumSee()})){kino=false;stadt();zumSee()}}
 // Bei Tag wird es für die Show dunkel
 let echt=0;const dunkel=()=>{const z=T();if(!karte_()||!(PROBE&&start||eigen))return;const u=clamp((z+8)/3,0,1)*clamp((ENDE+18-z)/8,0,1);nacht.j=-1;echt=nacht();nacht.n=max(echt,u)};
