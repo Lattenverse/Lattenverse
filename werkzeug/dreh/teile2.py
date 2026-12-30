@@ -273,6 +273,9 @@ pelz('haar_n','neutral',schopf('neutral',.888),lambda P:.006+.016*sm(P[:,1],.84,
 pelz('haar_u','neutral',lambda P,n:schopf('neutral',.882)(P,n)*sm(P[:,1],.848-.1*(.12-P[:,2])*.2,.838-.1*(.12-P[:,2])*.2),.007,ab(0,-.3,.1,.8),5)
 pelz('haar_h','maho',lambda P,n:schopf('maho',.882)(P,n)*sm(P[:,1],.856-.1*(.12-P[:,2])*.2,.846-.1*(.12-P[:,2])*.2),.007,ab(0,-.3,.1,.8),6)
 pelz('haar_a','afro',schopf('afro',.886),lambda P:.004+.022*sm(P[:,1],.82,.88),lambda P,n:n,13)
+# Fernfassungen für Schatten, Spiegelung und weite Einstellungen
+for n,z in(('kopf_mamba',2600),('kopf_jeko',2600),('kopf_maho',2600),('kapuze',1100),('kordel',300),('tasche',700),('muetze_m',900),('muetze_n',800),('muetze_a',800),('brille_m',700),('brille_n',600),('brille_a',600),('kette_m',1900),('kette_h',1900),('kette_t',1500),('kette_p',1500),('panzer_m',1100),('panzer_t',1100),('schmuck',2200),('kragen_t',700),('kragen_p',900),('kappe_m',900),('kappe_n',800),('kappe_a',800),('hoerer_j',800),('hoerer_n',700),('senkel',500),('bommel',500)):
+    if len(TEILE[n]['F'])>z:lod(n,z)
 exec(open('./requisiten.py').read())
 # ---- schreiben
 S_=1.2/32767

@@ -77,5 +77,8 @@ exec(q[q.index('# ---- Kopfbedeckungen'):q.index('SP=muetze(')]+q[q.index('def k
 kappe('mi','kappe_f',0.);brille('mi','brille_f')
 for n in('kappe_f','brille_f'):TEILE[n]['V']=TEILE[n]['V']-VS
 KOPFV.pop('mi')
+exec(q[q.index('def lod('):q.index("for n,z in(('kopf_neutral'")])
+for n,z in(('kopf_michelle',2600),('haende_f',1100),('anzug_f',3200),('stiefel_f',1300),('sohle_f',400),('creolen_f',300),('reifen_f',500),('guertel_f',1500),('kappe_f',800),('brille_f',600)):
+    if len(TEILE[n]['F'])>z:lod(n,z)
 exec(q[q.index('S_=1.2/32767'):q.index("schreib('/home")]);schreib('./web/frau')
 import pickle;pickle.dump(dict(KOPFV=KOPFV,XM=XM,A=A,bF=bF,kw=kw,V=V,J=J),open('./kopfdaten_f.pkl','wb'));print('unten',yb-.037+.0,'Hüfte',j('Hips'),'Zehe',j('LeftToeBase'))

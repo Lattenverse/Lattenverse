@@ -119,9 +119,10 @@ const INVS=new Map();
 export function figur(o){
   const g=new T.Group(),GE=o.frau?K.frau.gelenk:K.gelenk,bones=skelett(GE);g.add(bones[0]);bones[0].updateMatrixWorld(true);if(!INVS.has(GE))INVS.set(GE,bones.map(b=>b.matrixWorld.clone().invert()));const INV_=INVS.get(GE),sk=new T.Skeleton(bones,INV_);
   const mat=stoffMaterial(o),netze=[],mach=(ge,m,sch=true)=>{const s=new T.SkinnedMesh(ge,m);s.bindMode='attached';s.bind(sk,new T.Matrix4());s.frustumCulled=false;s.castShadow=sch;s.receiveShadow=true;g.add(s);netze.push(s);return s};
-  let kopf=null;if(o.morph){kopf=mach(geoC(['kopf_'+o.kopf],{morph:1}),mat);kopf.morphTargetInfluences=[0,0,0,0,0,0];mach(geoC(o.teile),mat)}else mach(geoC(['kopf_'+o.kopf,...o.teile]),mat);
+  let kopf=null,nah=[];const g_=t=>K.teile[t+'_g']?t+'_g':t;if(o.morph){kopf=mach(geoC(['kopf_'+o.kopf],{morph:1}),mat,false);kopf.morphTargetInfluences=[0,0,0,0,0,0];nah=[kopf,mach(geoC(o.teile),mat,false)]}
+  const fern=mach(geoC([g_('kopf_'+o.kopf),...o.teile.map(g_)]),mat);
   if(o.pelze?.length){const pm=stoffMaterial(o,1);const h=mach(geoC(o.pelze,{pelz:1,morph:o.morph}),pm,false);if(kopf)h.morphTargetInfluences=kopf.morphTargetInfluences}
-  g.scale.setScalar(o.groesse||1);return{g,b:bones,INV:INV_,schritt:o.frau?K.frau.schritt:1,hub:o.frau?K.frau.hub:0,kopf,sk,netze,mat,o,KI,basis:bones.map(b=>b.position.clone())}}
+  g.scale.setScalar(o.groesse||1);return{g,b:bones,INV:INV_,nah,fern,schritt:o.frau?K.frau.schritt:1,hub:o.frau?K.frau.hub:0,kopf,sk,netze,mat,o,KI,basis:bones.map(b=>b.position.clone())}}
 export function ding(name,o={}){const m=o.mat||stoffMaterial({pal:o.pal||Array.from({length:8},()=>new T.Color(1,1,1)),haut:o.haut,druckT:o.druckT,druck:-1,...o});if(o.lack){m.clearcoat=1;m.clearcoatRoughness=.03}const s=new T.Mesh(geoC([name]),m);s.castShadow=s.receiveShadow=true;return s}
 // ---- Bewegung
 const qa=new T.Quaternion(),qb=new T.Quaternion(),v3=new T.Vector3();

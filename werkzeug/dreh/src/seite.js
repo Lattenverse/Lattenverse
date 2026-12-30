@@ -8,14 +8,23 @@ let f=null,ac=null,buf=null,src=null,t0=0,laeuft=false,pause=0,fertig=false,wach
 const ton=()=>ls('lattesound')!=='off';
 const cv=$('film'),dpr=()=>Math.min(devicePixelRatio||1,stufe>1?1.5:stufe?1.5:1.1);
 const groesse=()=>{if(f)f.groesse(innerWidth,innerHeight,dpr())};
+const sag=t=>{$('los').textContent=t},pause_=ms=>new Promise(r=>setTimeout(r,ms));
 async function laden(){
-  const lied=fetch('../lied.mp3').then(r=>r.arrayBuffer());
-  f=await film({leinwand:cv,weg:'./',stufe,figur:fig,fort:p=>{$('bal').style.width=Math.round(p*92)+'%'}});groesse();
+  // Ton schon beim Laden entpacken, damit «Action!» sofort startet
+  const lied=fetch('../lied.mp3').then(r=>{if(!r.ok)throw new Error('lied '+r.status);return r.arrayBuffer()}).then(async a=>{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;try{buf=await new O(2,44100,44100).decodeAudioData(a.slice(0))}catch{}return a}).catch(()=>null);
+  f=await film({leinwand:cv,weg:'./',stufe,figur:fig,fort:p=>{$('bal').style.width=Math.round(p*70)+'%'}});groesse();
   // Alle Kulissen einmal zeichnen, damit im Film nichts ruckelt
-  for(const b of [.5,4.5,8.6,20.5,26.5,60.5,62.8]){f.male(f.V0+b*f.TAKT,0);f.r.info.reset();await new Promise(r=>setTimeout(r,16))}
-  window.__lied=await lied;$('bal').style.width='100%';document.body.classList.add('bereit');$('los').disabled=false;$('los').textContent='Action!'}
-const jetzt=()=>laeuft&&ac?Math.max(0,ac.currentTime-t0-(ac.outputLatency||0)):0;
-async function start(ab=0){if(!f)return;ac??=new (window.AudioContext||webkitAudioContext)();ac.resume();buf??=await ac.decodeAudioData(window.__lied.slice(0));src?.stop();src=ac.createBufferSource();src.buffer=buf;const g=ac.createGain();g.gain.value=ton()?.9:0;src.connect(g).connect(ac.destination);f.klang=g;t0=ac.currentTime+.08-ab;src.start(ac.currentTime+.08,ab);laeuft=true;fertig=false;Object.assign(f.SP,{art:'',seit:-99,pkt:0,tr:0,n:0,nahT:undefined});document.body.className='bereit spielt';fame(0);try{wach=await navigator.wakeLock?.request('screen')}catch{}}
+  const L=[.5,4.5,8.6,21.5,26.5,34.5,37.5,60.5,62.8,56.7];sag('Licht wird eingerichtet');await pause_(40);
+  for(const [i,b] of L.entries()){f.male(f.V0+b*f.TAKT,0);f.r.info.reset();$('bal').style.width=70+Math.round((i+1)/L.length*26)+'%';await pause_(30)}
+  // Messen, wie schnell das Gerät ist, und die Auflösung gleich passend setzen
+  const g=f.r.getContext(),px=new Uint8Array(4),mess=()=>{const t=performance.now();for(let i=0;i<2;i++)f.male(f.V0+56.72*f.TAKT,0);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);f.r.info.reset();return(performance.now()-t)/2};mess();const ms=mess();if(mobil&&ms>26)f.setzSkala(ms>70?.5:ms>42?.66:.8);
+  window.__lied=await Promise.race([lied,pause_(9000)]);f.male(f.V0+(stufe>1?20.4:56.75)*f.TAKT,0);f.r.info.reset();$('bal').style.width='100%';document.body.classList.add('bereit');$('los').disabled=false;sag('Action!')}
+// Uhr: normal der Ton, ohne laufenden Ton die Systemzeit
+let u0=0;const jetzt=()=>{if(!laeuft)return 0;const s=(performance.now()-u0)/1000;if(ac&&src&&ac.state==='running'){const a=Math.max(0,ac.currentTime-t0-(ac.outputLatency||0));if(Math.abs(a-s)>.05)u0=performance.now()-a*1000;return a}return s};
+function klang(ab){if(!buf||!ac)return;try{src?.stop()}catch{}src=ac.createBufferSource();src.buffer=buf;const g=ac.createGain();g.gain.value=ton()?.9:0;src.connect(g).connect(ac.destination);f.klang=g;t0=ac.currentTime+.06-ab;src.start(ac.currentTime+.06,ab)}
+function start(ab=0){if(!f)return;u0=performance.now()-ab*1000;laeuft=true;fertig=false;Object.assign(f.SP,{art:'',seit:-99,pkt:0,tr:0,n:0,nahT:undefined});document.body.className='bereit spielt';fame(0);
+  try{ac??=new (window.AudioContext||window.webkitAudioContext)();const los=()=>klang((performance.now()-u0)/1000);const r=ac.resume();if(buf){if(ac.state==='running')los();else(r||Promise.resolve()).then(los,()=>{})}else if(window.__lied)ac.decodeAudioData(window.__lied.slice(0)).then(b=>{buf=b;los()},()=>{})}catch{}
+  try{navigator.wakeLock?.request('screen').then(w=>wach=w,()=>{})}catch{}}
 // ---- Knöpfe im Takt
 let anz=0;const fame=n=>{anz=n;$('fame').textContent=Math.round(n)};
 const tipp=(a,e)=>{e?.preventDefault();if(!laeuft||fertig)return;const g=f.druck(a),b=document.querySelector('[data-a="'+a+'"]');fame(f.SP.pkt);b.classList.remove('gut','spitze');void b.offsetWidth;if(g)b.classList.add(g>1?'spitze':'gut');navigator.vibrate?.(g>1?18:8);const p=document.createElement('i');p.className='plus'+(g>1?' top':'');p.textContent=g>1?'Im Takt!':g?'+6':'+2';b.append(p);setTimeout(()=>p.remove(),700)};
@@ -32,9 +41,9 @@ function bild(z){requestAnimationFrame(bild);if(!f)return;const d=z-lz;lz=z;if(d
   if(laeuft){const s=jetzt();if(s>=f.ENDE-.05)return abspann();f.male(s,s);f.r.info.reset();const u=(f.Z.s%1+1)%1;document.documentElement.style.setProperty('--t',u.toFixed(3));const ti=Math.floor(s*25);if(ti!==tz){tz=ti;const q=n=>String(Math.floor(n)).padStart(2,'0');$('tc').textContent='00:'+q(s/60)+':'+q(s%60)+':'+q(ti%25)}
     $('titel').classList.toggle('an',f.Z.b>.7&&f.Z.b<2);
     if(d<200){sum+=d;nb++}if(nb>=30){const m=sum/nb;nb=sum=0;const k=f.skala();if(m>30&&k>.5)f.setzSkala(Math.max(.5,k*(m>45?.78:.88)));else if(m<18.5&&k<1)f.setzSkala(Math.min(1,k*1.08))}}
-  else if(!fertig&&document.body.classList.contains('bereit')){const s=f.V0+(20.4+(z*.00012)%1.4)*f.TAKT;f.male(s,z/1000);f.r.info.reset()}}
+  else if(!mobil&&!fertig&&document.body.classList.contains('bereit')){const s=f.V0+(20.4+(z*.00012)%1.4)*f.TAKT;f.male(s,z/1000);f.r.info.reset()}}
 addEventListener('resize',groesse);document.addEventListener('visibilitychange',()=>{if(!ac||!laeuft)return;document.hidden?ac.suspend():ac.resume()});
 const geht=(()=>{try{const g=document.createElement('canvas').getContext('webgl2');return !!g&&!!g.getExtension('EXT_color_buffer_float')||!!g&&!!g.getExtension('EXT_color_buffer_half_float')}catch{return false}})();
-if(geht)laden().then(()=>requestAnimationFrame(bild)).catch(e=>{console.error(e);kaputt()});else kaputt();
-function kaputt(){$('los').textContent='Geht auf diesem Gerät nicht';const a=jl('dreh')||{};ls('dreh',JSON.stringify({n:(a.n||0)+1,b:a.b||0}));$('los').disabled=false;$('los').onclick=()=>location.href='../'}
+if(geht)laden().then(()=>requestAnimationFrame(bild)).catch(e=>{console.error(e);kaputt(e)});else kaputt('WebGL2 fehlt');
+function kaputt(e){const m=document.createElement('p');m.style.cssText='margin:0;opacity:.6;font-size:12px;text-align:center;max-width:300px;overflow-wrap:anywhere';m.textContent=String(e?.message||e||'').slice(0,160);$('vorn').append(m);$('los').textContent='Geht auf diesem Gerät nicht';const a=jl('dreh')||{};ls('dreh',JSON.stringify({n:(a.n||0)+1,b:a.b||0}));$('los').disabled=false;$('los').onclick=()=>location.href='../'}
 window.DF=()=>f;
