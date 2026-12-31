@@ -14,7 +14,11 @@ const ST=[
  {w:'anwalt',n:'Rettung',r:'Er hat immer recht. Und wenn nicht, hat er Paragrafen.',m:'einspruch',g:[['Gaggimann hat gesperrt? Endlich! Ich habe heute noch niemanden angeschrien.',[['Kannst du helfen?','Helfen kostet extra. Schreien ist in der Pauschale.'],['Was kostet das?','Nichts. Ich verrechne es ihm. Seine Frage nach dem Warum auch.'],['Haben wir eine Chance?','Rechtlich? Nein. Akustisch? Immer.']]],['Es braucht nur ein einziges Wort. Aber sehr oft.',null]],e:'Er zieht zurück. Er weint. Er hat für die Tränen einen Beleg verlangt.'},
  {w:'sb',n:'Kamera',r:'Die zwei vom Töffli haben jetzt eine Kamera. Frag nicht.',m:'scharf',g:[['Filmen? Machen wir auch. Wir haben eine Kamera gefunden.',[['Gefunden? Wo?','Im Fernsehstudio. Sie stand da einfach herum, auf einem Stativ, während der Sendung.'],['Könnt ihr das denn?','Benno hat drei Filme gesehen. Einen davon bis zum Schluss.'],['Ist sie eingeschaltet?','Seit Montag. Wir haben jetzt vierzig Stunden Bennos Knie.']]]],e:'Gestochen scharf. Man sieht sogar, dass Benno zweifelt.'},
  {w:'sevderus',n:'Security & Rücken',r:'Such dort, wo das Eisen weint.',m:'zug',g:[['Security? Ich mache nur Rücken.',[['Rücken reicht.','Rücken reicht IMMER. Meiner reicht bis zum Bahnhof.'],['Du müsstest Leute aufhalten.','Ich stehe verkehrt herum hin. Dann kommt niemand mehr vorbei.'],['Und vorne?','Vorne ist auch Rücken. Nur andersrum.']]],['Zuerst zeigst du mir deinen. Fünf Klimmzüge.',null]],e:'Das war ein Rücken. Klein, aber er hat Träume. Ich komme mit.'}];
-const N=ST.length,vd=()=>S?.vd?.v===2?S.vd:null,laeuft=()=>!!vd()&&vd().i<N,fertig=()=>!!vd()&&vd().i>=N,lies=()=>{try{const q=JSON.parse(lsG('dreh')||'{}');return q&&typeof q==='object'?q:{}}catch{return{}}};
+// Die Zugabe hat eigene Stationen. Freischaltung und Abrechnung des ersten Drehs bleiben bestehen.
+const N=ST.length,erst=()=>S?.vd?.v===2?S.vd:null,vd=()=>erst()?.zugabe||erst(),
+  wiederholbar=()=>erst()?.f===2&&fertig(),
+  frei=()=>fertig()||erst()?.f===2,
+  laeuft=()=>!!vd()&&vd().i<N,fertig=()=>!!vd()&&vd().i>=N,lies=()=>{try{const q=JSON.parse(lsG('dreh')||'{}');return q&&typeof q==='object'?q:{}}catch{return{}}};
 const BHF=()=>{const [x,y]=P3(...ORT.bahnhof);return[x-212,y+36]};
 let karteT=0,knopfAn='';
 // Wo die gesuchte Figur gerade steht, in Weltmassen
@@ -25,8 +29,21 @@ const wer=p=>({n:P[p].n,st:P[p].st,mal(m){const q=P[p];c.fillStyle=lin(0,0,0,300
 const fenster=()=>{dialog('<div id="glB"></div>',[],'glred');return $('glB')};
 function gespraech(p,l,ende){const e=fenster();SND.hallo();const st=i=>{if(i>=l.length)return ende(e);const [s,a]=l[i];LADEN.schritt(e,wer(p),s,a?a.map(([x,y])=>[x,()=>LADEN.schritt(e,wer(p),y,[[i<l.length-1?'Weiter':ende.kn||'Los',()=>st(i+1),i<l.length-1?'':'big']])]):[['Los',()=>st(i+1),'big']])};st(0)}
 // Nach dem gewonnenen Battle
-function angebot(){if(vd()&&vd().i>0)return false;audio();const f=()=>{S.vd={v:2,i:0,t:Date.now(),f:0};save();stadt();knopf();SND.geschenk();karte('Station 1',ST[0].r)};f.kn='Also nichts';
- gespraech('mamba',[['Okay. Das war brutal. Wir drehen ein Video, und du hilfst uns.',[['Was bekomme ich?','Fame. Und du darfst einmal die Butter halten.'],['Habe ich eine Wahl?','Klar. Ja oder gerne.'],['Ich bin dabei!','Es war keine Frage. Aber schön, dass du mitdenkst.']]]],e=>LADEN.schritt(e,wer('maho'),'Wir haben alles. Ausser Wand, Tanz, Latte, Schmuck, Kamera, Security und Bewilligung.',[['Also nichts',f,'big']]));return true}
+function angebot(){
+ const zugabe=wiederholbar();
+ if(vd()&&!zugabe)return false;
+ audio();const f=()=>{
+  if(zugabe){
+   if(!wiederholbar())return stadt();
+   // Nur die letzte Zugabe behalten. Ältere Spielstände ohne Rundennummer zählen als erste Zugabe.
+   const alt=erst().zugabe,runde=alt?(alt.runde||1)+1:1;
+   erst().zugabe={runde,i:0,t:Date.now(),f:2};
+  }else{
+   if(vd())return stadt();
+   S.vd={v:2,i:0,t:Date.now(),f:0};
+  }
+  S.drehLicht=1;save();stadt();knopf();SND.geschenk();karte('Station 1',ST[0].r)};f.kn='Also nichts';
+ gespraech('mamba',[['Okay. Das war brutal. Wir drehen ein Video, und du hilfst uns.',[['Was bekomme ich?','Fame. Und du darfst einmal die Butter halten.'],['Habe ich eine Wahl?','Klar. Ja oder gerne.'],['Ich bin dabei!','Es war keine Frage. Aber schön, dass du mitdenkst.']]]],e=>LADEN.schritt(e,wer('maho'),'Wir haben alles. Ausser Wand, Tanz, Latte, Schmuck, Kamera, Security und Bewilligung.',zugabe?[['Event starten',f,'big'],['Später',stadt]]:[['Also nichts',f,'big']]));return true}
 function treff(){const v=vd();if(!v||v.i>=N)return;audio();const s=ST[v.i],ende=e=>{if(!s.m)return weiter();aufgabe(s.m,()=>LADEN.schritt(fenster(),wer(s.w),s.e,[['Zum Dreh!',weiter,'big']]))};ende.kn=s.m?'Los':s.kn;gespraech(s.w,s.g,ende)}
 function weiter(){const v=vd(),s=ST[v.i];v.i++;v.t=Date.now();save();stadt();knopf();SND.geschenk();if(v.i>=N)karte('Alle da!','Ab zum Bahnhof.',heim);else karte(s.kn?'Gesperrt!':s.n+' ✓',ST[v.i].r)}
 // ===== Die kleinen Aufgaben: eine Zeichenfläche 360 × 330, Tippen und Halten =====
@@ -96,7 +113,13 @@ function ueber(){if(mode!=='stadt'||!S||S.tut<=1)return;const z=cam.z,b=(x,y,w,h
 const heim=()=>{zu();const [x,y]=BHF();flieg(...raster(x,y),1.150,-30)};
 function set(){audio();SND.ui();const v=vd();if(!v)return dialog('<h2>Videodreh</h2><div class="dreiR">'+bilder(['jeko','mamba','maho'])+'</div><p class="sub">«Ins Video? Zuerst Battle.»</p>',[['Battle',()=>CREW.battle(),'big'],['Später',stadt]]);if(laeuft())return ST[v.i].set?treff():liste();film()}
 function liste(){const v=vd();dialog('<h2>'+ST[v.i].n+'</h2><div class="drehL">'+ST.map((s,i)=>'<figure class="'+(i<v.i?'da':'')+(i===v.i?' jetzt':'')+'"><img alt="" src="'+kerlURL(VOR[P[s.w].d[0]])+'"><figcaption>'+(i<=v.i?s.n:'?')+'</figcaption></figure>').join('')+'</div><p class="hint">«'+ST[v.i].r+'»</p>',[['Zeig mir',()=>{stadt();const q=wo_();flieg(...raster(...q),1.500,-20)},'big'],['Selber suchen',stadt]])}
-function film(){const n=lies();dialog('<h2>'+(vd().f?'Videodreh':'Alles bereit')+'</h2><div class="dreiR">'+bilder(['jeko','mamba','maho'])+'</div>'+(n.b?'<h3 class="mid">Bester Fame: '+fmt(n.b)+'</h3>':'<p class="sub">Du spielst im Hintergrund mit.</p>'),[['Action!',()=>{save();location.href='dreh/'},'big'],['Zurück',stadt]])}
+function film(){
+ if(!frei())return set();
+ const n=lies(),aktionen=[['Action!',()=>{const v=vd();if(fertig()&&v===erst().zugabe)v.gedreht=true;save();location.href='dreh/'},'big']];
+ if(wiederholbar())aktionen.push(['Event nochmals<small>Rap-Battle</small>',()=>CREW.battle()]);
+ else if(laeuft())aktionen.push(['Weiter · '+vd().i+'/'+N,set]);
+ aktionen.push(['Zurück',stadt]);
+ dialog('<h2>'+(vd().f?'Videodreh':'Alles bereit')+'</h2><div class="dreiR">'+bilder(['jeko','mamba','maho'])+'</div>'+(n.b?'<h3 class="mid">Bester Fame: '+fmt(n.b)+'</h3>':'<p class="sub">Du spielst im Hintergrund mit.</p>'),aktionen)}
 // ===== Charterfolg, und dann die Abrechnung =====
 function charts(){const v=vd();v.f=1;S.blu+=GAGE;save();hud();SND.fertig();dialog(mitBl('<h2>Platz 1!</h2><ol class="djCh"><li><b>1</b><span>Ultimates</span><i class="hoch">▲ 99</i></li><li><b>2</b><span>Alphorn Techno 4</span><i>▼ 1</i></li><li><b>3</b><span>Das Weihnachtslied, immer noch</span><i>▼ 1</i></li></ol><div class="num">+'+fmt(GAGE)+' '+bl+'</div>'),[['Reich!',()=>{stadt();setTimeout(abrechnung,2200)},'big']])}
 function abrechnung(){const v=vd();if(!v||v.f!==1||mode!=='stadt')return;audio();SND.nein();const n=min(S.blu,AB);v.f=2;S.blu-=n;save();hud();const e=fenster(),ende=()=>dialog(mitBl('<h2>Abrechnung</h2><ul class="djA">'+TEIL_.map(q=>'<li><span>'+q[0]+'</span><b>'+fmt(q[1])+'</b></li>').join('')+'</ul><div class="num">−'+fmt(n)+' '+bl+'</div>'),[['Autsch',stadt,'big']]);
@@ -104,12 +127,20 @@ function abrechnung(){const v=vd();if(!v||v.f!==1||mode!=='stadt')return;audio()
 // ===== Karte unten und Knopf oben =====
 function karte(a,b,f){const e=$('drehK'),v=vd();e.querySelector('b').textContent=a;e.querySelector('span').textContent=f?b:'«'+b+'»';const m=e.querySelector('img');m.src=kerlURL(VOR[f?'mamba':P[ST[v.i].w].d[0]]);m.classList.toggle('grau',!f);e.classList.add('on');karteT=9;e.onclick=f||zu}
 function zu(){$('drehK').classList.remove('on');karteT=0}
-function knopf(){const an=mode==='stadt'&&S?.tut>1&&laeuft()?String(S.vd.i):'';const o=['koeB','silv'].filter(i=>{const e=$(i);return e&&getComputedStyle(e).display!=='none'}).length;if(an+o===knopfAn)return;knopfAn=an+o;const e=$('drehB');e.classList.toggle('on',an!=='');e.style.setProperty('--v',o);if(an!=='')e.textContent='🎬 '+an+'/'+N}
+function knopf(){
+ const v=vd();
+ let an='';
+ if(mode==='stadt'&&S?.tut>1){
+  if(laeuft())an=v.i+'/'+N;
+  else if(fertig()&&(!v.f||v===erst().zugabe&&!v.gedreht))an='Action!';
+  else if(!S.drehLicht&&(!v||wiederholbar()))an='Videodreh';
+ }
+ const o=['koeB','silv'].filter(i=>{const e=$(i);return e&&getComputedStyle(e).display!=='none'}).length;if(an+o===knopfAn)return;knopfAn=an+o;const e=$('drehB');e.classList.toggle('on',an!=='');e.style.setProperty('--v',o);if(an!=='')e.textContent='🎬 '+an}
 function takt(){if(!S)return;knopf();if(karteT>0&&(karteT-=1)<=0)zu();const v=vd();if(!v||mode!=='stadt')return;if(fertig()&&!v.f&&lies().n)charts();else if(v.f===1&&!ab_)ab_=setTimeout(()=>{ab_=0;abrechnung()},2600)}
 let ab_=0;
 function mess(){}
 document.head.insertAdjacentHTML('beforeend',`<style>#insDreh{display:block;width:100%;min-height:52px;margin:8px 0;border-radius:14px;border:1px solid #4a0a14;color:#fff;background:linear-gradient(130deg,#e3101f,#7a1040);font:850 16px/1.3 var(--ui);box-shadow:0 3px #4a0a14}#drehB,#drehK{display:none;position:fixed;font-family:var(--ui)}
-#drehB{z-index:3;left:50%;transform:translateX(-50%);top:calc(var(--top) + 70px + var(--v,0)*52px);min-height:40px;padding:0 16px;border-radius:99px;border:2px solid #fff5da;background:linear-gradient(120deg,#1b2233,#3a1230);box-shadow:var(--rim);color:#fff;font:850 15px/1 var(--ui);white-space:nowrap}#drehB.on{display:block}.zu #drehB,body.start #drehB,body.imKoenig #drehB,body.imSilv #drehB{display:none}
+#drehB{z-index:3;left:50%;transform:translateX(-50%);top:calc(var(--top) + 70px + var(--v,0)*52px);min-height:44px;padding:0 16px;border-radius:99px;border:2px solid #fff5da;background:linear-gradient(120deg,#1b2233,#3a1230);box-shadow:var(--rim);color:#fff;font:850 15px/1 var(--ui);white-space:nowrap}#drehB.on{display:block}.zu #drehB,body.start #drehB,body.imKoenig #drehB,body.imSilv #drehB{display:none}
 @media(orientation:landscape) and (max-height:520px){#drehB{top:calc(var(--top) + 52px + var(--v,0)*46px)}}
 #drehK{z-index:4;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);width:min(420px,calc(100vw - 28px));box-sizing:border-box;align-items:center;gap:12px;padding:12px 16px;border-radius:20px;border:2.500px solid #14213f;background:#fffaf0;color:#14213f;box-shadow:0 4px 0 #14213f;text-align:left}#drehK.on{display:flex}.zu #drehK{display:none}#drehK img{width:58px;height:58px;flex:none;object-fit:contain}#drehK img.grau{filter:brightness(0) opacity(.45)}#drehK b{display:block;font-size:17px;font-weight:900}#drehK span{font:650 15px/1.3 var(--ui);color:#3a4a62}
 .dreiR{display:flex;justify-content:center;gap:4px;margin:2px 0 6px}.dreiR img{width:86px;height:86px}.dreiR img:nth-child(2){width:104px;height:104px;margin-top:-10px}
@@ -118,5 +149,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>#insDreh{display:block;widt
 .djCh,.djA{list-style:none;margin:10px 0;padding:0;display:grid;gap:7px;text-align:left}.djCh li,.djA li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:#14213f12;font:750 15.500px/1.250 var(--ui)}.djCh b{font:900 20px var(--ui);color:#c4102a;width:18px}.djCh span,.djA span{flex:1}.djCh i{font-style:normal;color:#6a6458;font-size:13px;white-space:nowrap}.djCh li:first-child{background:linear-gradient(100deg,#ffd45a,#ff9ac8)}.djCh .hoch{color:#14693a}.djA b{font-variant-numeric:tabular-nums}
 @media(orientation:landscape) and (max-height:520px){#djC{width:min(100%,58vh);margin:0 auto}}</style>`);
 document.body.insertAdjacentHTML('beforeend','<button id="drehB" aria-label="Videodreh"></button><section id="drehK" aria-live="polite"><img alt=""><div><b></b><span></span></div></section>');
-$('drehB').onclick=()=>{audio();SND.ui();liste()};
-return{inStadt,ueber,takt,mess,set,liste,angebot,treff,weiter,aufgabe,charts,abrechnung,wo:wo_,ST,N,get M(){return M},knopf:()=>fertig()?'<button id="insDreh">Videodreh</button>':'',film}})();
+$('drehB').onclick=()=>{
+ if(mode!=='stadt'||!S)return;
+ if(laeuft()){audio();SND.ui();return liste()}
+ if(!S.drehLicht){S.drehLicht=1;save();knopf()}
+ set();
+};
+return{inStadt,ueber,takt,mess,set,liste,angebot,treff,weiter,aufgabe,charts,abrechnung,wo:wo_,ST,N,get M(){return M},knopf:()=>'<button id="insDreh">Videodreh</button>',film}})();

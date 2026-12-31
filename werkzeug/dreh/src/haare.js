@@ -41,7 +41,7 @@ export function haarNetz(name,f,farbe,o={}){const q=straehnen(name,o.teil??1),e=
  ${mor}
  mat4 M=HK*(1.-ki)+HJ*ki;if(lang>0.){float w=smoothstep(.12,.62,t_)*lang;M=M*(1.-w)+HB*w;}vec4 wp=M*vec4(p0,1.);vec3 wt=mat3(M)*ta;if(lang>0.){float s=t_*t_;wp.xyz+=sway.xyz*s;wt+=2.*t_*sway.xyz;}vec3 aus=normalize(mat3(HK)*(wu-mit));vec3 ob=wp.xyz;vec4 vp=viewMatrix*wp;vec3 vt=normalize(mat3(viewMatrix)*wt+vec3(1e-6));vec3 se=cross(vt,normalize(vp.xyz));se=normalize(se+vec3(1e-6));float pp=-vp.z*pxh.x,wb=stil.x*(1.-.65*t_*t_)*(.8+.4*rn),br=max(wb,pp*pxh.y);vW=wb/br;vT=vt;vH=vec4(t_,rn,hs,1.);vAus=mat3(viewMatrix)*aus;vec3 objectNormal=aus;`)
     .replace('#include <begin_vertex>','vec3 transformed=ob;').replace('#include <project_vertex>','vec4 mvPosition=vp;mvPosition.xyz+=se*position.y*br*.5;gl_Position=projectionMatrix*mvPosition;');
-    s.fragmentShader=BEL+s.fragmentShader.replace('#include <color_fragment>',`hF=farbe*(.72+.45*vH.y+.40*(vH.z-.5))*dunkel;hF=clamp(mix(hF,hF*vec3(1.28,1.02,.84),vH.x*vH.x*.5),vec3(.0016),vec3(.93));hAo=mix(.16,1.,smoothstep(.0,.85,vH.x));diffuseColor.rgb=hF;`).replace('#include <normal_fragment_begin>','vec3 normal=normalize(vAus);vec3 nonPerturbedNormal=normal;float faceDirection=1.;').replace('#include <normal_fragment_maps>','')
+    s.fragmentShader=BEL+s.fragmentShader.replace('#include <color_fragment>',`hF=farbe*(.79+.35*vH.y+.26*(vH.z-.5))*dunkel;hF=clamp(mix(hF,hF*vec3(1.28,1.02,.84),vH.x*vH.x*.5),vec3(.0016),vec3(.93));hAo=mix(.16,1.,smoothstep(.0,.85,vH.x));diffuseColor.rgb=hF;`).replace('#include <normal_fragment_begin>','vec3 normal=normalize(vAus);vec3 nonPerturbedNormal=normal;float faceDirection=1.;').replace('#include <normal_fragment_maps>','')
     .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
 void RE_Direct_Haar(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in PhysicalMaterial material,inout ReflectedLight reflectedLight){vec3 L=directLight.direction;float no=dot(normalize(vAus),L),vor=smoothstep(-.6,.30,no),tief=exp(-(1.-vH.x)*dichte/max(.30,no*.8+.25))*vor;reflectedLight.directDiffuse+=directLight.color*haarS(L,geometryViewDir,normalize(vT),hF,tief)*tief;}
 #undef RE_Direct
@@ -49,7 +49,30 @@ void RE_Direct_Haar(const in IncidentLight directLight,const in vec3 geometryPos
 `).replace('#include <aomap_fragment>',`{vec3 wn=inverseTransformDirection(normalize(vAus),viewMatrix);vec3 e=max(vec3(0.),sh[0]*.886227+2.*.511664*(sh[1]*wn.y+sh[2]*wn.z+sh[3]*wn.x)+2.*.429043*(sh[4]*wn.x*wn.y+sh[5]*wn.y*wn.z+sh[7]*wn.x*wn.z)+sh[6]*(.743125*wn.z*wn.z-.247708)+.429043*sh[8]*(wn.x*wn.x-wn.y*wn.y));vec3 vd=normalize(vViewPosition);float gl=sqrt(max(0.,1.-pow(dot(normalize(vT),vd),2.)));reflectedLight.indirectDiffuse=e*(sqrt(hF)*hF*.55+hF*.25+.010*gl)*hAo;reflectedLight.indirectSpecular=vec3(0.);}`)};
   m.customProgramCacheKey=()=>'haar'+(q.tm?1:0);
   const s=new T.Mesh(q.g.clone(),m);s.geometry.instanceCount=q.n;s.frustumCulled=false;s.receiveShadow=true;s.castShadow=false;s.matrixAutoUpdate=false;s.renderOrder=1;s.userData={u,q};return s}
-const tmp=new T.Vector3(),vpp=new T.Vector2();
+const tmp=new T.Vector3(),sicht=new T.Vector3();
 // je Bild: Knochen übernehmen, Anzahl nach Abstand
-export function haarBild(f,cam,h,guete=1){for(const s of f.haare||[]){s.visible=f.g.visible;if(!s.visible)continue;const{u,q}=s.userData,b=f.b,setz=(m,k)=>{b[k].updateWorldMatrix(true,false);m.multiplyMatrices(b[k].matrixWorld,f.INV[k])};setz(u.HK.value,KI.Head);setz(u.HJ.value,KI.jaw);if(u.lang.value)setz(u.HB.value,KI.Spine1);if(f.kopf)for(let i=0;i<6;i++)u.mo.value[i]=f.kopf.morphTargetInfluences[i];
-  tmp.setFromMatrixPosition(b[KI.Head].matrixWorld);const d=Math.max(.15,tmp.distanceTo(cam.position)),px=2*Math.tan(cam.fov*Math.PI/360)/h;u.pxh.value.set(px,.72);const wp=u.stil.value.x/(px*d);s.geometry.instanceCount=Math.max(60,Math.floor(q.n*Math.min(1,Math.max(.035,wp*3.6*guete))))}}
+// Die Spitzen folgen dem Kopf verzögert. Ein impliziter Feder-Dämpfer bleibt
+// auch bei unregelmässigen Bildzeiten stabil. Beim Schnitt keine Altlasten.
+function nachlauf(s,u,zeit,kopf){
+  const a=s.userData.feder??={punkt:new T.Vector3(),weg:new T.Vector3(),v:new T.Vector3(),t:-1};
+  const dt=zeit.sp-a.t;
+  const p=tmp.set(.0,.075,-.075).applyMatrix4(kopf.matrixWorld);
+  if(a.sz!==zeit.schnitt||dt<0||dt>.16){
+    a.weg.setScalar(0);a.v.setScalar(0);
+  }else if(dt>0){
+    a.weg.x+=.66*(a.punkt.x-p.x);
+    a.weg.z+=.45*(a.punkt.z-p.z);
+    a.v.addScaledVector(a.weg,-dt*115).multiplyScalar(1/(1+dt*12+115*dt*dt));
+    a.weg.addScaledVector(a.v,dt).clampLength(0,.071);
+  }
+  a.punkt.copy(p);a.t=zeit.sp;a.sz=zeit.schnitt;
+  u.sway.value.set(a.weg.x,a.weg.lengthSq()*1.1,a.weg.z,0);
+}
+export function haarBild(f,cam,h,guete=1,zeit){for(const s of f.haare||[]){s.visible=f.g.visible;if(!s.visible)continue;const{u,q}=s.userData,b=f.b;
+  sicht.setFromMatrixPosition(b[KI.Head].matrixWorld).applyMatrix4(cam.matrixWorldInverse);
+  const halb=-sicht.z/cam.projectionMatrix.elements[5],rand=u.lang.value?.75:.32;
+  if(sicht.z>rand||Math.abs(sicht.x)>halb*cam.aspect+rand||Math.abs(sicht.y)>halb+rand){
+    s.visible=false;continue;
+  }
+  const setz=(m,k)=>{b[k].updateWorldMatrix(true,false);m.multiplyMatrices(b[k].matrixWorld,f.INV[k])};setz(u.HK.value,KI.Head);setz(u.HJ.value,KI.jaw);if(u.lang.value){setz(u.HB.value,KI.Spine1);if(zeit)nachlauf(s,u,zeit,b[KI.Head])}if(f.kopf)for(let i=0;i<6;i++)u.mo.value[i]=f.kopf.morphTargetInfluences[i];
+  tmp.setFromMatrixPosition(b[KI.Head].matrixWorld);const d=Math.max(.15,tmp.distanceTo(cam.position)),px=2*Math.tan(cam.fov*Math.PI/360)/h;u.pxh.value.set(px,u.lang.value?.93:.80);const wp=u.stil.value.x/(px*d);s.geometry.instanceCount=Math.max(60,Math.floor(q.n*Math.min(1,Math.max(.035,wp*3.6*guete))))}}

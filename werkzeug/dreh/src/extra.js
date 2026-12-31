@@ -22,7 +22,71 @@ export function extra(h){const{sz,D,ding,cam,Z,G,puls,puls2,welt,armIK,stell,X,M
   const NQ=stufe?22:10,qu=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:rauchT},f:{value:new T.Color()}},vertexShader:'attribute vec4 d;varying vec2 u;varying float a;void main(){vec4 c=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);float q=cos(d.x),s=sin(d.x);c.xy+=mat2(q,s,-s,q)*position.xy*d.y;u=uv;a=d.z*smoothstep(.15,.9,-c.z);gl_Position=projectionMatrix*c;}',fragmentShader:'varying vec2 u;varying float a;uniform sampler2D t;uniform vec3 f;void main(){float k=texture2D(t,u).a*a;gl_FragColor=vec4(f*(.55+.7*u.y),k);}'}),NQ);qu.geometry.setAttribute('d',new T.InstancedBufferAttribute(new Float32Array(NQ*4),4));qu.frustumCulled=false;qu.renderOrder=6;qu.visible=false;sz.add(qu);
   // ---- Requisiten in mehreren Stücken
   const lk={lampe:new T.Vector3(1,1,1)};for(let i=0;i<5;i++)ding('lila','lila'+i);for(let i=0;i<3;i++)ding('champ','champ'+i);for(const n of ['flasche','pumpe','pumpe_v','butter','butterstapel','butterfaecher','teller'])ding(n);ding('riese','riese',{lampe:new T.Vector3(0,1,1)});for(let i=3;i<=10;i++)ding('stange','stange'+i);
-  const strahl=new T.Mesh(new T.CylinderGeometry(.0042,.0030,1,12,14,true),new T.MeshPhysicalMaterial({color:lin(.30,.03,.62),roughness:.06,emissive:lin(.05,.004,.11)}));strahl.geometry.translate(0,-.5,0);strahl.visible=false;strahl.frustumCulled=false;sz.add(strahl);
+  // Makroaufnahme. Der Strahl beschleunigt, verjüngt sich und trifft neben den Eiswürfeln auf.
+  const fluss=new T.Group(),saft=new T.MeshPhysicalMaterial({
+    color:lin(.21,.012,.46),roughness:.13,metalness:.08,clearcoat:1,clearcoatRoughness:.08,
+    emissive:lin(.026,.002,.07),side:T.DoubleSide});
+  // Langgezogene Reflexe der Lichtleisten auf der gewölbten Oberfläche.
+  saft.onBeforeCompile=sh=>{
+    sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>',`
+      float fres=pow(1.-abs(dot(geometryNormal,geometryViewDir)),2.3);
+      vec3 ref=reflect(-geometryViewDir,normal);
+      float band=1.-smoothstep(.015,.16,abs(ref.x-.44));
+      outgoingLight+=vec3(.19,.038,.29)*fres+vec3(.49,.36,.70)*band*band;
+      #include <opaque_fragment>`);
+  };
+  const schatten=new T.Mesh(new T.PlaneGeometry(.128,.128),new T.ShaderMaterial({
+    transparent:true,depthWrite:false,uniforms:{},
+    vertexShader:'varying vec2 st;void main(){st=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec2 st;void main(){float d=length(st-vec2(.08,.0));gl_FragColor=vec4(.014,.004,.024,.79*(1.-smoothstep(.32,.96,d)));}'}));
+  schatten.rotation.x=-PI/2;fluss.add(schatten);
+  const strahl=new T.Mesh(new T.CylinderGeometry(1,1,1,12,26,true),saft);
+  const tropfen=new T.InstancedMesh(new T.SphereGeometry(1,7,5),saft,16);
+  const ringe=Array.from({length:2},()=>new T.Mesh(new T.TorusGeometry(1,.052,6,32),saft));
+  fluss.add(strahl,tropfen,...ringe);fluss.visible=false;sz.add(fluss);
+  strahl.frustumCulled=tropfen.frustumCulled=false;
+  const pos=strahl.geometry.attributes.position,ruhen=pos.array.slice(),tmp=new T.Matrix4();
+  let glas;
+  function giessen(o,becher){
+    if(!glas){
+      const ge=becher.geometry=becher.geometry.clone(),a=ge.attributes;
+      const eis=[],spiegel=[];
+      for(let i=0;i<a.position.count;i++){
+        const t=a.pa.getX(i);
+        if(t===11)eis.push(i);
+        if(t===25)spiegel.push(i);
+      }
+      glas={p:a.position,alt:a.position.array.slice(),eis,spiegel};
+    }
+    const {p,alt,eis,spiegel}=glas,t=Z.t,hub=.007*Z.k;
+    for(const i of spiegel)p.setY(i,alt[i*3+1]+hub);
+    for(const i of eis){
+      const x=alt[i*3],a=t*9+x*180;
+      p.setXYZ(i,x+.0018*sin(a),alt[i*3+1]+hub+.0016*sin(a+2),alt[i*3+2]+.001*cos(a));
+    }
+    p.needsUpdate=true;fluss.visible=true;schatten.position.copy(becher.position);schatten.position.y-=.051;
+    const y=becher.position.y+.048+hub,fall=o.y-y,zeit=Math.sqrt(2*fall/9.81);
+    const vx=(.022+.004*sin(7*t))/zeit;
+    for(let i=0;i<pos.count;i++){
+      const u=.5-ruhen[3*i+1],a=Math.sqrt(u+.012)-.10954;
+      const w=t*20-9*a,r=.006*(1.-.50*a)*(1.+.095*sin(w)+.055*sin(1.8*w));
+      pos.setXYZ(i,o.x+vx*zeit*a+r*ruhen[i*3],o.y-fall*u,o.z+r*ruhen[i*3+2]+.001*sin(w*.75));
+    }
+    pos.needsUpdate=true;strahl.geometry.computeVertexNormals();
+    const x=o.x+vx*zeit;
+    ringe.forEach((r,i)=>{
+      const u=(t*3+i*.5)%1;
+      r.rotation.x=-PI/2;r.position.set(x,y+.00055,o.z);
+      r.scale.setScalar(.004+u*.022);r.scale.z*=1-u*.85;
+    });
+    for(let i=0;i<16;i++){
+      const u=(hs(i+9)+t*(3+hs(i+3)))%1,a=i*2.4,d=.004+u*.018;
+      const r=(.0007+.001*hs(i+1))*(1-u*.6);
+      tmp.makeScale(r,1.45*r,r).setPosition(x+d*cos(a),y+u*(1-u)*(.028+.037*hs(i+2)),o.z+d*sin(a));
+      tropfen.setMatrixAt(i,tmp);
+    }
+    tropfen.instanceMatrix.needsUpdate=true;
+  }
   const schild=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.clearRect(0,0,512,256);g.fillStyle='#f6c012';g.font='400 210px Dreh,Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('DEA',256,136);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t})();
   let kappe=null;if(MI){kappe=new T.Mesh(new T.CylinderGeometry(.0925,.0965,.044,20,1,true,-.42,.84),zusatzlicht(new T.MeshStandardMaterial({map:schild,transparent:true,roughness:.7,polygonOffset:true,polygonOffsetFactor:-2})));const J=F.K.frau.gelenk[F.KI.Head];kappe.position.set(0-J[0],.728-J[1],.0135-J[2]);kappe.rotation.x=-.20;MI.b[F.KI.Head].add(kappe);kappe.frustumCulled=false}
   const v=(x,y,z)=>new T.Vector3(x,y,z),ry=f=>f.g.rotation.y,or=(f,n)=>v(0,0,0).setFromMatrixPosition(welt(f,n).matrixWorld),dr=(f,q)=>q.applyAxisAngle(UP,ry(f)),pol=(f,s,y=-1)=>dr(f,v(s==='Left'?.7:-.7,y,-.15));
@@ -34,7 +98,15 @@ export function extra(h){const{sz,D,ding,cam,Z,G,puls,puls2,welt,armIK,stell,X,M
     faecher(f,s='Right',o={}){if(!f.g.visible||nf>3)return;const S=s==='Left'?1:-1,we=sin(Z.s*PI),p=or(f,'Neck').add(dr(f,v(S*(.20+.05*we),-.02+.03*we,.30)));armIK(f,s,p,pol(f,s),.96);F.hand(f,s[0],'griff');f.g.updateMatrixWorld(true);const q=faecher[nf++];q.visible=true;q.position.copy(F.griff(f,s[0],v(0,0,0)));q.rotation.set(-.15,ry(f)-S*.15,-S*.10+.28*we,'YXZ')},
     pumpe(f,o={}){if(!f.g.visible)return;const ph=sm(.0,.12,Z.s%2)*(1-sm(.12,.34,Z.s%2)),ri=dr(f,v(.42+.05*sin(Z.s*PI/2),1,.28)).normalize(),p=or(f,'Neck').add(dr(f,v(-.17,-.30,.27)));armIK(f,'Right',p,pol(f,'Right',-.4),1);F.hand(f,'R','griff');f.g.updateMatrixWorld(true);const g=F.griff(f,'R',v(0,0,0)),a=D.pumpe,b=D.pumpe_v;q0.setFromUnitVectors(v(0,0,1),ri);a.visible=b.visible=true;a.quaternion.copy(q0);b.quaternion.copy(q0);const off=v(0,-.030,-.075).applyQuaternion(q0);a.position.copy(g).sub(off);b.position.copy(a.position).addScaledVector(ri,-.075*ph);armIK(f,'Left',v(0,.0,.325).applyQuaternion(q0).add(b.position),pol(f,'Left'),1);F.hand(f,'L','griff');const bl=o.schuss&&Z.s%4<.35?1-(Z.s%4)/.35:0;if(bl>0&&ng<NG)A.funkel(v(0,.052,.72).applyQuaternion(q0).add(a.position),1.1*bl,lin(26*bl,15*bl,6*bl))},
     // Butter wie ein Bündel Cash: Telefon am Ohr
-    butterTelefon(f){const w=sin(Z.s*PI),h=or(f,'Head'),p=h.clone().add(dr(f,v(-.165,.000+.006*w,.050)));armIK(f,'Right',p,pol(f,'Right',-.55),1);F.hand(f,'R','latte');f.g.updateMatrixWorld(true);const b=D.butterstapel;b.visible=true;b.scale.setScalar(1.22);b.position.copy(h).add(dr(f,v(-.150,.035+.006*w,.060)));b.rotation.set(0,ry(f)+.55,PI/2+.28+.04*w,'YXZ')},
+    butterTelefon(f){
+      const h=or(f,'Head'),w=.006*sin(Z.s*PI);
+      const b=D.butterstapel;b.visible=true;b.scale.setScalar(1.05);
+      b.position.copy(h).add(dr(f,v(-.17,.028+w,.016)));
+      b.rotation.set(0,ry(f)+.31,PI/2+.17+.035*sin(Z.s*PI),'YXZ');
+      const palm=new T.Quaternion().setFromEuler(new T.Euler(-.05,ry(f)+1.36,.1,'YXZ'));
+      armIK(f,'Right',h.add(dr(f,v(-.237,-.064+w,.047))),pol(f,'Right',-.74),1,F.handLage('R',palm));
+      F.hand(f,'R',[.3,.23,.24,.25,.31]);f.g.updateMatrixWorld(true);
+    },
     butterFaecher(f,s='Left'){const S=s==='Left'?1:-1,w=sin(Z.s*PI),p=or(f,'Neck').add(dr(f,v(S*(.21+.05*w),-.08+.04*w,.33)));armIK(f,s,p,pol(f,s),1);F.hand(f,s[0],'griff');f.g.updateMatrixWorld(true);const b=D.butterfaecher;b.visible=true;b.position.copy(F.griff(f,s[0],v(0,0,0)));b.rotation.set(-.12,ry(f)-S*.15,-S*.1+.25*w,'YXZ')},
     // Scheibe um Scheibe vom Stapel in die Luft schnippen
     butterRegen(f){const t=(Z.s*2)%1,sw=sm(0,.5,t)*(1-sm(.55,1,t)),n0=or(f,'Neck'),l=n0.clone().add(dr(f,v(.05,-.30,.38))),b=D.butterstapel;armIK(f,'Left',l.clone().add(dr(f,v(.055,-.045,-.02))),pol(f,'Left'),1);F.hand(f,'L','offen');b.visible=true;b.scale.setScalar(1.22);b.position.copy(l);b.rotation.set(.12,ry(f)+.15,0,'YXZ');const r=l.clone().add(dr(f,v(-.06+.03*sw,.125+.05*sw,-.02+.17*sw)));armIK(f,'Right',r,pol(f,'Right',-.5),1);F.hand(f,'R','offen');bs.visible=true;const N=bs.count,st=Z.s*4;for(let i=0;i<N;i++){const n=floor(st)-i,u=(st-n)*.25*60/95;if(n<0||u<0){bs.setMatrixAt(i,nul);continue}const w=v((hs(n)-.5)*2.0,2.0+hs(n+3)*1.7,.25+hs(n+7)*1.0).applyAxisAngle(UP,ry(f));const p=l.clone().add(v(0,.08,0)).addScaledVector(w,u);p.y-=4.9*u*u;if(p.y<.01){p.y=.008}q0.setFromEuler(new T.Euler(p.y<.012?0:u*(7+hs(n+1)*6),hs(n+2)*6,p.y<.012?0:u*(4+hs(n+5)*5)));m4.compose(p,q0,v(1,1,1));bs.setMatrixAt(i,m4)}bs.instanceMatrix.needsUpdate=true},
@@ -42,11 +114,11 @@ export function extra(h){const{sz,D,ding,cam,Z,G,puls,puls2,welt,armIK,stell,X,M
     berg(x,z,r=0){berg.visible=true;berg.position.set(x,0,z);berg.rotation.y=r},
     qualm(st=1){if(!AU.visible)return;qu.visible=true;const d=qu.geometry.attributes.d,p=v(0,0,0);for(let i=0;i<NQ;i++){const u=(hs(i+.5)+Z.t*(.55+.3*hs(i+2)))%1,s=i%2?1:-1;p.set(s*(.86+u*.5*hs(i+4)),.18+u*(.55+hs(i+6)*.7),-1.42-u*(1.4+hs(i+8)*1.6)).applyAxisAngle(UP,AU.rotation.y).add(AU.position);qu.setMatrixAt(i,m4.makeTranslation(p.x,p.y,p.z));d.setXYZW(i,hs(i+3)*6+Z.t*(hs(i)-.5),.5+u*2.3,sin(PI*Math.pow(u,.6))*.55*st,0)}d.needsUpdate=qu.instanceMatrix.needsUpdate=true;qu.material.uniforms.f.value.copy(G[1]).multiplyScalar(.10).add(new T.Color().copy(G[2]).multiplyScalar(.08)).add(new T.Color().copy(G[0]).multiplyScalar(.10))},
     // Fahnen stehen in Reihen hinter der Crew
-    wald(l){for(const [x,z,i,hoch] of l){if(nfa>=FL.length-6)break;const s=D['stange'+(3+nfa)],f=FL[6+nfa++];if(!s||!f)break;const e=x*mix(1,Z.breit,.75);s.visible=f.visible=true;s.position.set(e,(hoch||0)+.54,z);s.scale.set(1.1,1.55,1.1);s.rotation.set(-.08,.12*sin(e*3),.10*sin(Z.s*PI/4+x*2),'YXZ');f.quaternion.copy(s.quaternion);f.position.set(0,.78,0).applyQuaternion(s.quaternion).add(s.position);f.scale.set(x>0?-1.12:1.12,1.12,1);f.userData.u.ze.value=Z.t+x;f.userData.u.wu.value=1;f.material.map.offset.set((i%3)/3,i<3?.5:0)}},
+    wald(l){for(const [x,z,i,hoch] of l){if(nfa>=FL.length-6)break;const s=D['stange'+(3+nfa)],f=FL[6+nfa++];if(!s||!f)break;const e=x;s.visible=f.visible=true;s.position.set(e,(hoch||0)+.54,z);s.scale.set(1.1,1.55,1.1);s.rotation.set(-.08,.12*sin(e*3),.10*sin(Z.s*PI/4+x*2),'YXZ');f.quaternion.copy(s.quaternion);f.position.set(0,.78,0).applyQuaternion(s.quaternion).add(s.position);f.scale.set(x>0?-1.12:1.12,1.12,1);f.userData.u.ze.value=Z.t+x;f.userData.u.wu.value=1;f.material.map.offset.set((i%3)/3,i<3?.5:0)}},
     funkel(p,g,c){if(ng>=NG)return;gl.setMatrixAt(ng,m4.makeScale(g,g,g).setPosition(p));gl.setColorAt(ng++,c)},
     eis(){for(const [i,f] of [...M,MI].entries()){if(!f||!f.g.visible)continue;const d=f.g.position.distanceTo(cam.position),g0=kl(d*.036,.022,.22)*(cam.fov/38);const O=f===MI?[['Head',.075,-.045,.03],['Hips',.02,.07,.13],['LeftForeArm',.0,-.0,.0,'LeftHand']]:[['Spine1',.004,i===1?-.02:.03,.215],['Spine1',.055,.09,.17],['Spine1',-.05,.05,.19],['LeftHand',0,.02,.0],['RightHand',0,.02,.0]];O.forEach(([k,x,y,z],n)=>{const s=(Z.t*(1.1+.5*hs(n+i*7))+hs(n*3+i))%1,b=s<.22?sin(s/.22*PI):0;if(b<.05)return;const p=v(x,y,z).applyMatrix4(welt(f,k).matrixWorld);A.funkel(p,g0*(.6+.6*b),lin(5*b,5*b,5.6*b))})}},
     // Michelle: Tanz im Hintergrund oder Butter am Riesenbecher
     michelle(x,z,r,c='sal1',ab=0,o={}){if(!MI)return;return stell(MI,{x,z,r,c,ab,h:[['offen','locker','zeig'],['offen','hoernli','locker']],froh:.45,wi:1.1,bl:.55,hoch:.3,...o})},
     becher(x,z,von,bis,r=-1.35){const a=D.riese,b=D.teller;a.visible=b.visible=true;const y=Z.t*.35;for(const q of [a,b]){q.position.set(x,0,z);q.rotation.y=y}a.material.userData.u.lampe.value.x=mix(von,bis,Z.k);b.material.userData.u.lampe.value.z=3+3*puls(0,3);const w=Z.s*PI,ho=.88+.13*sin(w*.5),ra=.335+(ho-.10)*.127+.030,wi=r+PI+.42*sin(w)+.05,ab_=.86;const f=A.michelle(x-sin(r)*-ab_*-1,z+cos(r)*-ab_*-1,r,'steh',2,{eng:1,wi:1.5,bl:.35,froh:.6});return{ho,ra,w}}};
-  const vorher=()=>{nl=nc=nf=nb=ng=nfa=0;for(const q of faecher)q.visible=false;geld.visible=berg.visible=bs.visible=spr.visible=qu.visible=strahl.visible=false;spr.material.uniforms.x.value.forEach(q=>q.set(0,-9,0))},nachher=()=>{A.eis();for(let i=ng;i<NG;i++)gl.setMatrixAt(i,nul);gl.instanceMatrix.needsUpdate=gl.instanceColor.needsUpdate=true;gl.count=NG;if(geld.visible){const u=geld.material.uniforms;u.ze.value=Z.t;u.li.value.copy(G[1]).add(G[2]).multiplyScalar(.10).add(new T.Color(.62,.58,.52))}spr.material.uniforms.ze.value=Z.t};
-  return{A,vorher,nachher,strahl,v,or,dr,pol,D}}
+  const vorher=()=>{nl=nc=nf=nb=ng=nfa=0;for(const q of faecher)q.visible=false;geld.visible=berg.visible=bs.visible=spr.visible=qu.visible=fluss.visible=false;spr.material.uniforms.x.value.forEach(q=>q.set(0,-9,0))},nachher=()=>{A.eis();for(let i=ng;i<NG;i++)gl.setMatrixAt(i,nul);gl.instanceMatrix.needsUpdate=gl.instanceColor.needsUpdate=true;gl.count=NG;if(geld.visible){const u=geld.material.uniforms;u.ze.value=Z.t;u.li.value.copy(G[1]).add(G[2]).multiplyScalar(.10).add(new T.Color(.62,.58,.52))}spr.material.uniforms.ze.value=Z.t};
+  return{A,vorher,nachher,giessen,v,or,dr,pol,D}}
