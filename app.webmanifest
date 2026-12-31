@@ -1,0 +1,40 @@
+{
+ "id": "./",
+ "name": "Lattenverse",
+ "short_name": "Lattenverse",
+ "description": "Die Stadt der Latten",
+ "lang": "de-CH",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "any",
+ "background_color": "#122941",
+ "theme_color": "#122941",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "app/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "app/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "app/maske-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -8,7 +8,7 @@ Alles Sichtbare ist mit Cycles (Path Tracing) gerechnet, Fels, Bonsai, Handschuh
 2. Bergsturz: `sturz.py` (Starrkörper mit Bullet, `sturz.npz`), `staub.py` (Strömung auf einem Gitter, `staub/`), `ruhtiefe.py`, dann `fall.py "range(155)" 576 1024 6 fall` und `fallkomp.py "range(155)" fall fk` (Staub mit Selbstschatten dazu).
 3. Minispiel: `ziehen.py "range(60)" 576 1024 8 zieh`.
 4. Weg: `weg.py mann 10`, `weg.py orte 8`, `held.py`.
-5. Spital: `spital.py` (ein Panorama, danach nur noch Drehung in `pano.py`), `ausgang.py ort 720 1280 16`, `mannaus.py "range(108)" 8`. `dem.npz` kommt aus `werkzeug/silvester/hoehen.py`.
+5. Spital: `spital.py` (ein Panorama, danach nur noch Drehung in `pano.py`), `ausgang.py ort 720 1280 16`, `mannaus.py "range(108)" 8`, dazu `schwester_film.py "range(100,218,2)" 8` (Lattenschwester am Bettende, gleiches Kostüm wie in der Stadt). `dem.npz` kommt aus `werkzeug/silvester/hoehen.py`.
 6. Ton: `klangschnitt.py bogen film_a film_b`. Alles ist gerechnet, die Einschläge kommen aus der Physik.
 7. Schnitt: `schnitt.py zugbilder`, dann `weg`, `held`, `heben`, `sturz`, `dunkel`, `spital`, `aus`, am Schluss `zusammen`. Ergebnis in `fertig/`: `a.mp4`, `b.mp4`, `zug.bin`, dazu `klang.m4a` aus `ton/bogen.wav`.
 

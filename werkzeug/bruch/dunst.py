@@ -95,6 +95,7 @@ def strahl(R,T1,T2,w,N,S,H,cam,A,B,C,tx,ty,dep,Zs,sig,L,wuerf,ks,ka,bod):
                 s=st*(1+t*.03);R0=tl(R,x,y,z)
                 if R0<.010:t+=s*1.8;continue
                 D=dichte(R,T1,T2,w,N,x,y,z,3)
+                if dz-t<1.1:u_=max(0.,(dz-t)/1.1);D*=u_*u_*(3-2*u_)*.92+.08  # weicher Übergang am Fels
                 if D>0:
                     au=1-math.exp(-D*sig*s*l);od=tl(S,x,y,z);hi=tl(H,x,y,z)
                     nah=dichte(R,T1,T2,w,N,x+L[0]*1.1,y+L[1]*1.1,z+L[2]*1.1,2);od=od*.8+nah*sig*.55
@@ -117,11 +118,13 @@ class Dunst:
         Zs=np.stack(z) if isinstance(z,list) else z[None];z=Zs[len(Zs)//2]
         D=np.load('staub/%03d.npz'%f);R,T1,T2=[D[k].astype('f4') for k in('R','T1','T2')];w=float(D['w']);h,b=z.shape
         if not hasattr(s,'dk'):g=np.stack(np.meshgrid(*[O[i]+(np.arange(NN[i])+.5)*DX-s.cam[i] for i in range(3)],indexing='ij'),3);s.dk=np.linalg.norm(g,axis=3).astype('f4')
-        r0=float(np.interp(f,[80,100,114,128],[6.,5.,3.2,1.2]));R=R*(glatt(r0,r0+4.5,s.dk)*float(np.interp(f,[60,84,110,126],[1.35,.85,1.05,1.1])))
+        r0=float(np.interp(f,[80,100,114,128],[6.,5.,3.2,1.2]));R=R*(glatt(r0,r0+4.5,s.dk)*float(np.interp(f,[18,42,66,84,110,126],[.22,.50,.80,.90,1.05,1.1])))
         R=np.ascontiguousarray(R.astype('f4'))
         S,H=licht(R,T1,T2,w,s.N,SON,s.sig);o,sh=strahl(R,T1,T2,w,s.N,S,H,s.cam,s.A,s.B,s.C,s.t*b/h,s.t,np.minimum(z,1e4).astype('f8'),np.minimum(Zs,1e4).astype('f8'),s.sig,SON,(s.w+nr*.618)%1,s.ks,s.ka,s.bod)
         sc=cv2.GaussianBlur(sh,(0,0),1.2)[...,None];hell=glatt(.05,.5,im.mean(2,keepdims=True));q=im*(1-(1-sc)*(.35+.4*hell))
-        o=o.astype('f4');o=np.dstack([cv2.bilateralFilter(o[...,:3].copy(),5,.10,1.6),cv2.bilateralFilter(o[...,3].copy(),5,.10,1.6)]);return q*o[...,3:]+o[...,:3]
+        o=o.astype('f4');o=np.dstack([cv2.bilateralFilter(o[...,:3].copy(),5,.10,1.6),cv2.bilateralFilter(o[...,3].copy(),5,.10,1.6)]);v=float(np.interp(f,[44,78],[1,0]))
+        if v>0:h_=np.clip(cv2.GaussianBlur(im.mean(2),(0,0),9)/.42,.28,1)[...,None];o[...,:3]*=1-v+v*h_
+        o=cv2.GaussianBlur(o,(0,0),.8+1.1*v);return q*o[...,3:]+o[...,:3]
 if __name__=='__main__':
     import fall_zeit as FZ
     KAM=(.8,9.,1.5);ZIEL=(-.6,19.,9.4);A=sys.argv;D=Dunst(KAM,ZIEL,19);ims=[]

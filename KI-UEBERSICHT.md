@@ -17,6 +17,7 @@ Zuerst `AGENTS.md` lesen, dort stehen die verbindlichen Regeln. Diese Datei erkl
 - `fest/`: Feste nach Datum. Silvesterfeuerwerk als WebGL-Kino mit Musik vor einem gerechneten 3D-Panorama von Luzern, gestartet von drei Dampfschiffen, Bilder als `.webp`, Blender-Skripte dazu in `werkzeug/silvester/` (`?probe=silvester`) und Dreikönigskuchen (`?probe=koenig`).
 - `dreh/`: Videodreh am Bahnhof. `jagd.js` ist die Schnitzeljagd in der Stadt (nach gewonnenem Rap-Battle acht Leute anwerben, mit kleinen Aufgaben), `index.html` mit `film.js` der Musikfilm in Echtzeit-3D (three.js) über den ganzen Song, in dem man im Hintergrund mitspielt. Quellen und Blender-Skripte in `werkzeug/dreh/`.
 - `spital/`: Spital mit der Lattenschwester, Visite als kleines Fragespiel.
+- `app/`, `app.webmanifest`: Symbole und Beschreibung, damit man die Stadt als App auf den Startbildschirm legen kann.
 - `bruch/`: Steinbruch mit dem Kräutermann, der durch die Stadt spaziert und beim ersten Mal von selbst fragt. Zwei mit Path Tracing gerechnete Filme und dazwischen ein Minispiel, in dem man einen Bonsai aus dem Fels reisst. Danach Bergsturz und Spital. Blender-, Physik-, Staub- und Tonskripte in `werkzeug/bruch/`.
 - `live/`: wer online ist, gemeinsam im Casino, im Shop, im Fauna und an der Määs, feste Grüsse. `stimme/`: Murmelstimmen.
 - `freistoss/`: Freistoss in der Lattenarena. `doener/`: Taube Döner. `show/`: Latte or No Latte im Fernsehstudio.

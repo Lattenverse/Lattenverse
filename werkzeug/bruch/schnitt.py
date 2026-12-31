@@ -135,11 +135,23 @@ def monitorbild(t):
 def lid(t):
     """Öffnung der Lider 0..1"""
     K=[(0,0),(.95,0),(1.25,.20),(1.5,.16),(1.72,0),(2.1,0),(2.45,.52),(2.75,.46),(2.92,0),(3.05,.0),(3.4,1.05),(4.55,1.05),(4.63,.0),(4.70,.0),(4.86,1.05),(20,1.05)];k=np.array(K);j=int(np.searchsorted(k[:,0],t,side='right'))-1;j=min(j,len(K)-2);u=(t-k[j,0])/(k[j+1,0]-k[j,0]);u=u*u*(3-2*u);return k[j,1]*(1-u)+k[j+1,1]*u
+def schw_(k):
+    p='schw/%03d.exr'%k
+    if os.path.exists(p) and os.path.getsize(p)>999:return lies(p)[0]
+    return zwischen(schw_(k-2),schw_(k+2),.5)
 def spital():
-    import pano as PA
-    d=Datei('b4');P=lies('zimmer.exr')[0];MQ=np.load('monitor.npy')
+    import pano as PA,schwester_zeit as SF
+    SB={};d=Datei('b4');P=lies('zimmer.exr')[0];MQ=np.load('monitor.npy')
     for f in range(SPITAL):
-        t=f/24;a=gl(3.5,5.2,t);b=gl(5.35,6.7,t);w=wackel(t,.42,3);n=76+3*math.sin(t*.7)*(1-a)-a*61-b*8.5;se=0-18.5*a+14.5*b;ro=7*(1-gl(2.8,5.5,t))-1.5*b;mm=22.5+3.6*gl(6.4,9,t);n+=w[0]*.5;se+=w[1]*.6;x=PA.blick(P,n,se,ro,mm,W_,H_);x=np.maximum(x,0)
+        t=f/24;a=gl(3.5,5.2,t);b=gl(5.35,6.7,t);w=wackel(t,.42,3);n=76+3*math.sin(t*.7)*(1-a)-a*61-b*8.5;se=0-18.5*a+9.5*b;ro=7*(1-gl(2.8,5.5,t))-1.5*b;mm=22.5+3.6*gl(6.4,9,t);n+=w[0]*.5;se+=w[1]*.6;x=PA.blick(P,n,se,ro,mm,W_,H_);x=np.maximum(x,0)
+        if f>=SF.F0 and os.path.exists('schw/%03d.exr'%SF.F0):
+            k=SF.F0+(f-SF.F0)//2*2
+            if k not in SB:SB.clear() if len(SB)>3 else None;SB[k]=schw_(k)
+            y=SB[k]
+            if (f-SF.F0)%2 and os.path.exists('schw/%03d.exr'%(k+2)):
+                if k+2 not in SB:SB[k+2]=schw_(k+2)
+                y=zwischen(SB[k],SB[k+2],.5)
+            mx,my=PA.einsatz(n,se,ro,mm,W_,H_,SF.BW,SF.BH,SF.PN,SF.PS,SF.PMM);q=cv2.remap(np.maximum(y,0).astype('f4'),mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE);x0,x1,y0,y1=SF.RAND;w=np.clip(np.minimum(np.minimum(mx-x0*SF.BW,x1*SF.BW-mx),np.minimum(my-(1-y1)*SF.BH,(1-y0)*SF.BH-my))/8,0,1)[...,None];x=x*(1-w)+np.maximum(q,0)*w
         q=PA.ort(MQ,n,se,ro,mm,W_,H_,(0,0,1.14)).astype('f4')
         if np.abs(q).max()<9000 and ((q[:,0]>-400)&(q[:,0]<W_+400)).any() and (q[:,1]<H_+500).any() and (q[:,1]>-500).any():
             m=monitorbild(t);H=cv2.getPerspectiveTransform(np.array([(0,0),(640,0),(640,432),(0,432)],'f4'),q);x=x+cv2.warpPerspective(m,H,(W_,H_),flags=cv2.INTER_AREA)*1.5
