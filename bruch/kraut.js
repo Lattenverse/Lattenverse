@@ -35,4 +35,4 @@ const wer={n:'Kräutermann',st:'kraut',mal(m){c.fillStyle=lin(0,0,0,300,'#a8d4ea
 function treffen(){if(!S||mode!=='stadt')return;audio();if(q0){q0.jagt=0;q0.w=6}dialog('<div id="glB"></div>',[],'glred');const e=$('glB');SND.hallo();if(!geholt){geholt=1;for(const u of ['a.mp4','zug.bin','klang.m4a','b.mp4'])fetch('bruch/'+u+'?v=1').catch(()=>{})}
  LADEN.schritt(e,wer,'He, ich gehe zum Steinbruch! Kommst mit Bonsi grabi?',[['Ja',los_,'big'],S.kr&&!PROBE?['Heute nicht',stadt]:['Nein',()=>LADEN.schritt(e,wer,'Super! Bonsi grabi!',[['Also gut',los_,'big']])]])}
 function los_(){if(!PROBE)save();try{sessionStorage.krT=Date.now()}catch{}location.href='bruch/'}
-return{takt,zeichne,treffen,jagt,figur,get q(){return q0}}})();
+return{takt,zeichne,treffen,jagt,nacht,figur,get q(){return q0}}})();
