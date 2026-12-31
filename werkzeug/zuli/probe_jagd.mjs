@@ -1,0 +1,10 @@
+// Probelauf der Regeln ohne Grafik: node probe_jagd.mjs [Läufe]. Fahrer mit verschiedener Reaktionszeit, einer lenkt gar nie.
+import {Jagd,KURS,SPUR,ausfahrt} from './web/src/jagd.js';
+const FZ={laster:{l:16.2,b:2.52},liefer:{l:5.5,b:2.1},mobil:{l:7,b:2.32},car:{l:12.4,b:2.55},dea:{l:4.85,b:1.95},michelle:{l:2.2,b:.8}},N=+(process.argv[2]||40);
+function lauf(saat,reak,fehler){let T=0,erw=[],ende=0,film=0,verp=0,stoss=0,auf=0,nah=[];const J=new Jagd(FZ,saat,(n,d)=>{if(n==='erwischtEnde'){J.wieder()}if(n==='erwischt')erw.push(J.i+':'+d);if(n==='film'){film=T;J.abschnitt(1)}if(n==='ende')ende=T;if(n==='verpasst')verp++;if(n==='stoss')stoss++;if(n==='auffahren')auf++});
+ let w=0,rz=saat;const R=()=>{rz=(rz*48271)%2147483647;return rz/2147483647};const dt=1/60;
+ while(!ende&&T<400){J.schritt(dt);T+=dt;if(isNaN(J.s+J.x+J.v))throw'NaN';w-=dt;
+  if(w<0&&reak<9){w=reak*(.7+R()*.6);const s=J.s,W=q=>{let p=0;for(const a of J.autos){if(a.art==='michelle')continue;const sp=Math.abs(a.x+a.vx*.4-SPUR[q])<2.3;if(!sp)continue;const g=a.S-s-2;if(a.S+a.l>s-3&&g<0)p+=30;else if(g>=0){const c=J.v-a.v,t=c>1?g/c:99;p+=t<3.5?20-t*4:0;if(a.art==='steht')p+=30}}if(J.i===4){const e=ausfahrt(J.k)-s;if(e<230)p+=(2-q)*6}if(J.autos.some(a=>a.z==='holtaus'&&q===1))p+=25;return p+Math.abs(q-J.ziel)*.5},W2=q=>q===J.ziel?W(q):Math.min(W(q),q!==1?99:Math.min(W(0),W(2))*.8+W(1)*.2+1);
+   if(R()>fehler){const l=[J.ziel-1,J.ziel,J.ziel+1].filter(q=>q>=0&&q<3).sort((a,b)=>W2(a)-W2(b));if(l[0]!==J.ziel)J.wechsel(l[0]-J.ziel)}else J.wechsel(R()<.5?-1:1)}}
+ return{T:ende,erw,verp,stoss,auf,film}}
+for(const[n,r,f]of[['gut',.18,0],['normal',.4,.03],['langsam',.7,.08],['sehr langsam',1.1,.12],['lenkt nie',99,0]]){const L=[];for(let i=1;i<=N;i++)L.push(lauf(i*13+1,r,f));const m=k=>(L.reduce((a,q)=>a+q[k],0)/N).toFixed(1);const wo={};L.forEach(q=>q.erw.forEach(e=>wo[e]=(wo[e]||0)+1));console.log(n.padEnd(13),'Dauer',m('T'),'min',Math.min(...L.map(q=>q.T)).toFixed(0),'max',Math.max(...L.map(q=>q.T)).toFixed(0),'| erwischt',(L.reduce((a,q)=>a+q.erw.length,0)/N).toFixed(2),JSON.stringify(wo),'| verpasst',m('verp'),'Stösse',m('stoss'),'aufgefahren',m('auf'),'Film bei',m('film'))}
