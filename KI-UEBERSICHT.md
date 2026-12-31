@@ -21,6 +21,7 @@ Zuerst `AGENTS.md` lesen, dort stehen die verbindlichen Regeln. Diese Datei erkl
 - `wohnen/`: Häuser von innen. `moebel.js` Katalog und Zeichnungen, `wohnen.js` Raum mit Blick auf Luzern, Einrichten, Besuch bei Nachbarn. Einrichtung im Profil als kurzer Text (`wo`).
 - `bruch/`: Steinbruch mit dem Kräutermann, der durch die Stadt spaziert und beim ersten Mal von selbst fragt. Zwei mit Path Tracing gerechnete Filme und dazwischen ein Minispiel, in dem man einen Bonsai aus dem Fels reisst. Danach Bergsturz und Spital. Blender-, Physik-, Staub- und Tonskripte in `werkzeug/bruch/`.
 - `zuli/`: Gartencenter ausserhalb der Karte, mit Gaggimann. `stadt.js` (Frage, Einkauf buchen, Bonsi im Garten), `arten.js` (25 Bonsi mit Preisen), `klein.webp` (Bilder für den Garten). Die Halle ist ein Panorama zum Umsehen mit Drehtellern.
+- `zuli/`: mit Gaggimann in den Zuli. `index.html` mit `seite.js` ist die Fahrt: Anschleichen auf dem Parkplatz, Motor starten, Autobahn in Echtzeit-3D (three.js) mit Innenspiegel, Tunnel, Radar, Verfolgung durch die DEA, Strassensperre und Ausfahrt, danach die Halle. Regeln ohne Grafik in `werkzeug/zuli/web/src/jagd.js` (in Node testbar), gerechnetes Licht und Fahrzeuge aus Blender, Skripte in `werkzeug/zuli/`.
 - `live/`: wer online ist, gemeinsam im Casino, im Shop, im Fauna und an der Määs, feste Grüsse. `stimme/`: Murmelstimmen.
 - `freistoss/`: Freistoss in der Lattenarena. `doener/`: Taube Döner. `show/`: Latte or No Latte im Fernsehstudio.
 - Weitere Spiele: `longboard`, `ausbruch`, `angry`, `jump`, `ninja`, `jade`, `jadefall`, `gaggi`, `rohr`, `kanzlei`, `anwalt`, `knast`, `spray`, `sevderus`, `wirzqueerli`, `michelle`, `alp`.
@@ -32,5 +33,6 @@ In `index.html` eintragen: `GEB`, `RANG`, `ORT`, `GROSS`, `GASSEN`, `JOB`, `hoch
 
 ## Offen
 - Auf echten Handys und mit echtem Ton ungeprüft: Häuser von innen, Keller, Rap-Crew, Freistoss, Show, Boote, Rutschen, Bahnhof, Fasnachtsglobus, Schnitzeljagd zum Videodreh, Steinbruch, Määs mit allen Spielen, Nachtklub Fauna, Ultimates auf der Bühne, Live-Grüsse, Stimmen.
+- Auf echten Handys und mit echtem Ton ungeprüft: Keller, Rap-Crew, Freistoss, Show, Boote, Rutschen, Bahnhof, Fasnachtsglobus, Schnitzeljagd zum Videodreh, Steinbruch, Fahrt zum Zuli, Määs mit allen Spielen, Nachtklub Fauna, Ultimates auf der Bühne, Live-Grüsse, Stimmen.
 - Gesamtrangliste nur mit erfundenen Einträgen geprüft, nicht gegen die echten Server.
 - Optik: Häuserzeilen wiederholen sich, Autos überdecken sich in Kurven, Namensschild von Haus und Figur steht manchmal doppelt, einfache Flachdächer (KKL, Revision, Bahnhof) wirken leerer als das Casino.
