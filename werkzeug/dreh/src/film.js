@@ -1,3 +1,4 @@
+import {lichtbau} from './licht.js';
 // Videodreh am Bahnhof: Echtzeitfilm über den ganzen Song. Zeitachse in Takten (95 BPM), Einstellungen in SZ, Kulissen in buehne.js, Figuren in figur.js
 import * as T from 'three';import {gunzipSync} from 'three/examples/jsm/libs/fflate.module.js';
 import * as F from './figur.js';import * as B from './buehne.js';import {Post} from './post.js';import * as HA from './haare.js';import {extra} from './extra.js';
@@ -21,7 +22,7 @@ export async function film(o){
   // ---- Echtlicht für die Figuren: Führungslicht mit Schatten, zwei Kantenlichter
   const spot=(sch)=>{const l=new T.SpotLight(0xffffff,0,26,.55,.75,2);sz.add(l,l.target);if(sch){l.castShadow=true;l.shadow.mapSize.set(stufe>1?2048:1024,stufe>1?2048:1024);l.shadow.camera.near=.8;l.shadow.camera.far=18;l.shadow.bias=-.0006;l.shadow.normalBias=.012;l.shadow.radius=3}return l},KEY=spot(1),RA=spot(),RB=spot();
   // ---- Umgebungslicht je Kulisse und Lichtgruppe als Kugelfunktionen
-  const G=B.GRUPPEN.value,SH={};let klein,kk;
+  const G=B.GRUPPEN.value,SH={},licht=lichtbau(sz,G);let klein,kk;
   const kugel=(satz,y=1.35,z=0)=>{klein??=new T.WebGLCubeRenderTarget(24,{type:T.FloatType});kk??=new T.CubeCamera(.1,120,klein);const aus=[];for(let g=0;g<3;g++){G.forEach((c,i)=>c.setScalar(i===g?1:0));B.LED.value=g?0:.4;kk.position.set(0,y,z);kk.update(r,sz);const n=24,s=Array.from({length:9},()=>[0,0,0]),b=new Float32Array(n*n*4);let gw=0;for(let f=0;f<6;f++){r.readRenderTargetPixels(klein,0,0,n,n,b,f);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=(x+.5)/n*2-1,v=(y+.5)/n*2-1,d=[[-1,-v,u],[1,-v,-u],[-u,1,v],[-u,-1,-v],[-u,-v,1],[u,-v,-1]][f],l=Math.hypot(...d),[X,Y,Z]=d.map(q=>q/l),w=4/(l*l*l*n*n);gw+=w;const Q=[.282095,.488603*Y,.488603*Z,.488603*X,1.092548*X*Y,1.092548*Y*Z,.315392*(3*Z*Z-1),1.092548*X*Z,.546274*(X*X-Y*Y)],i=(y*n+x)*4;for(let k=0;k<9;k++)for(let c=0;c<3;c++)s[k][c]+=min(b[i+c],40)*Q[k]*w}}aus.push(s)}return aus};
   const nurSatz=k=>{for(const q in SA)SA[q].visible=q===k;if(PAN)PAN.visible=k==='v'};
   // ---- Besetzung
@@ -68,7 +69,7 @@ export async function film(o){
   const NR=stufe?26:12,rauch=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:rauchT},f1:{value:new T.Color()},f2:{value:new T.Color()},f3:{value:new T.Color()},st:{value:1}},vertexShader:'attribute vec4 d;varying vec2 u;varying float a;varying float m;varying vec3 w;void main(){vec4 c=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);float q=cos(d.x),s=sin(d.x);vec2 p=mat2(q,s,-s,q)*position.xy*d.y;u=uv;a=d.z*smoothstep(.25,1.6,-c.z);m=d.w;c.xy+=p;w=vec3(uv-.5,0.);gl_Position=projectionMatrix*c;}',fragmentShader:'varying vec2 u;varying float a;varying float m;uniform sampler2D t;uniform vec3 f1;uniform vec3 f2;uniform vec3 f3;uniform float st;void main(){float k=texture2D(t,u).a*a*st;vec3 c=mix(f1,f2,m)*(.6+.8*u.y)+f3*.5;gl_FragColor=vec4(c,k);}'}),NR);rauch.geometry.setAttribute('d',new T.InstancedBufferAttribute(new Float32Array(NR*4),4));rauch.frustumCulled=false;rauch.renderOrder=5;sz.add(rauch);
   const kegelM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{ra:{value:ra},ze:B.ZEIT},vertexShader:'attribute vec3 f;varying vec3 vF;varying vec2 u;varying float k;varying vec3 vp;void main(){u=uv;vF=instanceColor;vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vec3 n=normalize(mat3(instanceMatrix)*normal);k=abs(dot(n,normalize(cameraPosition-w.xyz)));vp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'varying vec3 vF;varying vec2 u;varying float k;varying vec3 vp;uniform sampler2D ra;uniform float ze;void main(){float n=texture2D(ra,vec2(vp.x+vp.z,vp.y)*.09+vec2(ze*.02,-ze*.012)).a*.7+.55*texture2D(ra,vec2(vp.x-vp.z,vp.y)*.21+ze*.03).g;gl_FragColor=vec4(vF*pow(max(k,0.),2.2)*pow(max(u.y,0.),1.6)*n*.55,1.);}'}),kegG=new T.CylinderGeometry(.06,1,1,28,1,true);kegG.translate(0,-.5,0);const NK=10,kegel=new T.InstancedMesh(kegG,kegelM,NK);kegel.instanceColor=new T.InstancedBufferAttribute(new Float32Array(NK*3),3);kegel.frustumCulled=false;kegel.renderOrder=6;sz.add(kegel);
   const stern=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{},vertexShader:'varying vec2 u;varying vec3 f;void main(){u=uv*2.-1.;f=instanceColor;vec4 c=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);float s=length(instanceMatrix[0].xyz);c.xy+=position.xy*s;c.z+=.12;gl_Position=projectionMatrix*c;}',fragmentShader:'varying vec2 u;varying vec3 f;void main(){float d=length(u);float a=exp(-d*7.)*1.2+exp(-d*2.6)*.10*(1.-smoothstep(.7,1.,d));gl_FragColor=vec4(f*a,1.);}'}),NK);stern.instanceColor=new T.InstancedBufferAttribute(new Float32Array(NK*3),3);stern.frustumCulled=false;stern.renderOrder=7;sz.add(stern);
-  const teil=(n,mt,g,ro)=>{const m=new T.InstancedMesh(g,mt,n);m.geometry.setAttribute('s',new T.InstancedBufferAttribute(new Float32Array(Array.from({length:n*4},Math.random)),4));m.frustumCulled=false;m.renderOrder=ro;m.visible=false;sz.add(m);return m};
+  const teil=(n,mt,g,ro)=>{const m=new T.InstancedMesh(g,mt,n);m.geometry.setAttribute('s',new T.InstancedBufferAttribute(new Float32Array(Array.from({length:n*4},(_,i)=>hs(i+53*n))),4));m.frustumCulled=false;m.renderOrder=ro;m.visible=false;sz.add(m);return m};
   const feuer=teil(150,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:{value:rauchT},ze:{value:0},an:{value:0},x:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3(),new T.Vector3()]}},vertexShader:'attribute vec4 s;uniform float ze;uniform float an;uniform vec3 x[4];varying vec2 u;varying float l;varying float a;void main(){u=uv;l=fract(s.x+ze*(1.5+s.y*.6));int k=int(s.z*3.999);vec3 p=x[k];float h=l*4.4*an;p.y+=h;p.x+=(s.w-.5)*(.12+l*.9)*an;p.z+=(s.y-.5)*(.12+l*.7)*an;vec4 c=viewMatrix*vec4(p,1.);float q=s.w*6.28+ze*3.*(s.y-.5);c.xy+=mat2(cos(q),sin(q),-sin(q),cos(q))*position.xy*(.35+l*1.7)*an;a=smoothstep(0.,.08,l)*(1.-l)*an;gl_Position=projectionMatrix*c;}',fragmentShader:'uniform sampler2D t;varying vec2 u;varying float l;varying float a;void main(){float k=texture2D(t,u).a;k=k*k*a;vec3 f=mix(vec3(9.,4.6,1.3),vec3(3.4,.55,.05),smoothstep(.1,.7,l));gl_FragColor=vec4(f*k,1.);}'}),new T.PlaneGeometry(1,1),8);
   const funken=teil(420,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{ze:{value:0},an:{value:0},x:{value:[new T.Vector3(),new T.Vector3()]}},vertexShader:'attribute vec4 s;uniform float ze;uniform float an;uniform vec3 x[2];varying float a;varying vec2 u;vec3 ort(float l){vec3 p=x[s.z>.5?1:0];vec3 v=vec3((s.x-.5)*3.4,4.6+s.y*3.6,(s.w-.5)*3.4);float t=l*1.35;return p+v*t-vec3(0.,4.9*t*t,0.);}void main(){u=uv;float l=fract(s.w*7.3+s.x+ze*.75);vec4 c=viewMatrix*vec4(ort(l),1.),d=viewMatrix*vec4(ort(l+.018),1.);vec2 r=normalize(d.xy-c.xy+1e-5);float L=length(d.xy-c.xy)+.012;c.xy+=r*position.y*L*1.4+vec2(-r.y,r.x)*position.x*.012;a=(1.-l*l)*an*step(s.y,an);gl_Position=projectionMatrix*c;}',fragmentShader:'varying float a;varying vec2 u;void main(){gl_FragColor=vec4(vec3(9.,5.2,2.)*a*(1.-abs(u.x*2.-1.)),1.);}'}),new T.PlaneGeometry(1,1),9);
   const konf=teil(520,new T.ShaderMaterial({side:T.DoubleSide,uniforms:{ze:{value:0},an:{value:0},li:{value:new T.Color(1,1,1)},m:{value:new T.Vector3()}},vertexShader:'attribute vec4 s;uniform float ze;uniform vec3 m;varying vec3 f;varying float n;void main(){float l=ze*(.55+s.y*.35);vec3 p=m+vec3((s.x-.5)*13.+sin(ze*1.3+s.w*20.)*.35,8.5-mod(l+s.z*8.5,8.5),(s.w-.5)*11.+cos(ze*1.1+s.x*20.)*.35);float a=ze*(3.+s.x*5.)+s.y*9.,b=ze*(2.+s.w*4.)+s.z*9.;vec3 q=vec3(position.xy*vec2(.045,.028),0.);q=mat3(cos(b),0.,-sin(b),0.,1.,0.,sin(b),0.,cos(b))*(mat3(1.,0.,0.,0.,cos(a),sin(a),0.,-sin(a),cos(a))*q);n=abs(cos(a)*cos(b));f=s.z<.3?vec3(1.,.72,.12):s.z<.5?vec3(.9,.03,.08):s.z<.7?vec3(.1,.75,.25):s.z<.85?vec3(.1,.35,1.):vec3(.95);gl_Position=projectionMatrix*viewMatrix*vec4(p+q,1.);}',fragmentShader:'varying vec3 f;varying float n;uniform vec3 li;void main(){gl_FragColor=vec4(f*li*(.25+1.1*pow(max(n,0.),3.)),1.);}'}),new T.PlaneGeometry(1,1),2);
@@ -89,11 +90,11 @@ export async function film(o){
       ort:new T.Vector3(),von:new T.Vector3(),anker:new T.Vector3()};
     const dt=zeit-a.zeit,weiter=a.sz===Z.schnitt&&dt>=0&&dt<.23;
     if(!weiter){a.wechsel=-9;a.seite=null}
-    else if(c!==a.c){
+    else if(c!==a.c||Math.floor(t/a.dauer)!==a.loop){
       a.wechsel=zeit;a.von.copy(a.ort);
       j.forEach((b,i)=>a.start[i].copy(a.pose[i]));
     }
-    F.clipAuf(f,c,t,1,!!p.weg);
+    a.dauer=F.clipAuf(f,c,t,1,!!p.weg);a.loop=Math.floor(t/a.dauer);
     const id=ALLE.indexOf(f),ph=hs(id+23)*6.28;
     const gang=c.startsWith('gang'),takt=Z.s*PI,ruhe=c==='steh';
     const last=sin(takt*(ruhe?.25:1)+ph);
@@ -101,7 +102,16 @@ export async function film(o){
     if(!p.ik&&!p.arm){
       j[K.Spine1].quaternion.multiply(q2.setFromEuler(e.set(.011*sin(zeit*2.4+ph),.026*last,-.017*last)));
       j[K.Neck].quaternion.multiply(q2.setFromEuler(e.set(.012*cos(takt+ph),.085*rs(zeit*.67,id),.018*last)));
-      if(!gang)j[0].position.x+=last*(ruhe?.012:.022);
+      // Impuls wandert vom Becken über die Schulter zum Kopf.
+      const schritt=gang?.024:ruhe?.010:.019;
+      j[0].position.x+=schritt*last;
+      const atem=.014*sin(zeit*(2.1+hs(id)*.3)+ph);
+      j[K.Spine].quaternion.multiply(q2.setFromEuler(e.set(atem,-.023*last,.015*last)));
+      if(p.rap||ruhe){
+        const spannung=.032*sin(takt*.5+ph-.42)+atem;
+        j[K.LeftShoulder].quaternion.multiply(q2.setFromEuler(e.set(0,spannung,atem)));
+        j[K.RightShoulder].quaternion.multiply(q2.setFromEuler(e.set(0,spannung,-atem)));
+      }
     }
     if(f===MI&&c!=='steh'){
       // Drei Akzente zur Hüftbewegung der Tanzclips, mit versetzter Schulter.
@@ -122,9 +132,9 @@ export async function film(o){
   }
   const look=()=>Z.b<20?1:Z.b<44?2:3;
   // Eine Figur aufstellen: c Clip, ab Versatz in Schlägen, h Handformen, rap Lippen, bl Blick zur Kamera
-  function stell(f,p){if(!p){f.g.visible=false;return}if(p.rap&&!Z.star)Z.star=f;const g=f.g;g.visible=true;g.position.set((p.x||0),f.boden+(p.y||0),p.z||0);g.rotation.set(0,p.r||0,0);const tz=(Z.s+(p.ab||0))*SCHLAG*(p.te||1);bewegung(f,p,tz);if(f===MI)f.mat.userData.u.druck.value.y=look();const b=f.b,K=F.KI,wi=p.wi??1,n=puls(p.n0||0,4.2);
+  function stell(f,p){if(!p){f.g.visible=false;return}if(p.rap&&!Z.star)Z.star=f;const g=f.g;g.visible=true;g.position.set((p.x||0),f.boden+(p.y||0),p.z||0);g.rotation.set(0,p.r||0,0);const tz=(Z.s+(p.ab||0))*SCHLAG*(p.te||1);bewegung(f,p,tz);if(f===MI)f.mat.userData.u.druck.value.y=look();const b=f.b,K=F.KI,wi=p.wi??1,n=.5+.5*cos((Z.s+(p.n0||0)-.055)*PI*2);
 
-    const e=new T.Euler();b[K.Spine].quaternion.multiply(q1.setFromEuler(e.set(.05*wi*n,.06*wi*sin(Z.s*PI/2+(p.ab||0)),.03*wi*sin(Z.s*PI)))) ;b[K.Head].quaternion.multiply(q1.setFromEuler(e.set(.16*wi*n-.03,0,.04*wi*sin(Z.s*PI/2))));
+    const e=new T.Euler();b[K.Spine].quaternion.multiply(q1.setFromEuler(e.set(.046*wi*n,.061*wi*sin(Z.s*PI/2+(p.ab||0)),.03*wi*sin(Z.s*PI)))) ;b[K.Head].quaternion.multiply(q1.setFromEuler(e.set(.081*wi*n-.034,.024*sin(tz*2.7),.025*wi*sin(Z.s*PI/2))));
     if(p.arm)p.arm(f);const hh=p.h||['locker','locker'],i=floor(Z.s/2+(p.ab||0)),fo=(q)=>Array.isArray(q)?q[((i%q.length)+q.length)%q.length]:q;const phase=Z.s/2+(p.ab||0)-i;
     for(const [seite,form] of [['L',hh[0]],['R',hh[1]]]){
       if(Array.isArray(form)&&phase<.15){
@@ -142,18 +152,18 @@ export async function film(o){
       const id=ALLE.indexOf(f)+1,sek=Z.t+hs(id)*13,zyklus=sek/(2.8+.9*hs(id+4));
       const lid=zyklus%1,zu=sm(0,.018,lid)*(1-sm(.018,.052,lid));
       const atem=sin(sek*2.05+sin(sek*.86)*.7);
-      m[0]=.018+.012*atem+laut*(.61-.19*hell);
+      m[0]=.014+.010*atem+laut*(.68-.21*hell);
       m[1]=laut*(1-hell)*.46;
-      m[2]=min(.9,laut*hell*.48+(p.froh||0)*.68);
+      m[2]=min(.9,laut*hell*.48+(p.froh||0)*(.62+.10*sin(sek*3.4)));
       m[3]=Z.b>=58&&Z.b<60?0:zu;m[4]=p.boese??(p.rap?.29+.14*laut:.10);
       m[5]=p.hoch??(.055+.045*atem+(p.rap?.20*laut+.08*puls(0,3):0));
       if(p.mund)p.mund(m);
       const kopf=welt(f,'Head'),ziel=v4.copy(cam.position);
       kopf.worldToLocal(ziel).normalize();
       const schritt=sek*1.3,ix=floor(schritt),a=sm(.03,.15,schritt-ix);
-      const sprung=n=>mix(hs(ix+n),hs(ix+n+1),a)-.5;
-      const folge=p.bl===0?0:.64;
-      f.mat.userData.u.blick.value.set(kl(ziel.x*folge,-.28,.28)+.11*sprung(9),kl(ziel.y*folge,-.16,.16)+.05*sprung(31));
+      const sprung=n=>mix(hs(ix+n+id*19),hs(ix+n+id*19+1),a)-.5;
+      const folge=p.bl===0?0:.81;
+      f.mat.userData.u.blick.value.set(kl(ziel.x*folge,-.28,.28)+.064*sprung(9),kl(ziel.y*folge,-.16,.16)+.039*sprung(31));
     }
     if(f.pelz)f.pelz.visible=!p.fern;
     // Bodenhöhe folgt der tieferen Schuhsohle. Sprünge behalten ihre Flugphase.
@@ -306,7 +316,7 @@ export async function film(o){
     if(nah){
       const t=Z.s-SP.nahT;
       nahW=1;nahA=.93+.14*(1-sm(0,3,t));
-      const a=ry+.095*sin(t*.84);
+      const a=ry+.116*sin(t*.85);
       cam.position.set(x+sin(a)*nahA,1.64,z+cos(a)*nahA);
       cam.up.set(0,1,0);cam.fov=2*Math.atan(max(.42,.29/cam.aspect))*180/PI;
       cam.updateProjectionMatrix();
@@ -314,6 +324,13 @@ export async function film(o){
     }
     if(q.nah&&!akt)Object.assign(p,{c:'steh',wi:2,ab:3,h:[ZE,ZF],bl:1,froh:.9});
     stell(S,p);
+    if(q.nah&&!nah){
+      const ziel=welt(S,'Head').getWorldPosition(v1),u=sm(0,1,Z.k);
+      const a=mix(-.25,.14,u),d=mix(1.58,1.27,u);
+      cam.position.set(ziel.x*.55+d*sin(a),ziel.y+.038,-2.8+d*cos(a));
+      cam.fov=2*Math.atan(max(.395,.265/cam.aspect)/d)*180/PI;
+      ziel.y-=.061;cam.lookAt(ziel);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+    }
     if(akt==='flagge'){
       const i=SP.flg;
       eigeneFahne.material.map.offset.set((i%3)/3,i<3?.5:0);
@@ -336,11 +353,23 @@ export async function film(o){
   // Volle Netze nur, wo man sie sieht. Schatten und Spiegelung nehmen immer die Fernfassung
   const nah=an=>{for(const f of ALLE)if(f.nah.length){const d=f.g.position.distanceTo(cam.position)*Math.tan(cam.fov*PI/360),v=an&&(d<(stufe>1?1.75:stufe?1.25:.85)||f===Z.star&&d<(stufe>1?2.2:1.5));f.nah.forEach(q=>q.visible=v);f.fern.visible=!v}};
   // ---- Umgebungsspiegelung je Einstellung
-  const pm=new T.PMREMGenerator(r),wr=new T.WebGLCubeRenderTarget(stufe>1?128:64,{type:T.HalfFloatType}),wk=new T.CubeCamera(.1,120,wr);let envRT=null;
+  const pm=new T.PMREMGenerator(r),wr=new T.WebGLCubeRenderTarget(stufe>1?128:64,{type:T.HalfFloatType}),wk=new T.CubeCamera(.1,120,wr);const spiegelCache=new Map();
   const versteck=f=>{const l=[];sz.traverse(q=>{if(q.isMesh&&q.visible&&!Object.values(SA).includes(q)&&q.parent){l.push(q);q.visible=false}});f();l.forEach(q=>q.visible=true)};
-  function umgebung(){versteck(()=>{B.SPIEGEL.an.value=0;wk.position.set(0,1.3,-3);wk.update(r,sz);const n=pm.fromCubemap(wr.texture);envRT?.dispose();envRT=n;sz.environment=n.texture})}
+  // Höchstens drei vorberechnete Reflexionskarten. Direktlicht und Boden bleiben dynamisch.
+  function umgebung(key){
+    if(spiegelCache.has(key)){
+      const treffer=spiegelCache.get(key);
+      spiegelCache.delete(key);spiegelCache.set(key,treffer);
+      sz.environment=treffer.texture;return;
+    }
+    versteck(()=>{B.SPIEGEL.an.value=0;wk.position.set(0,1.3,-3);wk.update(r,sz);const n=pm.fromCubemap(wr.texture);spiegelCache.set(key,n);sz.environment=n.texture});
+    if(spiegelCache.size>3){
+      const alt=spiegelCache.keys().next().value;
+      spiegelCache.get(alt).dispose();spiegelCache.delete(alt);
+    }
+  }
   versteck(()=>{for(const k in SA){nurSatz(k);SH[k]=info.sh?.[k]||kugel(k,1.35,k==='v'?-3.5:-3)}});fort();B.LED.value=1;
-  let groesse_=[0,0],skala=1;function groesse(w,h,d){groesse_=[w,h,d];r.setPixelRatio(1);const a=max(2,floor(w*d*skala)&~1),b=max(2,floor(h*d*skala)&~1);r.setSize(a,b,false);post.groesse(a,b);cam.aspect=w/h;const q=stufe>1?2:3;spRT.setSize(max(2,floor(a/q)),max(2,floor(b/q)));B.SPIEGEL.groesse.value.set(a,b);Z.breit=w/h<1?.62:w/h<1.4?.82:1}
+  let groesse_=[0,0],skala=1;function groesse(w,h,d){groesse_=[w,h,d];r.setPixelRatio(1);const a=max(2,floor(w*d*skala)&~1),b=max(2,floor(h*d*skala)&~1);r.setSize(a,b,false);post.groesse(a,b);cam.aspect=w/h;const q=stufe>1?2:3;spRT.setSize(max(2,floor(a/q)),max(2,floor(b/q)));B.SPIEGEL.groesse.value.set(a,b);Z.zuletztNah=null;Z.breit=w/h<1?.62:w/h<1.4?.82:1}
   let letzte=-1,erste=true,nBild=0;const C0=new T.Color(),schw=new T.Color(),lich=new T.Color();
   // Ein Bild: sp = Sekunden im Song
   function male(sp,echt=sp){const b=kl((sp-V0)/TAKT,0,ENDE-.0001);Z.sp=sp;Z.t=echt;Z.b=b;Z.s=b*4;uhr(echt);B.ZEIT.value=F.LICHT.zeit.value=echt;let i=SZ.length-1;while(i>0&&SZ[i].b>b)i--;const q=SZ[i];Z.k=(b-q.b)/(q.e-q.b);const k=Z.k,neu=i!==letzte;letzte=i;Z.schnitt=q.b;nfuss=0;Z.star=null;
@@ -351,19 +380,39 @@ export async function film(o){
     // Alles ausblenden, dann stellt die Einstellung auf, was sie braucht
     ALLE.forEach(f=>{f.g.visible=false});for(const n in D)if(D[n].parent===sz)D[n].visible=false;FL.forEach(f=>f.visible=false);eigeneFahne.visible=false;AU.visible=false;schl.s.visible=false;B.FUSS.value.forEach(v=>v.w=0);E.vorher();
     // Kamera
-    const c=q.c(k),wa=q.schlag?1:.6,ha=.011*(q.dof?.55:1),ti=echt*1.1;const px=c[0]*(Z.breit<1&&abs(c[0])>1.6?mix(1,Z.breit,.5):1);cam.position.set(px+rs(ti,1)*ha,c[1]+rs(ti,2)*ha*.8,c[2]+rs(ti,3)*ha);cam.up.set(sin(c[7]||0),cos(c[7]||0),0);const zielX=(q.b===5||q.b===7||q.b===35||q.b===55)?c[3]:c[3]*mix(1,Z.breit,.6);v1.set(zielX+rs(ti*.9,4)*ha*1.6,c[4]+rs(ti*.9,5)*ha*1.4,c[5]);cam.lookAt(v1);const hv=Math.tan(c[6]*PI/360),as=cam.aspect,fv=as>=1.5?hv:as<.8?hv*(q.dof>1.1?1.26:1.1):hv*1.06;cam.fov=min(88,2*Math.atan(fv)*180/PI*(1-.022*wa*rh*puls(0,6)));cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+    const c=q.c(k),wa=q.schlag?1:.6,ha=.007*(q.dof?.55:1),ti=echt*1.1;const px=c[0]*(Z.breit<1&&abs(c[0])>1.6?mix(1,Z.breit,.5):1);cam.position.set(px+rs(ti,1)*ha,c[1]+rs(ti,2)*ha*.8,c[2]+rs(ti,3)*ha);cam.up.set(sin(c[7]||0),cos(c[7]||0),0);const zielX=(q.b===5||q.b===7||q.b===35||q.b===55)?c[3]:c[3]*mix(1,Z.breit,.6);v1.set(zielX+rs(ti*.9,4)*ha*1.6,c[4]+rs(ti*.9,5)*ha*1.4,c[5]);cam.lookAt(v1);const hv=Math.tan(c[6]*PI/360),as=cam.aspect,fv=as>=1.5?hv:as<.8?hv*(q.dof>1.1?1.26:1.1):hv*1.06;cam.fov=min(88,2*Math.atan(fv)*180/PI*(1-.014*wa*rh*(.5+.5*cos(Z.s*PI*2))**3));cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
     q.f(k);ZU[q.b]?.(k);
     // Solos auf der zweiten Takthälfte. Die Hauptkamera bleibt auf der anderen Achse.
     if((q.b===36||q.b===50||q.b===55)&&k>=.5){
       Z.star=MI;
-      const u=sm(.5,1,k),a=q.b===36?.56-.65*u:q.b===50?-.24+.55*u:.14-.57*u;
+      // Im Tunnel links der ausgestreckten Arme der vorderen Reihe bleiben.
+      const u=sm(.5,1,k),a=q.b===36?.015-.36*u:q.b===50?-.41+.39*u:.14-.57*u;
       const d=q.b===55?2.02:2.55;
       cam.position.set(MI.g.position.x+d*sin(a),1.14+.22*u,MI.g.position.z+d*cos(a));
       cam.up.set(0,1,0);cam.lookAt(MI.g.position.x,1.12+.12*u,MI.g.position.z);
       cam.fov=cam.aspect<1?51:39;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
     }
+    // Die vier Gesichter im Finale schneiden auf derselben Augenlinie.
+    // Die Einzelporträts erhalten eine seitliche Fahrt statt statischem Zoom.
+    const serie=q.b>=58&&q.b<60;
+    const portrait=serie||[5,14,19,23,30,34,39,46,47,54].includes(q.b);
+    const fokus=Z.star||(q.b===5?C_:null);
+    if(portrait&&fokus){
+      const kopf=welt(fokus,'Head').getWorldPosition(v1);
+      const links=(i%2?1:-1),u=sm(0,1,k);
+      if(serie){
+        const a=links*mix(-.25,.14,u),d=mix(1.58,1.27,u);
+        cam.position.set(kopf.x*.55+d*sin(a),kopf.y+.038,-2.8+d*cos(a));
+      }
+      const hoehe=serie?.395:q.b===34?.56:.47;
+      const dist=max(.45,cam.position.distanceTo(kopf));
+      cam.fov=2*Math.atan(max(hoehe,.265/as)/dist)*180/PI;
+      v2.copy(kopf);v2.y-=serie?.061:.094;
+      v2.x+=links*(serie?.013:.046)*sin(k*PI);
+      cam.lookAt(v2);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+    }
     // Hochformat: das Gesicht des Rappers bleibt im Bild
-    if(cam.aspect<1&&Z.star&&!q.stat&&!q.nachher){const e=v1.setFromMatrixPosition(welt(Z.star,'Head').matrixWorld).applyMatrix4(cam.matrixWorldInverse),tx=e.x/max(.2,-e.z),gr=Math.tan(cam.fov*PI/360)*cam.aspect*(q.dof?.14:.5);if(e.z<-.3&&abs(tx)>gr){cam.rotateY(-(Math.atan(tx)-Math.atan(Math.sign(tx)*gr)));cam.updateMatrixWorld(true)}}
+    if(!portrait&&cam.aspect<1&&Z.star&&!q.stat&&!q.nachher){const e=v1.setFromMatrixPosition(welt(Z.star,'Head').matrixWorld).applyMatrix4(cam.matrixWorldInverse),tx=e.x/max(.2,-e.z),gr=Math.tan(cam.fov*PI/360)*cam.aspect*(q.dof?.14:.5);if(e.z<-.3&&abs(tx)>gr){cam.rotateY(-(Math.atan(tx)-Math.atan(Math.sign(tx)*gr)));cam.updateMatrixWorld(true)}}
     // Im Hochformat Platz neben dem Hauptmotiv lassen, ohne die Gruppe zu stauchen.
     if(cam.aspect<1&&q.sp&&!q.stat&&!q.dof&&!q.nachher&&Z.star!==MI){
       const punkt=v1.set(q.sp[0],1.52,q.sp[1]).applyMatrix4(cam.matrixWorldInverse);
@@ -377,23 +426,45 @@ export async function film(o){
         cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
       }
     }
-    spieler(q);E.nachher();ALLE.forEach(f=>HA.haarBild(f,cam,post.h,stufe>1?1:.7));
+    spieler(q);E.nachher();ALLE.forEach(f=>HA.haarBild(f,cam,post.h,stufe>1?1:.7,Z));
     // Führungslicht und Kanten um die Hauptfigur
     const ha_=[...M,MI,S].filter(f=>f.g.visible)[0],mi=q.nah?S:Z.star||[A_,B_,C_].find(f=>f.g.visible)||ha_,z0=nahW?S.g.position:q.kz?v1.set(...q.kz):mi?mi.g.position:v1.set(0,.8,-3),ri=v2.copy(cam.position).sub(z0).setY(0).normalize(),se=v4.set(ri.z,0,-ri.x),ks=q.s==='p'?-1:1;
     KEY.target.position.set(z0.x,1.15,z0.z);KEY.position.copy(KEY.target.position).addScaledVector(ri,2.7).addScaledVector(se,1.9*ks).setY(2.75);KEY.intensity=(nahW?43:61)*(q.key??1)*(q.dof>1?.87:1);KEY.color.setRGB(1,.86,.72);KEY.angle=.62;
     RA.target.position.set(z0.x,1.3,z0.z);RA.position.copy(RA.target.position).addScaledVector(ri,-2.9).addScaledVector(se,2.5*ks).setY(2.7);RA.color.copy(G[1]).multiplyScalar(1/max(.001,max(G[1].r,G[1].g,G[1].b)));RA.intensity=85*(q.rim??1)*mix(.75,1.25,puls2(0,2.4)*rh)*min(1,h[1]+.15);RB.target.position.copy(RA.target.position);RB.position.copy(RB.target.position).addScaledVector(ri,-2.7).addScaledVector(se,-2.6*ks).setY(2.4);RB.color.copy(G[2]).multiplyScalar(1/max(.001,max(G[2].r,G[2].g,G[2].b)));RB.intensity=85*(q.rim??1)*mix(.75,1.25,puls2(1,2.4)*rh)*min(1,h[2]+.15);
     if(q.nachher){const e=1-sm(.7,.95,k);KEY.intensity*=e;RA.intensity*=e;RB.intensity*=e}
-    sz.environmentIntensity=.75;
+    sz.environmentIntensity=.54;
+    const solo=nahW||Z.star===MI||q.dof>1.1;
+    licht(q,Z.s,B.LED.value*(solo?.78:1)*sm(.15,.95,b));
+    // Bei Porträts dem Gesicht folgen. Farbige Kanten vom neutralen Hauptlicht trennen.
+    if(solo&&mi){
+      const kopf=welt(mi,'Head').getWorldPosition(v1);
+      KEY.target.position.lerp(kopf,.82);
+      KEY.position.copy(KEY.target.position).addScaledVector(ri,2.36).addScaledVector(se,1.42*ks).setY(kopf.y+1.04);
+      KEY.angle=.73;KEY.intensity=38*(q.key??1);
+      KEY.color.setRGB(1,.90,.80);
+      RA.intensity*=1.27;RB.intensity*=1.22;
+    }
     // Dunst, Rauch, Kegel
     const du=q.nebel??1,mf=C0.copy(G[0]).multiplyScalar(.30).add(schw.copy(G[1]).multiplyScalar(.13)).add(lich.copy(G[2]).multiplyScalar(.13)),hf=q.s==='v'?.045:q.s==='p'?.055:.075;B.DUNST.value.set(mf.r*hf*1.4,mf.g*hf*1.4,mf.b*hf*1.5,.012+.010*du);sz.background.setRGB(mf.r*hf*.55+.0006,mf.g*hf*.55+.0008,mf.b*hf*.6+.0018);
     const ru=rauch.material.uniforms;ru.f1.value.copy(G[1]).multiplyScalar(.055);ru.f2.value.copy(G[2]).multiplyScalar(.055);ru.f3.value.copy(G[0]).multiplyScalar(.018);ru.st.value=min(1,.34*du);const mm=new T.Matrix4(),da=rauch.geometry.attributes.d;const by=q.s==='v'?9:3;for(let n=0;n<NR;n++){const u=(hs(n+1)+echt*.011*(1+hs(n+9)))%1;mm.makeTranslation((u-.5)*by*2.2,hs(n+5)*(q.s==='v'?1.5:1.1)+.15,-1.5-hs(n+3)*(q.s==='v'?12:11));rauch.setMatrixAt(n,mm);da.setXYZW(n,hs(n+7)*6+echt*.05*(hs(n+2)-.5),2.4+hs(n+4)*2.6,sin(u*PI)*(.5+.5*hs(n+6)),hs(n+8))}da.needsUpdate=rauch.instanceMatrix.needsUpdate=true;
-    const KL=q.s==='v'?[[-7,9,-13,0],[7,9,-13,1],[-3.5,10.4,-13.2,1],[3.5,10.4,-13.2,0],[-11,7,-9,0],[11,7,-9,1]]:q.s==='p'?[[-1.9,4.2,-3,0],[1.9,4.2,-3,1],[-1.9,4.2,-8.6,1],[1.9,4.2,-8.6,0]]:[[-1.35,2.85,-2.8,0],[1.35,2.85,-2.8,1],[-1.35,2.85,-6.5,1],[1.35,2.85,-6.5,0]];const di=new T.Object3D();for(let n=0;n<NK;n++){const e=KL[n];if(!e){kegel.setMatrixAt(n,mm.makeScale(0,0,0));stern.setMatrixAt(n,mm);continue}const g=G[1+e[3]],sw=q.s==='v'?1:.35;di.position.set(e[0],e[1],e[2]);di.rotation.set((q.s==='v'?-.75:-.12)+.28*sw*sin(Z.s*PI/4+n),0,.45*sw*sin(Z.s*PI/4*1.5+n*1.9)-(e[0]>0?.25:-.25)*(q.s==='v'?1:.2));const L=q.s==='v'?13:3.6;di.scale.set(L*.16,L,L*.16);di.updateMatrix();kegel.setMatrixAt(n,di.matrix);kegel.setColorAt(n,C0.copy(g).multiplyScalar((q.s==='v'?.28:.10)*du));di.scale.setScalar(q.s==='v'?1.5:.001);di.updateMatrix();stern.setMatrixAt(n,di.matrix);stern.setColorAt(n,C0.copy(g).multiplyScalar(2.6))}for(const m of [kegel,stern]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
+    const KL=q.s==='v'?[[-7,9,-13,0],[7,9,-13,1],[-3.5,10.4,-13.2,1],[3.5,10.4,-13.2,0],[-11,7,-9,0],[11,7,-9,1]]:q.s==='p'?[[-1.9,4.2,-3,0],[1.9,4.2,-3,1],[-1.9,4.2,-8.6,1],[1.9,4.2,-8.6,0]]:[[-1.35,2.85,-2.8,0],[1.35,2.85,-2.8,1],[-1.35,2.85,-6.5,1],[1.35,2.85,-6.5,0]];const di=new T.Object3D();for(let n=0;n<NK;n++){const e=KL[n];if(!e){kegel.setMatrixAt(n,mm.makeScale(0,0,0));stern.setMatrixAt(n,mm);continue}const g=G[1+e[3]],sw=q.s==='v'?1:.35;di.position.set(e[0],e[1],e[2]);di.rotation.set((q.s==='v'?-.75:-.12)+.28*sw*sin(Z.s*PI/4+n),0,.45*sw*sin(Z.s*PI/4*1.5+n*1.9)-(e[0]>0?.25:-.25)*(q.s==='v'?1:.2));// Schnittpunkt der Achse mit dem Boden auch für den reflektierten Lichtfleck.
+      const strahl=v1.set(0,-1,0).applyQuaternion(di.quaternion);
+      const L=e[1]/max(.35,-strahl.y);
+      if(n<4)B.KEGEL.value[n].set(e[0]+L*strahl.x,e[2]+L*strahl.z,1/(.11+L*L*.024),du*h[1+e[3]]);
+      di.scale.set(L*.16,L,L*.16);di.updateMatrix();kegel.setMatrixAt(n,di.matrix);kegel.setColorAt(n,C0.copy(g).multiplyScalar((q.s==='v'?.39:.155)*du));di.scale.setScalar(q.s==='v'?1.5:.001);di.updateMatrix();stern.setMatrixAt(n,di.matrix);stern.setColorAt(n,C0.copy(g).multiplyScalar(2.6))}for(const m of [kegel,stern]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
     // Feuer auf den Schlag, Funken, Konfetti
     const fa=q.feuer?max(Math.exp(-((b-q.b)*4)%4*1.1),0)*(b-q.b<4?1:0):0;feuer.visible=fa>.02;if(feuer.visible){const u=feuer.material.uniforms;u.ze.value=echt;u.an.value=fa;q.feuer.forEach(([x,z],n)=>u.x.value[n].set(x*mix(1,Z.breit,.5),0,z));RA.intensity+=fa*60}
     funken.visible=!!q.funken||q.b===62;if(funken.visible){const u=funken.material.uniforms;u.ze.value=echt;u.an.value=q.b===62?1-sm(.1,.3,k):1;(q.funken||[[-4,-7],[4,-7]]).forEach(([x,z],n)=>u.x.value[n].set(x*mix(1,Z.breit,.5),0,z))}
     konf.visible=!!q.konf;if(konf.visible){konf.material.uniforms.ze.value=(b-60)*TAKT;konf.material.uniforms.li.value.copy(G[1]).add(G[2]).multiplyScalar(.10).add(C0.setRGB(.5,.45,.4));konf.material.uniforms.m.value.set(0,0,-3.2)}
     LF.value.setRGB(9,8.4,7.6);
-    if(neu)umgebung();if(stufe>1||neu||!(nBild++&1))spiegeln();else nah(1);
+    if(neu){
+      // Die aufwendige Umgebungsaufnahme nur bei einem Licht- oder Ortswechsel erneuern.
+      const umfeld=stufe>1?q.s+q.l:q.s;
+      if(umfeld!==Z.umfeld){umgebung(umfeld);Z.umfeld=umfeld}
+    }
+    // Bei einem Kameraschnitt nie die Reflexion der alten Perspektive zeigen.
+    if(stufe>1||neu||Z.zuletztNah!==nahW||Z.zuletztSolo!==solo||!(nBild++&1))spiegeln();else nah(1);
+    Z.zuletztNah=nahW;Z.zuletztSolo=solo;
     const an=b<.6?1-sm(.02,.5,b):b>67.2?sm(67.25,67.95,b):0,fz=Z.star===MI?cam.position.distanceTo(welt(MI,"Head").getWorldPosition(v1)):typeof q.fo==='function'?q.fo(k):q.fo||(mi?max(.4,v1.setFromMatrixPosition(welt(mi,'Head').matrixWorld).sub(cam.position).dot(v2.set(0,0,-1).transformDirection(cam.matrixWorld))-.07):4);schw.setRGB(...F_[2]).multiplyScalar(.10);lich.setRGB(1.03,1,.955);
-    const fk=mix(fz,nahA-.05,sm(.35,.8,nahW));post.male(sz,cam,{zeit:echt,fokus:fk,dof:(q.dof??.19)*.66,belich:1.16,schatten:schw,lichter:lich,schwarz:an,weiss:0,bloom:.055,streif:.17,rand:.68,satt:1.035,ab:.29,balken:o.balken?o.balken():0});return i}
+    const fk=nahW?nahA-.05:fz;post.male(sz,cam,{zeit:echt,fokus:fk,dof:solo?1.24:(q.dof??.28)*.76,belich:solo?1.04:1.08,schatten:schw,lichter:lich,schwarz:an,weiss:0,bloom:.079,streif:.14,rand:.59,satt:.99,ab:0,balken:o.balken?o.balken():0});return i}
   return{SH,male,groesse,setzSkala(s){if(abs(s-skala)>.01){skala=s;groesse(...groesse_)}},skala:()=>skala,druck:druck_,SP,Z,SZ,ENDE:V0+ENDE*TAKT,TAKT,V0,r,cam,sz,teile:(a)=>{A_=M[a[0]];B_=M[a[1]];C_=M[a[2]]},ALLE,D}}

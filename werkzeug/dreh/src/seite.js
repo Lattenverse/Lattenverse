@@ -15,7 +15,10 @@ async function laden(){
   f=await film({leinwand:cv,weg:'./',stufe,figur:fig,fort:p=>{$('bal').style.width=Math.round(p*70)+'%'}});groesse();
   // Alle Kulissen einmal zeichnen, damit im Film nichts ruckelt
   const L=[.5,4.5,8.6,21.5,26.5,34.5,37.5,60.5,62.8,56.7];sag('Licht wird eingerichtet');await pause_(40);
+  // Shader und Kulissen in kleiner Auflösung vorwärmen. Erst danach das Gerät messen.
+  f.setzSkala(.38);
   for(const [i,b] of L.entries()){f.male(f.V0+b*f.TAKT,0);f.r.info.reset();$('bal').style.width=70+Math.round((i+1)/L.length*26)+'%';await pause_(30)}
+  f.setzSkala(1);
   // Messen, wie schnell das Gerät ist, und die Auflösung gleich passend setzen
   const g=f.r.getContext(),px=new Uint8Array(4),mess=()=>{const t=performance.now();for(let i=0;i<2;i++)f.male(f.V0+56.72*f.TAKT,0);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);f.r.info.reset();return(performance.now()-t)/2};mess();const ms=mess();if(mobil&&ms>26)f.setzSkala(ms>70?.5:ms>42?.66:.8);
   window.__lied=await Promise.race([lied,pause_(9000)]);f.male(f.V0+(stufe>1?20.4:56.75)*f.TAKT,0);f.r.info.reset();$('bal').style.width='100%';document.body.classList.add('bereit');$('los').disabled=false;sag('Action!')}

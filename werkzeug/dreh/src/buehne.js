@@ -1,6 +1,7 @@
 // Kulissen: Geometrie mit gebackenem Licht in drei Gruppen, die zur Musik gefärbt und gemischt werden
 import * as T from 'three';
 export const GRUPPEN={value:[new T.Color(),new T.Color(),new T.Color()]};// Farbe und Stärke je Lichtgruppe
+export const KEGEL={value:Array.from({length:4},()=>new T.Vector4())};
 export const SPIEGEL={bild:{value:null},an:{value:0},groesse:{value:new T.Vector2(1,1)}};export const FUSS={value:Array.from({length:14},()=>new T.Vector4(0,0,0,0))};export const DUNST={value:new T.Vector4(.02,.025,.04,.018)};export const ZEIT={value:0};export const LED={value:1};
 // Kachelbares Rauschen: R fein, G Flecken, B Risse, A grob
 export function rauschTextur(n=512){const c=(p)=>{const a=new Float32Array(p*p);for(let i=0;i<p*p;i++)a[i]=Math.random();return(x,y)=>{x*=p;y*=p;const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);const q=(i,j)=>a[((i%p+p)%p)+((j%p+p)%p)*p];return (q(i,j)*(1-u)+q(i+1,j)*u)*(1-v)+(q(i,j+1)*(1-u)+q(i+1,j+1)*u)*v}};
@@ -9,13 +10,13 @@ export function rauschTextur(n=512){const c=(p)=>{const a=new Float32Array(p*p);
 async function lichtkarte(weg,n,N){const cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d',{willReadFrequently:true}),o=new Uint8Array(N*N*4);for(let k=0;k<3;k++){const b=await createImageBitmap(await(await fetch(weg+'licht_'+n+k+'.webp')).blob());g.drawImage(b,0,0,N,N);b.close();const d=g.getImageData(0,0,N,N).data;for(let y=0;y<N;y++){const s=(N-1-y)*N*4,z=y*N*4;for(let x=0;x<N;x++)o[z+x*4+k]=d[s+x*4]}}
   const t=new T.DataTexture(o,N,N);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
 const VK=`attribute vec2 au;attribute vec2 al;attribute vec4 ac;attribute vec2 am;varying vec2 vAu;varying vec2 vAl;varying vec4 vAc;flat varying vec2 vAm;varying vec3 vW;varying vec3 vWn;`;
-const FK=`varying vec2 vAu;varying vec2 vAl;varying vec4 vAc;flat varying vec2 vAm;varying vec3 vW;varying vec3 vWn;uniform sampler2D lk;uniform vec3 lkM;uniform vec3 gr[3];uniform sampler2D ra;uniform sampler2D at;uniform sampler2D sp;uniform float spAn;uniform vec2 spG;uniform vec4 fuss[14];uniform vec4 dunst;uniform float zeit;uniform float led;uniform float naess;
+const FK=`varying vec2 vAu;varying vec2 vAl;varying vec4 vAc;flat varying vec2 vAm;varying vec3 vW;varying vec3 vWn;uniform sampler2D lk;uniform vec3 lkM;uniform vec3 gr[3];uniform sampler2D ra;uniform sampler2D at;uniform sampler2D sp;uniform float spAn;uniform vec2 spG;uniform vec4 fuss[14];uniform vec4 kegel[4];uniform vec4 dunst;uniform float zeit;uniform float led;uniform float naess;
 vec4 R(vec2 p){return texture2D(ra,p);}
 vec2 wuv(){vec3 a=abs(vWn);return a.y>.6?vW.xz:a.x>a.z?vec2(vW.z,vW.y):vW.xy;}
 `;
 export async function ladeSatz(weg,name,info,o){const {gunzipSync}=o;const d=gunzipSync(new Uint8Array(await(await fetch(weg+'satz_'+name+'.bin.gz')).arrayBuffer())).buffer,k=info[name],n=k.n,g=new T.BufferGeometry(),q=new Int16Array(d,k.p,n*4),p=new Float32Array(n*3);for(let i=0;i<n;i++)for(let a=0;a<3;a++)p[i*3+a]=q[i*4+a]*k.s;
   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(d,k.nr,n*4),4,true));g.setAttribute('au',new T.BufferAttribute(new Float32Array(d,k.u,n*2),2));g.setAttribute('al',new T.BufferAttribute(new Uint16Array(d,k.l,n*2),2,true));g.setAttribute('ac',new T.BufferAttribute(new Uint8Array(d,k.c,n*4),4,true));g.setAttribute('am',new T.BufferAttribute(new Uint8Array(d,k.m,n*2),2));g.setIndex(new T.BufferAttribute(new Uint32Array(d,k.i,k.f*3),1));
-  const m=new T.MeshStandardMaterial({roughness:.8,metalness:0,envMapIntensity:.8}),u={lk:{value:await lichtkarte(weg,name,o.N)},lkM:{value:new T.Vector3(...k.M)},gr:GRUPPEN,ra:{value:o.ra},at:{value:o.at},sp:SPIEGEL.bild,spAn:SPIEGEL.an,spG:SPIEGEL.groesse,fuss:FUSS,dunst:DUNST,zeit:ZEIT,led:LED,naess:{value:o.naess??1}};
+  const m=new T.MeshStandardMaterial({roughness:.8,metalness:0,envMapIntensity:.8}),u={lk:{value:await lichtkarte(weg,name,o.N)},lkM:{value:new T.Vector3(...k.M)},gr:GRUPPEN,ra:{value:o.ra},at:{value:o.at},sp:SPIEGEL.bild,spAn:SPIEGEL.an,spG:SPIEGEL.groesse,fuss:FUSS,kegel:KEGEL,dunst:DUNST,zeit:ZEIT,led:LED,naess:{value:o.naess??1}};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=VK+"\n"+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvAu=au;vAl=al;vAc=ac;vAm=am;vW=(modelMatrix*vec4(transformed,1.)).xyz;vWn=normal;');
     s.fragmentShader=FK+"\n"+s.fragmentShader.replace('#include <color_fragment>',`
   int M=int(vAm.x+.5),G=int(vAm.y+.5);vec2 w=wuv();vec3 f=vAc.rgb;float hell=1.+vAc.a*3.;float ro=.8,me=0.,ho=0.;vec3 em=vec3(0.);float nass=0.,spi=0.;vec4 r1=R(w*.37),r2=R(w*.071+.31),r3=R(w*1.9);
@@ -69,10 +70,19 @@ export async function ladeSatz(weg,name,info,o){const {gunzipSync}=o;const d=gun
     .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=M==8?em:em*(G==0?gr[0]:G==1?gr[1]:gr[2]);`)
     .replace('#include <aomap_fragment>',`{vec3 l=texture2D(lk,vAl).rgb;l=l*l*lkM;vec3 E=l.r*gr[0]+l.g*gr[1]+l.b*gr[2];float sch=1.;if(vWn.y>.5)for(int i=0;i<14;i++){vec4 b=fuss[i];if(b.w>0.){vec2 dd=vW.xz-b.xy;float r=dot(dd,dd)/(b.z*b.z);
     sch*=1.-b.w*(.62*exp(-r)+.38*exp(-.29*r));}}
+  if((M==1||M==9)&&vWn.y>.65){
+    for(int j=0;j<4;j++){
+      vec4 spot=kegel[j];
+      vec2 delta=vW.xz-spot.xy;
+      float d2=dot(delta,delta)*spot.z;
+      vec3 licht=gr[1+(j%2)]*spot.w;
+      E+=licht*(.62*exp(-d2*1.84)+.11*exp(-d2*.4));
+    }
+  }
   reflectedLight.directDiffuse*=sch;
   reflectedLight.directSpecular*=sch;
   reflectedLight.indirectDiffuse+=E*material.diffuseColor*sch;reflectedLight.indirectSpecular*=min(1.,dot(E,vec3(.5))+.05)*sch;
-  if(spi>0.&&spAn>.5){vec2 s=gl_FragCoord.xy/spG;s.x=1.-s.x;vec2 vz=(vec2(r1.g,r1.r)-.5)*.018+(vec2(R(w*.9).g,R(w*.9+.5).g)-.5)*.012;float ra_=.5+ro*5.1;vec3 sb=textureLod(sp,s+vz*vec2(.6,1.6),ra_).rgb*.6+textureLod(sp,s+vz*vec2(.6,1.6)+vec2(0.,.012),ra_+1.).rgb*.4;float co=saturate(dot(geometryNormal,geometryViewDir));float fr=.035+.965*pow(1.-co,4.2);reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,vec3(0.),spi);totalEmissiveRadiance+=sb*fr*spi*sch*mix(.62,1.04,nass);}}`)
+  if(spi>0.&&spAn>.5){vec2 s=gl_FragCoord.xy/spG;s.x=1.-s.x;vec2 vz=(vec2(r1.g,r1.r)-.5)*.018+(vec2(R(w*.9).g,R(w*.9+.5).g)-.5)*.012;float ra_=.48+ro*4.6;vec3 sb=textureLod(sp,s+vz*vec2(.6,1.6),ra_).rgb*.6+textureLod(sp,s+vz*vec2(.6,1.6)+vec2(0.,.012),ra_+1.).rgb*.4;float co=saturate(dot(geometryNormal,geometryViewDir));float fr=.035+.965*pow(1.-co,4.2);reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,vec3(0.),spi);totalEmissiveRadiance+=sb*fr*spi*sch*mix(.78,1.32,nass);}}`)
     .replace('#include <opaque_fragment>',`#include <opaque_fragment>
   {float de=length(vW-cameraPosition);float a=1.-exp(-de*dunst.w*(.7+.6*R(vW.xz*.03+zeit*.01).a));gl_FragColor.rgb=mix(gl_FragColor.rgb,dunst.rgb,a);}`)};
   m.customProgramCacheKey=()=>'satz';m.transparent=false;m.polygonOffset=false;

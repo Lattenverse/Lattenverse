@@ -70,7 +70,7 @@ transformed+=pz.xyz;vPz=pd.xy;
     float fleck=rau(vR*122.)-.5;
     float pore=(rau(vR*620.)-.5)*(1.-smoothstep(.0007,.0025,px));
     tf=h*h*gr*vec3(.95,.94,.945)*(1.+.14*fleck+.10*pore);
-    tf*=mix(vec3(1.),vec3(.66,.56,.55),lid);
+    tf*=mix(vec3(1.),vec3(.72,.64,.63),lid);
     tf*=mix(vec3(1.),vec3(1.04,.65,.66),lippe);
     feucht=lippe*.8+.24*front*(1.-smoothstep(.0,.024,v.x));
   }
@@ -87,10 +87,10 @@ transformed+=pz.xyz;vPz=pd.xy;
     tf=mix(iq,vec3(.65,.63,.615),smoothstep(.43-w,.43+w,r));
     tf*=1.-.72*smoothstep(.08,.56,d.y);
     tf*=1.-.48*smoothstep(.4,.97,abs(d.x));
-    float glanz=length(q-vec2(-.14,.16));
-    gSt=(1.-smoothstep(.033,.082+w,glanz))*(1.-smoothstep(.002,.007,px));
+    float glanz=length((q-vec2(-.14,.11))*vec2(.87,1.2));
+    gSt=(1.-smoothstep(.055,.113+w,glanz))*(1.-smoothstep(.002,.007,px));
   }
-  else if(typ>8.5&&typ<9.5){tf=mix(tf,vec3(1.,.70,.22),gold*step(.0,vR.z));if(gold>.5){vec3 q=vR*760.;gId=vec3(h1(floor(q)),h1(floor(q)+3.7),h1(floor(q)+9.1))-.5;gNah=.9;gSt=step(.35,h1(floor(q)+1.3));tf=mix(tf,vec3(.92,.95,1.),gSt*.55);}}
+  else if(typ>8.5&&typ<9.5){tf=mix(tf,vec3(1.,.70,.22),gold*step(.0,vR.z));if(gold>.5){vec3 q=vR*760.;gId=vec3(h1(floor(q)),h1(floor(q)+3.7),h1(floor(q)+9.1))-.5;gNah=.9;gSt=step(.35,h1(floor(q)+1.3))*(1.-smoothstep(.001,.005,px));tf=mix(tf,vec3(.92,.95,1.),gSt*.55);}}
   // Auf dem unverformten Schnittmuster bleiben Borten und Einsätze beim Tanz fest.
 
   if(druck.y>.5 && (zone==1||zone==3||zone==4)){
@@ -138,7 +138,7 @@ diffuseColor.a=haarA;if(haarA<.01)discard;
 #endif
 `)
   .replace('#include <metalnessmap_fragment>',`float metalnessFactor=typ>9.5&&typ<10.5?1.:typ>8.5&&typ<9.5?gold*.95:typ>20.5&&typ<21.5?.88:typ>21.5&&typ<22.5?.96:0.;if(typ>17.5&&typ<18.5){roughnessFactor=.24;metalnessFactor=.55;}metalnessFactor=mix(metalnessFactor,.77,borte);roughnessFactor=mix(roughnessFactor,.23,borte);`)
-  .replace('#include <emissivemap_fragment>',`if(typ>7.5&&typ<8.5)totalEmissiveRadiance+=vec3(.9,.94,1.)*gSt;else if(typ>15.5&&typ<16.5)totalEmissiveRadiance+=tf*lampe.z*2.5;else if(typ>16.5&&typ<17.5)totalEmissiveRadiance+=lampF;else if(typ>18.5&&typ<19.5)totalEmissiveRadiance+=tf*lampe.x;else if(typ>19.5&&typ<20.5)totalEmissiveRadiance+=tf*lampe.y;else if(typ>24.5&&typ<25.5)totalEmissiveRadiance+=tf*.10;`)
+  .replace('#include <emissivemap_fragment>',`if(typ>7.5&&typ<8.5)totalEmissiveRadiance+=vec3(1.5,1.6,1.85)*gSt;else if(typ>15.5&&typ<16.5)totalEmissiveRadiance+=tf*lampe.z*2.5;else if(typ>16.5&&typ<17.5)totalEmissiveRadiance+=lampF;else if(typ>18.5&&typ<19.5)totalEmissiveRadiance+=tf*lampe.x;else if(typ>19.5&&typ<20.5)totalEmissiveRadiance+=tf*lampe.y;else if(typ>24.5&&typ<25.5)totalEmissiveRadiance+=tf*.10;`)
   .replace('#include <normal_fragment_maps>',`
 #ifndef PELZ
   {float hh=hoehe(typ,vR);float nah=clamp(2.2-px*(typ>1.5&&typ<2.5?400.:typ>3.5&&typ<4.5?260.:typ>5.5&&typ<6.5?500.:1500.),0.,1.);vec3 vp=-vViewPosition;vec3 sx=dFdx(vp),sy=dFdy(vp);vec2 dh=vec2(dFdx(hh),dFdy(hh))*nah;vec3 r1=cross(sy,normal),r2=cross(normal,sx);float de=dot(sx,r1)*faceDirection;vec3 g=sign(de)*(dh.x*r1+dh.y*r2);vec3 nn=abs(de)*normal-g;normal=dot(nn,nn)>1e-20?normalize(nn):normal;}
@@ -155,7 +155,10 @@ diffuseColor.a=haarA;if(haarA<.01)discard;
   float rand=pow(1.-saturate(dot(normal,geometryViewDir)),3.5);
   if(typ>6.5&&typ<7.5){// Warmes Streulicht am Rand, Glanz nur auf feuchten Stellen.
     reflectedLight.indirectDiffuse+=e*vec3(.029,.011,.007)*ao*(.65+rand);
-    reflectedLight.directDiffuse*=vec3(1.025,.986,.973);
+    // Weicher Aufheller nahe der Kamera. Streulicht fällt seitlich warm aus.
+    float weich=smoothstep(-.25,.88,dot(normal,normalize(vec3(.38,.28,.92))));
+    reflectedLight.indirectDiffuse+=material.diffuseColor*ao*(vec3(.115,.126,.163)*weich+vec3(.17,.052,.022)*rand);
+    reflectedLight.directDiffuse*=vec3(.97,.968,.97);
     reflectedLight.directSpecular*=.68+.38*feucht;
     reflectedLight.indirectSpecular*=.62+.48*feucht;}
   else if(typ>.5&&typ<3.5||typ>5.5&&typ<6.5){reflectedLight.indirectDiffuse+=e*rand*.10*ao*(.3+tf);}
@@ -179,7 +182,14 @@ function geo(namen,o={}){
   const p=new Float32Array(n*3),nr=new Int8Array(n*4),bi=new Uint8Array(n*4),bg=new Uint8Array(n*4),fa=new Uint8Array(n*4),pa=new Uint8Array(n*4),uv=new Int16Array(n*2),ix=n>65535?new Uint32Array(f*3):new Uint16Array(f*3);let a=0,b=0;const pz=o.pelz&&new Int16Array(n*4),pd=o.pelz&&new Uint8Array(n*4);
   for(const k of namen){const t=K.teile[k],sicht=sicht_(t);{const s=sicht(Int16Array,t.p,t.n*4);for(let i=0;i<t.n;i++)for(let k=0;k<3;k++)p[(a+i)*3+k]=s[i*4+k]*t.s}nr.set(sicht(Int8Array,t.nr,t.n*4),a*4);bi.set(sicht(Uint8Array,t.bi,t.n*4),a*4);bg.set(sicht(Uint8Array,t.bg,t.n*4),a*4);fa.set(sicht(Uint8Array,t.fa,t.n*4),a*4);pa.set(sicht(Uint8Array,t.pa,t.n*4),a*4);uv.set(sicht(Int16Array,t.uv,t.n*2),a*2);if(pz){pz.set(sicht(Int16Array,t.pz,t.n*4),a*4);pd.set(sicht(Uint8Array,t.pd,t.n*4),a*4)}
     if(k.startsWith('kappe_')){
-      for(let j=3*a;j<3*(a+t.n);j+=3)p[j+1]+=.005+.018*T.MathUtils.smoothstep(p[j+2],.055,.19);
+      for(let j=3*a;j<3*(a+t.n);j+=3){
+        const vorne=T.MathUtils.smoothstep(p[j+2],.055,.19);
+        p[j+1]+=.007+.022*vorne;
+        if(k!=='kappe_f'){
+          p[j]*=1.05;
+          p[j+2]=.05+1.095*(p[j+2]-.05);
+        }
+      }
     }
     if(/^(kette_|panzer_)/.test(k)){
       for(let j=3*a;j<3*(a+t.n);j+=3){
