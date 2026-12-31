@@ -16,7 +16,7 @@ const ST=[
  {w:'sevderus',n:'Security & Rücken',r:'Such dort, wo das Eisen weint.',m:'zug',g:[['Security? Ich mache nur Rücken.',[['Rücken reicht.','Rücken reicht IMMER. Meiner reicht bis zum Bahnhof.'],['Du müsstest Leute aufhalten.','Ich stehe verkehrt herum hin. Dann kommt niemand mehr vorbei.'],['Und vorne?','Vorne ist auch Rücken. Nur andersrum.']]],['Zuerst zeigst du mir deinen. Fünf Klimmzüge.',null]],e:'Das war ein Rücken. Klein, aber er hat Träume. Ich komme mit.'}];
 // Die Zugabe hat eigene Stationen. Freischaltung und Abrechnung des ersten Drehs bleiben bestehen.
 const N=ST.length,erst=()=>S?.vd?.v===2?S.vd:null,vd=()=>erst()?.zugabe||erst(),
-  wiederholbar=()=>erst()?.f===2&&!erst().zugabe,
+  wiederholbar=()=>erst()?.f===2&&fertig(),
   frei=()=>fertig()||erst()?.f===2,
   laeuft=()=>!!vd()&&vd().i<N,fertig=()=>!!vd()&&vd().i>=N,lies=()=>{try{const q=JSON.parse(lsG('dreh')||'{}');return q&&typeof q==='object'?q:{}}catch{return{}}};
 const BHF=()=>{const [x,y]=P3(...ORT.bahnhof);return[x-212,y+36]};
@@ -35,13 +35,15 @@ function angebot(){
  audio();const f=()=>{
   if(zugabe){
    if(!wiederholbar())return stadt();
-   erst().zugabe={i:0,t:Date.now(),f:2};
+   // Nur die letzte Zugabe behalten. Ältere Spielstände ohne Rundennummer zählen als erste Zugabe.
+   const alt=erst().zugabe,runde=alt?(alt.runde||1)+1:1;
+   erst().zugabe={runde,i:0,t:Date.now(),f:2};
   }else{
    if(vd())return stadt();
    S.vd={v:2,i:0,t:Date.now(),f:0};
   }
-  save();stadt();knopf();SND.geschenk();karte('Station 1',ST[0].r)};f.kn='Also nichts';
- gespraech('mamba',[['Okay. Das war brutal. Wir drehen ein Video, und du hilfst uns.',[['Was bekomme ich?','Fame. Und du darfst einmal die Butter halten.'],['Habe ich eine Wahl?','Klar. Ja oder gerne.'],['Ich bin dabei!','Es war keine Frage. Aber schön, dass du mitdenkst.']]]],e=>LADEN.schritt(e,wer('maho'),'Wir haben alles. Ausser Wand, Tanz, Latte, Schmuck, Kamera, Security und Bewilligung.',[['Also nichts',f,'big']]));return true}
+  S.drehLicht=1;save();stadt();knopf();SND.geschenk();karte('Station 1',ST[0].r)};f.kn='Also nichts';
+ gespraech('mamba',[['Okay. Das war brutal. Wir drehen ein Video, und du hilfst uns.',[['Was bekomme ich?','Fame. Und du darfst einmal die Butter halten.'],['Habe ich eine Wahl?','Klar. Ja oder gerne.'],['Ich bin dabei!','Es war keine Frage. Aber schön, dass du mitdenkst.']]]],e=>LADEN.schritt(e,wer('maho'),'Wir haben alles. Ausser Wand, Tanz, Latte, Schmuck, Kamera, Security und Bewilligung.',zugabe?[['Event starten',f,'big'],['Später',stadt]]:[['Also nichts',f,'big']]));return true}
 function treff(){const v=vd();if(!v||v.i>=N)return;audio();const s=ST[v.i],ende=e=>{if(!s.m)return weiter();aufgabe(s.m,()=>LADEN.schritt(fenster(),wer(s.w),s.e,[['Zum Dreh!',weiter,'big']]))};ende.kn=s.m?'Los':s.kn;gespraech(s.w,s.g,ende)}
 function weiter(){const v=vd(),s=ST[v.i];v.i++;v.t=Date.now();save();stadt();knopf();SND.geschenk();if(v.i>=N)karte('Alle da!','Ab zum Bahnhof.',heim);else karte(s.kn?'Gesperrt!':s.n+' ✓',ST[v.i].r)}
 // ===== Die kleinen Aufgaben: eine Zeichenfläche 360 × 330, Tippen und Halten =====
@@ -114,7 +116,8 @@ function liste(){const v=vd();dialog('<h2>'+ST[v.i].n+'</h2><div class="drehL">'
 function film(){
  if(!frei())return set();
  const n=lies(),aktionen=[['Action!',()=>{const v=vd();if(fertig()&&v===erst().zugabe)v.gedreht=true;save();location.href='dreh/'},'big']];
- if(wiederholbar())aktionen.push(['Event nochmals · Rap-Battle',()=>CREW.battle()]);
+ if(wiederholbar())aktionen.push(['Event nochmals<small>Rap-Battle</small>',()=>CREW.battle()]);
+ else if(laeuft())aktionen.push(['Weiter · '+vd().i+'/'+N,set]);
  aktionen.push(['Zurück',stadt]);
  dialog('<h2>'+(vd().f?'Videodreh':'Alles bereit')+'</h2><div class="dreiR">'+bilder(['jeko','mamba','maho'])+'</div>'+(n.b?'<h3 class="mid">Bester Fame: '+fmt(n.b)+'</h3>':'<p class="sub">Du spielst im Hintergrund mit.</p>'),aktionen)}
 // ===== Charterfolg, und dann die Abrechnung =====
@@ -152,4 +155,4 @@ $('drehB').onclick=()=>{
  if(!S.drehLicht){S.drehLicht=1;save();knopf()}
  set();
 };
-return{inStadt,ueber,takt,mess,set,liste,angebot,treff,weiter,aufgabe,charts,abrechnung,wo:wo_,ST,N,get M(){return M},knopf:()=>frei()?'<button id="insDreh">Videodreh</button>':'',film}})();
+return{inStadt,ueber,takt,mess,set,liste,angebot,treff,weiter,aufgabe,charts,abrechnung,wo:wo_,ST,N,get M(){return M},knopf:()=>'<button id="insDreh">Videodreh</button>',film}})();
