@@ -18,6 +18,7 @@ Zuerst `AGENTS.md` lesen, dort stehen die verbindlichen Regeln. Diese Datei erkl
 - `dreh/`: Videodreh am Bahnhof. `jagd.js` ist die Schnitzeljagd in der Stadt (nach gewonnenem Rap-Battle acht Leute anwerben, mit kleinen Aufgaben), `index.html` mit `film.js` der Musikfilm in Echtzeit-3D (three.js) über den ganzen Song, in dem man im Hintergrund mitspielt. Quellen und Blender-Skripte in `werkzeug/dreh/`.
 - `spital/`: Spital mit der Lattenschwester, Visite als kleines Fragespiel.
 - `app/`, `app.webmanifest`: Symbole und Beschreibung, damit man die Stadt als App auf den Startbildschirm legen kann.
+- `wohnen/`: Häuser von innen. `moebel.js` Katalog und Zeichnungen, `wohnen.js` Raum mit Blick auf Luzern, Einrichten, Besuch bei Nachbarn. Einrichtung im Profil als kurzer Text (`wo`).
 - `bruch/`: Steinbruch mit dem Kräutermann, der durch die Stadt spaziert und beim ersten Mal von selbst fragt. Zwei mit Path Tracing gerechnete Filme und dazwischen ein Minispiel, in dem man einen Bonsai aus dem Fels reisst. Danach Bergsturz und Spital. Blender-, Physik-, Staub- und Tonskripte in `werkzeug/bruch/`.
 - `zuli/`: Gartencenter ausserhalb der Karte, mit Gaggimann. `stadt.js` (Frage, Einkauf buchen, Bonsi im Garten), `arten.js` (25 Bonsi mit Preisen), `klein.webp` (Bilder für den Garten). Die Halle ist ein Panorama zum Umsehen mit Drehtellern.
 - `live/`: wer online ist, gemeinsam im Casino, im Shop, im Fauna und an der Määs, feste Grüsse. `stimme/`: Murmelstimmen.
@@ -30,6 +31,6 @@ Zuerst `AGENTS.md` lesen, dort stehen die verbindlichen Regeln. Diese Datei erkl
 In `index.html` eintragen: `GEB`, `RANG`, `ORT`, `GROSS`, `GASSEN`, `JOB`, `hoch`, `ZF`, `ZHOCH`, `ware`, `wareName`, `GID`, `EIGEN`. Spiele zusätzlich in `spielwahl.js`, Vorschaubild `<spiel>.jpg` (780×1170) und Ranglisten-Namen in `index.html` und `casino/board.js` (beide gleich halten).
 
 ## Offen
-- Auf echten Handys und mit echtem Ton ungeprüft: Keller, Rap-Crew, Freistoss, Show, Boote, Rutschen, Bahnhof, Fasnachtsglobus, Schnitzeljagd zum Videodreh, Steinbruch, Määs mit allen Spielen, Nachtklub Fauna, Ultimates auf der Bühne, Live-Grüsse, Stimmen.
+- Auf echten Handys und mit echtem Ton ungeprüft: Häuser von innen, Keller, Rap-Crew, Freistoss, Show, Boote, Rutschen, Bahnhof, Fasnachtsglobus, Schnitzeljagd zum Videodreh, Steinbruch, Määs mit allen Spielen, Nachtklub Fauna, Ultimates auf der Bühne, Live-Grüsse, Stimmen.
 - Gesamtrangliste nur mit erfundenen Einträgen geprüft, nicht gegen die echten Server.
 - Optik: Häuserzeilen wiederholen sich, Autos überdecken sich in Kurven, Namensschild von Haus und Figur steht manchmal doppelt, einfache Flachdächer (KKL, Revision, Bahnhof) wirken leerer als das Casino.
