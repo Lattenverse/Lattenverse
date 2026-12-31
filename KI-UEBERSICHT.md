@@ -16,6 +16,8 @@ Zuerst `AGENTS.md` lesen, dort stehen die verbindlichen Regeln. Diese Datei erkl
 - `guetsch/`: Hotel Château Gütsch. `fauna/`: Nachtklub Fauna zum Reingehen, mit Tanzspiel im Takt.
 - `fest/`: Feste nach Datum. Silvesterfeuerwerk als WebGL-Kino mit Musik vor einem gerechneten 3D-Panorama von Luzern, gestartet von drei Dampfschiffen, Bilder als `.webp`, Blender-Skripte dazu in `werkzeug/silvester/` (`?probe=silvester`) und Dreikönigskuchen (`?probe=koenig`).
 - `dreh/`: Videodreh am Bahnhof. `jagd.js` ist die Schnitzeljagd in der Stadt (nach gewonnenem Rap-Battle acht Leute anwerben, mit kleinen Aufgaben), `index.html` mit `film.js` der Musikfilm in Echtzeit-3D (three.js) über den ganzen Song, in dem man im Hintergrund mitspielt. Quellen und Blender-Skripte in `werkzeug/dreh/`.
+- `spital/`: Spital mit der Lattenschwester, Visite als kleines Fragespiel.
+- `bruch/`: Steinbruch mit dem Kräutermann, der durch die Stadt spaziert und beim ersten Mal von selbst fragt. Zwei mit Path Tracing gerechnete Filme und dazwischen ein Minispiel, in dem man einen Bonsai aus dem Fels reisst. Danach Bergsturz und Spital. Blender-, Physik-, Staub- und Tonskripte in `werkzeug/bruch/`.
 - `live/`: wer online ist, gemeinsam im Casino, im Shop, im Fauna und an der Määs, feste Grüsse. `stimme/`: Murmelstimmen.
 - `freistoss/`: Freistoss in der Lattenarena. `doener/`: Taube Döner. `show/`: Latte or No Latte im Fernsehstudio.
 - Weitere Spiele: `longboard`, `ausbruch`, `angry`, `jump`, `ninja`, `jade`, `jadefall`, `gaggi`, `rohr`, `kanzlei`, `anwalt`, `knast`, `spray`, `sevderus`, `wirzqueerli`, `michelle`, `alp`.
@@ -26,6 +28,6 @@ Zuerst `AGENTS.md` lesen, dort stehen die verbindlichen Regeln. Diese Datei erkl
 In `index.html` eintragen: `GEB`, `RANG`, `ORT`, `GROSS`, `GASSEN`, `JOB`, `hoch`, `ZF`, `ZHOCH`, `ware`, `wareName`, `GID`, `EIGEN`. Spiele zusätzlich in `spielwahl.js`, Vorschaubild `<spiel>.jpg` (780×1170) und Ranglisten-Namen in `index.html` und `casino/board.js` (beide gleich halten).
 
 ## Offen
-- Auf echten Handys und mit echtem Ton ungeprüft: Keller, Rap-Crew, Freistoss, Show, Boote, Rutschen, Bahnhof, Fasnachtsglobus, Schnitzeljagd zum Videodreh, Määs mit allen Spielen, Nachtklub Fauna, Ultimates auf der Bühne, Live-Grüsse, Stimmen.
+- Auf echten Handys und mit echtem Ton ungeprüft: Keller, Rap-Crew, Freistoss, Show, Boote, Rutschen, Bahnhof, Fasnachtsglobus, Schnitzeljagd zum Videodreh, Steinbruch, Määs mit allen Spielen, Nachtklub Fauna, Ultimates auf der Bühne, Live-Grüsse, Stimmen.
 - Gesamtrangliste nur mit erfundenen Einträgen geprüft, nicht gegen die echten Server.
 - Optik: Häuserzeilen wiederholen sich, Autos überdecken sich in Kurven, Namensschild von Haus und Figur steht manchmal doppelt, einfache Flachdächer (KKL, Revision, Bahnhof) wirken leerer als das Casino.

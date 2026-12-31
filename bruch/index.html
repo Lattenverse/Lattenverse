@@ -1,0 +1,29 @@
+<!doctype html><html lang="de-CH"><head><meta charset="utf-8">
+<script>try{const l=localStorage;if(!l.getItem('stadt')&&l.getItem('latte-zugang')!=='1'&&!Object.keys(l).some(k=>k.startsWith('latte-best')))location.replace('../')}catch{}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#000000">
+<title>Steinbruch · Lattenverse</title><meta name="description" content="Kommst mit Bonsi grabi?"><meta property="og:title" content="Steinbruch"><meta property="og:image" content="https://lattenverse.github.io/Lattenverse/bruch/bild.jpg"><link rel="icon" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#000;color:#fff;font:650 17px/1.35 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#buehne{position:fixed;inset:0;overflow:hidden}#rand{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);filter:blur(28px) brightness(.5);display:none}.quer #rand{display:block}
+.bild{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}.quer .bild{object-fit:contain}.bild.an{opacity:1}
+#zug{pointer-events:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.eck{position:fixed;top:calc(env(safe-area-inset-top) + 12px);width:44px;height:44px;border-radius:50%;background:#0009;border:1.5px solid #fff5;display:grid;place-items:center;z-index:6;transition:opacity .6s}.eck svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#zu{left:calc(env(safe-area-inset-left) + 12px)}#ton{right:calc(env(safe-area-inset-right) + 12px)}#ton .x{display:none}#ton.aus .x{display:block}#ton.aus .w{display:none}.film .eck{opacity:.28}
+#vorn{position:fixed;inset:0;z-index:5;display:grid;align-content:end;justify-items:center;gap:18px;padding:0 22px calc(env(safe-area-inset-bottom) + 46px);background:linear-gradient(#0003,#0000 30%,#000000d9 82%),url(bild.jpg) center/cover #000;transition:opacity .7s}.quer #vorn{background:linear-gradient(#0003,#0000 30%,#000000d9 82%),url(bild.jpg) center/contain no-repeat #000}.los #vorn{opacity:0;pointer-events:none}
+h1{margin:0;font-size:clamp(38px,11.5vw,76px);line-height:1;font-weight:820;letter-spacing:-.025em;text-shadow:0 3px 30px #000a}
+.leiste{width:min(260px,66vw);height:3px;border-radius:3px;background:#fff3;overflow:hidden}#bal{height:100%;width:2%;background:#fff;transition:width .25s}.bereit .leiste{visibility:hidden}
+#los{min-width:210px;min-height:56px;padding:0 32px;border-radius:14px;background:#fff;color:#14100a;font-weight:800;font-size:19px}#los:disabled{background:#ffffff26;color:#fff}
+#wort{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 11%);z-index:4;text-align:center;padding:0 26px;font-size:clamp(19px,5.4vw,27px);font-weight:700;text-shadow:0 1px 3px #000,0 2px 16px #000c;opacity:0;transition:opacity .25s;pointer-events:none}#wort.an{opacity:1}.spiel #wort{bottom:auto;top:calc(env(safe-area-inset-top) + 15%)}
+#griff{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 7%);width:132px;height:132px;margin-left:-66px;z-index:4;opacity:0;transition:opacity .35s;pointer-events:none}.spiel #griff{opacity:1}#griff svg{width:100%;height:100%;overflow:visible}
+#griff .ring{fill:#0006;stroke:#ffffff40;stroke-width:5}#griff .kraft{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:0 400;transform:rotate(-90deg);transform-origin:50% 50%}#pfeil{transform-origin:50% 50%}#pfeil g{animation:zieh 1.15s ease-in-out infinite}.haelt #pfeil g{animation:none}@keyframes zieh{0%{transform:translateX(-9px);opacity:.25}45%{opacity:1}100%{transform:translateX(13px);opacity:0}}#pfeil path{fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+#weiss{position:fixed;inset:0;background:#fff;opacity:0;z-index:7;pointer-events:none;transition:opacity .9s}#weiss.an{opacity:1}
+@media(prefers-reduced-motion:reduce){#pfeil g{animation:none}}
+</style></head><body>
+<div id="buehne"><canvas id="rand" width="54" height="96"></canvas><video id="fa" class="bild" playsinline preload="auto"></video><canvas id="zug" class="bild" width="720" height="1280" aria-label="Bonsai"></canvas><video id="fb" class="bild" playsinline preload="auto"></video></div>
+<div id="wort" aria-live="polite"></div>
+<div id="griff" aria-hidden="true"><svg viewBox="0 0 132 132"><circle class="ring" cx="66" cy="66" r="58"/><circle class="kraft" id="kraft" cx="66" cy="66" r="58"/><g id="pfeil"><g><path d="M42 66h46M70 46l20 20-20 20"/></g></g></svg></div>
+<section id="vorn"><h1>Steinbruch</h1><div class="leiste"><div id="bal"></div></div><button id="los" disabled>Wird geladen</button></section>
+<div id="weiss"></div>
+<button id="zu" class="eck" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="ton" class="eck" aria-label="Ton"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path class="w" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="x" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button>
+<script src="bruch.js" defer></script><script src="../live/live.js" defer></script>
+</body></html>
