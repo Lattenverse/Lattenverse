@@ -55,7 +55,7 @@ transformed+=pz.xyz;vPz=pd.xy;
 `).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvNr=normal;').replace('#include <skinning_vertex>','#include <skinning_vertex>\nvFa=fa;vPa=pa;vUw=uw*'+UVS.toFixed(9)+';vAo=pa.z/255.;');
   sh.fragmentShader=(pelz?'#define PELZ\n':'')+KOPF_F+sh.fragmentShader
   .replace('#include <color_fragment>',`
-  float typ=vPa.x;int zone=int(vPa.y+.5);vec3 gr=zone==0?vec3(1.):pal[zone];vec3 tf=vFa.rgb*gr;float feucht=0.;float haarA=1.;float aoF=vAo;float px=length(fwidth(vR));
+  float borte=0.;float typ=vPa.x;int zone=int(vPa.y+.5);vec3 gr=zone==0?vec3(1.):pal[zone];vec3 tf=vFa.rgb*gr;float feucht=0.;float haarA=1.;float aoF=vAo;float px=length(fwidth(vR));
 #ifdef PELZ
   {float d=vPz.x;float ko=h1(floor(vR*2400.));float al=smoothstep(.04,.8,d);al*=mix(mix(smoothstep(-.1,.25,d-ko*.8),1.,smoothstep(.5,.9,d)),.35+.65*d,clamp(px*2400.*.6-.3,0.,1.));haarA=al*vPz.y;tf=gr*(.16+.12*ko);aoF=.45*vAo;}
 #else
@@ -91,6 +91,34 @@ transformed+=pz.xyz;vPz=pd.xy;
     gSt=(1.-smoothstep(.033,.082+w,glanz))*(1.-smoothstep(.002,.007,px));
   }
   else if(typ>8.5&&typ<9.5){tf=mix(tf,vec3(1.,.70,.22),gold*step(.0,vR.z));if(gold>.5){vec3 q=vR*760.;gId=vec3(h1(floor(q)),h1(floor(q)+3.7),h1(floor(q)+9.1))-.5;gNah=.9;gSt=step(.35,h1(floor(q)+1.3));tf=mix(tf,vec3(.92,.95,1.),gSt*.55);}}
+  // Auf dem unverformten Schnittmuster bleiben Borten und Einsätze beim Tanz fest.
+
+  if(druck.y>.5 && (zone==1||zone==3||zone==4)){
+    float x=abs(vR.x), y=vR.y, aa=clamp(px,.001,.018);
+    vec3 navy=vec3(.008,.032,.096), goldrand=vec3(1.,.60,.115);
+    float panel;
+    vec3 farbe;
+    if(druck.y<1.5){
+      panel=max(x-.121, .19+.76*x-y);
+      farbe=vec3(.013,.235,.52);
+    }else if(druck.y<2.5){
+      panel=abs(y+.92*vR.x-.08)-.118;
+      farbe=vec3(.83,.013,.235);
+    }else{
+      panel=.046-abs(x-.13-.032*cos(y*17.));
+      farbe=mix(vec3(.033,.55,.61),vec3(.36,.064,.68),smoothstep(-.4,.39,y));
+    }
+    if(zone==4)panel=.105-x;
+    if(zone==3)panel=abs(y+.57)-.035;
+    float rand=min(abs(panel),abs(abs(y-.028)-.031));
+    borte=1.-smoothstep(.006,.009+aa,rand);
+    float stoff=smoothstep(-aa,aa,panel);
+    tf=mix(navy,farbe,stoff);
+    float naht=1.-smoothstep(.002,.004+aa,abs(rand-.018));
+    tf=mix(tf,goldrand,max(borte,naht*.65));
+    float stein=1.-smoothstep(.003,.006+aa,length(mod(vR.xy,.033)-.0165));
+    tf+=stein*stoff*.26*(1.-smoothstep(.004,.013,px));
+  }
   if(typ<1.5||typ>3.5&&typ<4.5||typ>25.5&&typ<26.5){if(druck.x>=0.&&abs(vUw.x)<.24&&vUw.y>.1&&vUw.y<.70&&zone==1){vec2 q=vec2(vUw.x/.48+.5,(vUw.y-.08)/.62);if(vFa.a<.5)q.x=1.-q.x;q=clamp(q,.004,.996);vec4 b=texture2D(druckT,vec2((druck.x+q.x)/9.,(1.-step(.5,vFa.a)+q.y)/2.));tf=mix(tf,b.rgb*b.rgb,b.a);}tf*=.9+.2*rau(vR*300.);}
   else if(typ>2.5&&typ<3.5){float n=fbm(vR*vec3(30.,14.,30.));float tw=sin((vR.x+vR.y*.6+vR.z)*4200.)*.5+.5;tw=mix(.5,tw,clamp(1.6-px*9000.,0.,1.));tf*=mix(.62,1.32,n)*(.88+.24*tw);float na=smoothstep(.006,.0,abs(abs(vR.x)-.0)-.002)*step(vR.y,.2);tf*=1.-.3*na;tf=mix(tf,tf*1.5+.02,smoothstep(.5,.75,n)*smoothstep(-.6,-.1,vR.y)*.5);}
   else if(typ>5.5&&typ<6.5){vec2 q=vUw*vec2(17.,34.);float s=abs(fract(q.x)-.5);tf*=mix(.75,1.12-s*.9,clamp(1.5-px*900.,0.,1.));}
@@ -109,7 +137,7 @@ diffuseColor.a=haarA;if(haarA<.01)discard;
   roughnessFactor=.62;
 #endif
 `)
-  .replace('#include <metalnessmap_fragment>',`float metalnessFactor=typ>9.5&&typ<10.5?1.:typ>8.5&&typ<9.5?gold*.95:typ>20.5&&typ<21.5?.88:typ>21.5&&typ<22.5?.96:0.;if(typ>17.5&&typ<18.5){roughnessFactor=.24;metalnessFactor=.55;}`)
+  .replace('#include <metalnessmap_fragment>',`float metalnessFactor=typ>9.5&&typ<10.5?1.:typ>8.5&&typ<9.5?gold*.95:typ>20.5&&typ<21.5?.88:typ>21.5&&typ<22.5?.96:0.;if(typ>17.5&&typ<18.5){roughnessFactor=.24;metalnessFactor=.55;}metalnessFactor=mix(metalnessFactor,.77,borte);roughnessFactor=mix(roughnessFactor,.23,borte);`)
   .replace('#include <emissivemap_fragment>',`if(typ>7.5&&typ<8.5)totalEmissiveRadiance+=vec3(.9,.94,1.)*gSt;else if(typ>15.5&&typ<16.5)totalEmissiveRadiance+=tf*lampe.z*2.5;else if(typ>16.5&&typ<17.5)totalEmissiveRadiance+=lampF;else if(typ>18.5&&typ<19.5)totalEmissiveRadiance+=tf*lampe.x;else if(typ>19.5&&typ<20.5)totalEmissiveRadiance+=tf*lampe.y;else if(typ>24.5&&typ<25.5)totalEmissiveRadiance+=tf*.10;`)
   .replace('#include <normal_fragment_maps>',`
 #ifndef PELZ
