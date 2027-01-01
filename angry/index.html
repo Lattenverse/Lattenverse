@@ -477,7 +477,7 @@ function aside(k,side){
  else if(m===3){r(-2.5,-26,6,28,ink);r(-1.5,-25,4,26,'#8f5238');ell(1,-31,6,4,ink);ell(1,-31,5,3,'#ffffff');poly('#8fa2b8',-4,-31,4,-32,-6,-28);ell(5.5,-34,2.6,2.4,'#ffffff');r(7,-34,3.5,1.25,'#ffb01c')}
  else for(let x=-9;x<10;x+=3){let h=14+(x*x*k)%9;r(x,-h,1.25,h,'#3f8a4a');r(x-.4,-h-5,2,5,'#7a4a2a')}
 }
-function plane(dir,tick,name='LATTENWINGS'){
+function plane(dir,tick,name='LATTENAIR'){
  c.save();c.scale(dir,1);
  for(let i=0;i<14;i++){let q=1-i/14;c.fillStyle='rgba(255,255,255,'+(.5*q)+')';c.fillRect(-52-i*9,-1.5-i*.12,9,1.5+i*.12);c.fillRect(-52-i*9,3-i*.05,9,1+i*.12)}
  poly(ink,-39,-3,-47,-23,-35,-23,-20,-4);poly(orange,-37,-4,-44.5,-21.5,-36,-21.5,-23,-4);poly(gold,-41.5,-14.5,-44.5,-21.5,-36,-21.5,-31.5,-15);
@@ -793,7 +793,7 @@ const figure5=(fn,dy)=>(q=0,toss=0,holding=false)=>{c.save();c.translate(0,dy);f
 const BOSSES=[
  {name:'Tee-Elfe',draw:figure5(fairyArt,0),shot:teebeutel,color:'#65ffcd',end:'Abgebrüht!'},
  {name:'Jamal Black Mamba',draw:figure5(jamalArt,0),shot:butter,color:'#ffcf3a',end:'Ausgerutscht!'},
- {name:'Lattenwings',draw:figure5(pilotArt,0),shot:rock,color:'#ff7714',end:'Steinschlag!'},
+ {name:'Lattenair',draw:figure5(pilotArt,0),shot:rock,color:'#ff7714',end:'Steinschlag!'},
  {name:'Döner-Taube',draw:figure5(taubeArt,0),shot:kebab,color:'#75d330',end:'Extra scharf!'}
 ];
 </script><script>

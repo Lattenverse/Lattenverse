@@ -11,6 +11,7 @@
 - Texte auf Deutsch, «ss» statt Eszett, im Spiel so wenig Text wie möglich.
 - Figuren sind Zahlenreihen nach `TEIL` in `index.html`. Neue Merkmale und Werte nur hinten anhängen, `voll()` ergänzt alte Figuren.
 - Keine geschützten Figuren oder Markenlogos zeichnen, auch nicht als Verkleidung.
+- Am Himmel fliegt nur die Lattenair (`flugi()`, klein `flugiKlein()`), keine Ufos, Drohnen oder fliegenden Autos. Die Fluggesellschaft heisst überall «Lattenair», der Pilot «Kapitän Latte».
 - Häuser: Stufe 1 bis 6 (Wohnhaus bis 8) in den einzelnen Bauplänen, darüber in `zukunft()` und `zukunftLicht()`. Kosten, Waren und Boni stehen in `LH`.
 - Grundstücke: Alle wohnen in derselben Stadt, keine weiteren Viertel, genau sieben Plätze. Jeder Spieler hat eine feste Nummer `S.p` (im Profil `g`), auf jedem Gerät gleich. Neue Plätze nur hinten an `PLATZ` anhängen. Das eigene Haus nie fest auf `PLATZ[0]` setzen, sondern `ortVon('haus')` verwenden.
 - Zutritt: Neue Leute brauchen einen Zugangscode. Im Projekt steht nur die Prüfsumme `SCHLOSS`, den Code selbst nie in Dateien oder Commits schreiben. Jedes Spiel prüft den Zutritt über `spielwahl.js` (die Alp selbst im Kopf).

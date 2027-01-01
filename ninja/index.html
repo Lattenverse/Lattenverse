@@ -346,7 +346,7 @@ function aside(k,side){
  else if(m===3){r(-2.5,-26,6,28,ink);r(-1.5,-25,4,26,'#8f5238');ell(1,-31,6,4,ink);ell(1,-31,5,3,'#ffffff');poly('#8fa2b8',-4,-31,4,-32,-6,-28);ell(5.5,-34,2.6,2.4,'#ffffff');r(7,-34,3.5,1.25,'#ffb01c')}
  else for(let x=-9;x<10;x+=3){let h=14+(x*x*k)%9;r(x,-h,1.25,h,'#3f8a4a');r(x-.4,-h-5,2,5,'#7a4a2a')}
 }
-function plane(dir,tick,name='LATTENWINGS'){
+function plane(dir,tick,name='LATTENAIR'){
  c.save();c.scale(dir,1);
  for(let i=0;i<14;i++){let q=1-i/14;c.fillStyle='rgba(255,255,255,'+(.5*q)+')';c.fillRect(-52-i*9,-1.5-i*.12,9,1.5+i*.12);c.fillRect(-52-i*9,3-i*.05,9,1+i*.12)}
  poly(ink,-39,-3,-47,-23,-35,-23,-20,-4);poly(orange,-37,-4,-44.5,-21.5,-36,-21.5,-23,-4);poly(gold,-41.5,-14.5,-44.5,-21.5,-36,-21.5,-31.5,-15);
@@ -663,7 +663,7 @@ const figure5=(fn,dy)=>(q=0,toss=0,holding=false)=>{c.save();c.translate(0,dy);f
 const BOSSES=[
  {name:'Tee-Elfe',draw:figure5(fairyArt,0),shot:teebeutel,color:'#65ffcd',end:'Abgebrüht!'},
  {name:'Jamal Black Mamba',draw:figure5(jamalArt,0),shot:butter,color:'#ffcf3a',end:'Ausgerutscht!'},
- {name:'Lattenwings',draw:figure5(pilotArt,0),shot:rock,color:'#ff7714',end:'Steinschlag!'},
+ {name:'Lattenair',draw:figure5(pilotArt,0),shot:rock,color:'#ff7714',end:'Steinschlag!'},
  {name:'Döner-Taube',draw:figure5(taubeArt,0),shot:kebab,color:'#75d330',end:'Extra scharf!'}
 ];
 </script><script>
@@ -1049,7 +1049,7 @@ function update(dt){
   }
   items=items.filter(i=>!i.dead)
  }
- // Lattenwings zieht durch und wirft THC-Blüten ab
+ // Lattenair zieht durch und wirft THC-Blüten ab
  if(!flight&&(mode==='play'||mode==='home')){nextFlight-=dt;if(nextFlight<=0&&!boss){flight={x:-70,dir:Math.random()<.5?1:-1,y:mode==='home'?(wide?150:158):wide?60:86,n:0};nextFlight=rnd(38,24)}}
  if(flight){flight.x+=dt*(wide?120:52);const n=Math.floor((flight.x-W*.18)/(W*.21))+1;if(mode==='play'&&n>flight.n&&flight.n<3){flight.n++;const it=toss('bluete');it.chute=1;it.x=flight.dir>0?flight.x:W-flight.x;it.y=flight.y+16;SND.clink()}if(flight.x>W+130)flight=null}
  if(cbd>0&&Math.random()<.18)parts.push({x:rnd(W),y:CY,vx:rnd(12,-12),vy:-60,f:1.6,s:3,c:'#b8ff5a',m:3,a:0});if(frost>0&&Math.random()<.4)glitter(rnd(W),rnd(CY,40),1,['#ffffff','#c8fff0'],8);

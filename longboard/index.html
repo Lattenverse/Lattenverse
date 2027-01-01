@@ -343,7 +343,7 @@ function plane(dir,tick){
  r(-3,7.5,13,6.5,ink);r(-2,8.25,11,5,orange);r(7,8.25,2,5,'#ffffff');r(-2,8.25,9,1.25,gold);
  poly(ink,10,3,-13,18,-21,18,-7,3);poly('#d9e0ec',8,4,-13.5,17,-18.5,17,-6,4);poly('#aeb9cc',-3,4,-17,17,-18.5,17,-6,4);
  if(tick%1.2<.16){glow(-19,17,7,'#ff5040ff','#ff504000');glow(-40,-22,6,'#ffffffff','#ffffff00')}
- c.restore();print('LATTENWINGS',wingX*dir,-1.5,5,'#c64215')
+ c.restore();print('LATTENAIR',wingX*dir,-1.5,5,'#c64215')
 }
 function swan(step){
  let w=Math.sin(step*9);
@@ -520,7 +520,7 @@ const figure5=(fn,dy)=>(q=0,toss=0,holding=false)=>{c.save();c.translate(0,dy);f
 const BOSSES=[
  {name:'Tee-Elfe',draw:figure5(fairyArt,0),shot:teebeutel,color:'#65ffcd',end:'Abgebrüht!'},
  {name:'Jamal Black Mamba',draw:figure5(jamalArt,0),shot:butter,color:'#ffcf3a',end:'Ausgerutscht!'},
- {name:'Lattenwings',draw:figure5(pilotArt,0),shot:rock,color:'#ff7714',end:'Steinschlag!'},
+ {name:'Lattenair',draw:figure5(pilotArt,0),shot:rock,color:'#ff7714',end:'Steinschlag!'},
  {name:'Döner-Taube',draw:figure5(taubeArt,0),shot:kebab,color:'#75d330',end:'Extra scharf!'}
 ];
 function rider(t,lean,jump,duck,menu,flip=0){
@@ -674,7 +674,7 @@ const controls='<div class="keys"><div><b>← →</b>Spur</div><div><b>↑</b>Sp
 function dialog(m,title,content,label,action){
  state(m);$('heading').textContent=title;$('body').innerHTML=content;$('primary').textContent=label;$('primary').onclick=action;$('primary').focus({preventScroll:true})
 }
-$('help').onclick=()=>dialog('help','So geht’s',controls+'<div class="goals">☕ +50, Energie<br>🥣 Spezial +750, unverwundbar<br>🚀 Rahmbläserkapsel: Raketenschub<br>🌿 THC: Zeitlupe<br>🍄 +150, Farbrausch<br>🍺 Horber Bier +150, es schwankt<br>🐜 Nicht zertrampeln: −500<br>🌰 Marronistand: ausweichen<br>🧝 Tee-Elfe ↔ · 🐍 Jamal ↑<br>✈️ Lattenwings ↑ · 🕊️ Döner-Taube ↓<br>⤴️ In der Luft nochmals hoch: Flip</div>','LOS GEHT’S',()=>start());
+$('help').onclick=()=>dialog('help','So geht’s',controls+'<div class="goals">☕ +50, Energie<br>🥣 Spezial +750, unverwundbar<br>🚀 Rahmbläserkapsel: Raketenschub<br>🌿 THC: Zeitlupe<br>🍄 +150, Farbrausch<br>🍺 Horber Bier +150, es schwankt<br>🐜 Nicht zertrampeln: −500<br>🌰 Marronistand: ausweichen<br>🧝 Tee-Elfe ↔ · 🐍 Jamal ↑<br>✈️ Lattenair ↑ · 🕊️ Döner-Taube ↓<br>⤴️ In der Luft nochmals hoch: Flip</div>','LOS GEHT’S',()=>start());
 function pause(){if(mode==='play')dialog('pause','Verschnaufpause',controls+'<p>'+(kind==='level'?'Level '+lvl+' · '+Math.floor(dist/goal*100)+' %':kind==='speed'?Math.floor(dist)+' m':score()+' P. · '+Math.floor(dist)+' m')+'</p>','WEITER',()=>{audio();state('play');hold=1.2;hud()})}
 $('pause').onclick=pause;
 $('back').onclick=()=>state('home');

@@ -335,7 +335,7 @@ function aside(k,side){
  else if(m===3){r(-2.5,-26,6,28,ink);r(-1.5,-25,4,26,'#8f5238');ell(1,-31,6,4,ink);ell(1,-31,5,3,'#ffffff');poly('#8fa2b8',-4,-31,4,-32,-6,-28);ell(5.5,-34,2.6,2.4,'#ffffff');r(7,-34,3.5,1.25,'#ffb01c')}
  else for(let x=-9;x<10;x+=3){let h=14+(x*x*k)%9;r(x,-h,1.25,h,'#3f8a4a');r(x-.4,-h-5,2,5,'#7a4a2a')}
 }
-function plane(dir,tick,name='LATTENWINGS'){
+function plane(dir,tick,name='LATTENAIR'){
  c.save();c.scale(dir,1);
  for(let i=0;i<14;i++){let q=1-i/14;c.fillStyle='rgba(255,255,255,'+(.5*q)+')';c.fillRect(-52-i*9,-1.5-i*.12,9,1.5+i*.12);c.fillRect(-52-i*9,3-i*.05,9,1+i*.12)}
  poly(ink,-39,-3,-47,-23,-35,-23,-20,-4);poly(orange,-37,-4,-44.5,-21.5,-36,-21.5,-23,-4);poly(gold,-41.5,-14.5,-44.5,-21.5,-36,-21.5,-31.5,-15);
@@ -728,7 +728,7 @@ function absturz(soft,vorn){const f=flight;if(f?.hit==null)return;const u=t-f.hi
  // Rauchfahne
  if(!vorn)for(let i=0;i<34;i++){const e=i*.075,a=u-e;if(a<0||e>f.T||a>1.9)continue;const [x,y]=sturz(e),q=a/1.9;c.globalAlpha=(1-q)*.75;ell(x+sin(i*5)*2,y-a*5,(2.2+q*9)*z,(2+q*8)*z,q<.12?'#ffb02a':q<.25?'#ff6a2a':['#4a4458','#6a6478','#8a8498'][i%3])}c.globalAlpha=1;
  for(let i=0;i<3;i++)schirm(i,u,soft,vorn);
- if(u<f.T){const [x,y,a,k]=sturz(u);if((y<f.ys-(G.wide?26:52))===vorn)at(x,y,z,()=>{c.rotate(a);c.scale(1,abs(k)<.45?.45*(k<0?-1:1):k);tone(soft);plane(f.dir,t,'LATTE AIR');tone(null);const w=2.5+sin(t*40);ell(-19*f.dir,12,4+w,3+w,'#ff6a1a');ell(-19*f.dir,12,2+w*.6,1.6+w*.6,'#ffe27a')})}
+ if(u<f.T){const [x,y,a,k]=sturz(u);if((y<f.ys-(G.wide?26:52))===vorn)at(x,y,z,()=>{c.rotate(a);c.scale(1,abs(k)<.45?.45*(k<0?-1:1):k);tone(soft);plane(f.dir,t,'LATTENAIR');tone(null);const w=2.5+sin(t*40);ell(-19*f.dir,12,4+w,3+w,'#ff6a1a');ell(-19*f.dir,12,2+w*.6,1.6+w*.6,'#ffe27a')})}
  if(vorn&&u<.32){const q=u/.32;for(let i=0;i<9;i++){const a=i/9*2*PI;poly(i%2?'#ffd23f':'#ff6a2a',f.x0+cos(a-.16)*5,f.y0+sin(a-.16)*5,f.x0+cos(a)*(12+q*22)*z,f.y0+sin(a)*(12+q*22)*z,f.x0+cos(a+.16)*5,f.y0+sin(a+.16)*5)}ell(f.x0,f.y0,9*(1-q)+2,9*(1-q)+2,'#ffffff')}
  const s=u-f.T;if(vorn||s<0)return;if(!f.nass){f.nass=1;scared=t;ton('platsch')}if(s>1.6&&!f.jubel){f.jubel=1;flipAt=t}
  // Platsch in den See: Ringe, Säule, Tropfen, Heckflosse
@@ -745,7 +745,7 @@ function draw(){
  c=ctx;c.drawImage(scene,0,0,W,H);tone(shade);
  for(let i=0;i<4;i++){const w=W+130;cloud((i*w/4+t*(2+i%3)+i*37)%w-90,[24,60,38,84][i],i*3+2,4+i%4)}
  if(!flight&&t>nextFlight)flight={at:t,dir:Math.random()<.5?1:-1};
- if(flight&&flight.hit==null){const p=ruhig();if(p.q>W+200){flight=null;nextFlight=t+8+Math.random()*10}else at(p.x,p.y,FZ(),()=>{tone(soft);plane(flight.dir,t,'LATTE AIR');tone(shade)})}
+ if(flight&&flight.hit==null){const p=ruhig();if(p.q>W+200){flight=null;nextFlight=t+8+Math.random()*10}else at(p.x,p.y,FZ(),()=>{tone(soft);plane(flight.dir,t,'LATTENAIR');tone(shade)})}
  // See
  for(let i=0;i<30;i++){const y=Y+5+(i*53%115),z=.4+(y-Y)/130,x=(i*97+sin(t*.8+i)*7*z)%W;c.globalAlpha=.25+.3*sin(t*2+i*1.7);r(x,y,9*z,.9*z,'#ffffff')}c.globalAlpha=1;
  {const s=G.wide?.8:.6,run=W+260,q=(t*7+W*(G.wide?.62:.36))%run,x=W+50*s-q,y=(G.wide?212:200)+sin(t*1.3)*.5;
