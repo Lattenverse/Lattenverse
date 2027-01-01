@@ -1,6 +1,6 @@
 # Fahrzeuge für die Autobahn: bauen, abwickeln, Licht backen (Sonne steht fest, alle fahren in dieselbe Richtung)
 # Fahrtrichtung +y, Heck bei y=0 (zur Kamera), Boden z=0
-import sys;sys.path[:0]=['../bruch','.']
+import sys;sys.path[:0]=[__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),p) for p in('../bruch','.')]
 from dinge import *
 import welt as W,json,struct
 from spital import quader,glattmat,zylinder,leucht
@@ -20,7 +20,7 @@ def rad(x,y,r=.5,b=.28,zwill=False):
 def schild(txt,w,h,hg,vg,name,fs=.62):
     b=Image.new('RGB',(int(512*w/h) if w>h else 512,512 if w>h else int(512*h/w)),hg);z=ImageDraw.Draw(b);g=int(b.size[1]*fs)
     while z.textlength(txt,font=ImageFont.truetype(FT,g))>b.size[0]*.9:g-=4
-    z.text((b.size[0]/2,b.size[1]/2),txt,font=ImageFont.truetype(FT,g),fill=vg,anchor='mm');p='./tx_%s.png'%name;b.save(p);return p
+    z.text((b.size[0]/2,b.size[1]/2),txt,font=ImageFont.truetype(FT,g),fill=vg,anchor='mm');p='tx_%s.png'%name;b.save(p);return p
 def bildplatte(pfad,ecken,name,rau=.35,st=0.):
     m=M(name);im=bpy.data.images.load(pfad);t=m.n('ShaderNodeTexImage',{'Vector':m.n('ShaderNodeUVMap',uv_map='uv').outputs[0]});t.image=im;m.fertig(Base_Color=t.outputs[0],Roughness=rau);return netz(name,np.array(ecken,float),[(0,1,2,3)],m.m,False,uv=np.array([(0,0),(1,0),(1,1),(0,1)],float),attr={'ruh':np.array(ecken,float)})
 MATS={}

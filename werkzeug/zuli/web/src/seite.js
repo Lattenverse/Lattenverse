@@ -9,10 +9,10 @@ import {Auto} from './auto.js';
 import {SICHT} from './sicht.js';
 import {Klang,tonAn} from './klang.js';
 import {sprecher} from './sprueche.js';
-const V='?v=3',$=i=>document.getElementById(i),ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}},jl=k=>{try{return JSON.parse(ls(k)||'null')}catch{return null}};
+const V='?v=4',$=i=>document.getElementById(i),ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}},jl=k=>{try{return JSON.parse(ls(k)||'null')}catch{return null}};
 const Q=new URLSearchParams(location.search),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,mobil=matchMedia('(pointer:coarse)').matches,kl=(x,a=0,b=1)=>x<a?a:x>b?b:x,warte=ms=>new Promise(r=>setTimeout(r,ms)),K=document.body.classList;
 // Filmszene nach dem Radar. Fehlt die Datei, kommt die Tafel. NAME: von, bis (Sekunden), in denen der Name im Film steht
-const FILM='michelle.mp4',NAME=[2.4,5.2];
+const FILM='michelle.mp4',NAME=[3.96,5.38];
 // Was es schon gibt, schreibt bau_fahrt.sh hinein (hinten.webp, michelle.mp4)
 const EXTRA=typeof __EXTRA__==='undefined'?{}:__EXTRA__;
 const heim=()=>location.href='../',stadt=jl('stadt')||{},fahrten=()=>Math.max(+jl('zuli')?.z||0,+stadt.zz||0);
@@ -62,7 +62,7 @@ let spurZ=0;function melde(n,d){const o=klang;
  else if(n==='tunnel'){sag('tunnel',1)}else if(n==='tunnelende'){sag('hell',1)}
  else if(n==='sperre'){F.sperre(d);setTimeout(()=>sag('sperre',1),1500)}else if(n==='durch'){o.spiel('vorbei',.8,.7);sag('durch',1)}
  else if(n==='tafel'){if(Math.random()<.8)sag('tafel')}
- else if(n==='michelle'){setTimeout(()=>sag('michelle',1),2400)}
+ else if(n==='michelle'){setTimeout(()=>{klang.spiel('vorbei',.8,1.25,-.7)},1750);setTimeout(()=>sag('michelle',1),2600)}
  else if(n==='ausfahrtnah'){zeichen('rechts',2.2,'Raus')}
  else if(n==='verpasst'){G.setz();sag('verpasst',2)}
  else if(n==='raus'){G.setz();sag('raus',2);o.spiel('bremsen',.35,.85)}
@@ -75,7 +75,7 @@ async function nochmal(){await blende(true,420);K.remove('gefasst');F.leeren();J
 function fahren(i){return new Promise(fertig=>{ende=fertig;J=new Jagd(D.fz,(Date.now()%9973)+1,melde);F.leeren();if(i)J.abschnitt(i);stand='fahrt';K.add('faehrt','cockpit');if(!F.ga&&teil.gaggi)F.gaggi(teil.gaggi);merk(Math.max(lauf,i+1));zeigEbene('bild');G.setz();blende(false,300);if(!i)zeichen('beide',7,'Tippen');else klang.musik(true)})}
 // Radar -> Standbild -> Film oder Namenstafel -> Verfolgung
 async function filmszene(){stand='halt';$('zeichen').className='';K.remove('faehrt');klang.stille(.05);klang.spiel('schwere',.8);merk(2);await warte(RM?500:750);klang.musik(true,[1,.2,0],.55);
- if(film){film.muted=!tonAn();film.currentTime=0;zeigEbene('film');K.add('imfilm');stand='film';let b=false;await new Promise(r=>{const f=()=>{if(!b){b=true;r()}};film.onended=film.onerror=f;film.play().catch(()=>{film.muted=true;film.play().catch(f)});film.ontimeupdate=()=>K.toggle('name',film.currentTime>NAME[0]&&film.currentTime<NAME[1]);$('film').onclick=()=>{if(film.currentTime>1.5)f()}});film.pause();K.remove('name','imfilm')}
+ if(film){film.muted=!tonAn();film.currentTime=0;zeigEbene('film');K.add('imfilm');stand='film';let b=false;await new Promise(r=>{const f=()=>{if(!b){b=true;r()}};film.onended=film.onerror=f;film.play().catch(()=>{film.muted=true;film.play().catch(f)});$('film').onclick=()=>{if(film.currentTime>1.5)f()}});film.pause();K.remove('name','imfilm')}
  else{await blende(true,90);K.add('name');await warte(2100);K.remove('name');await warte(180)}
  $('schwarz').style.transitionDuration='0ms';$('schwarz').classList.add('an');F.leeren();J.abschnitt(1);zeigEbene('bild');stand='fahrt';K.add('faehrt');G.setz();setTimeout(()=>{G.setz();sag('nachfilm',2)},1500);blende(false,220)}
 // ---- Steuerung: Tippen links/rechts, Wischen, Pfeiltasten
@@ -100,7 +100,7 @@ function bildFahrt(dt){let t=dt;while(t>1e-4){const d=Math.min(t,1/45);if(!J.sta
  if(J.art==='raus')$('schwarz').style.opacity=kl((s-ausfahrt(J.k)-215)/50);
 }
 const SPR=new Set(['laster','mobil','car','liefer']);
-function takt(dt){zeit+=dt;if(stand==='park'){P.schritt(dt);if(stand==='park')parkTat();P.male();klang.dauer('see',.42)}else if(stand==='auto'){A.schritt(dt);if(!still)A.male(px.w,px.h,sicht);if(A.geht){upm=1000+3600*Math.exp(-(((A.an-.55)/.35)**2))+A.an*350;klang.motor(upm,.6,kl(A.an*2)*.5)}}else if(stand==='fahrt')bildFahrt(dt);else if(stand==='halt'){gz+=dt;if(!still)F.male(px.w,px.h,0,{...sicht,fov:sicht.fov},{weiss:0,grau:kl(gz*3)*.85})}else gz=0}
+function takt(dt){zeit+=dt;if(stand==='park'){P.schritt(dt);if(stand==='park')parkTat();P.male();klang.dauer('see',.42)}else if(stand==='auto'){A.schritt(dt);if(!still)A.male(px.w,px.h,sicht);if(A.geht){upm=1000+3600*Math.exp(-(((A.an-.55)/.35)**2))+A.an*350;klang.motor(upm,.6,kl(A.an*2)*.5)}}else if(stand==='fahrt')bildFahrt(dt);else if(stand==='film'){const z=film.currentTime;K.toggle('name',z>NAME[0]&&z<NAME[1])}else if(stand==='halt'){gz+=dt;if(!still)F.male(px.w,px.h,0,{...sicht,fov:sicht.fov},{weiss:0,grau:kl(gz*3)*.85})}else gz=0}
 function schleife(q){requestAnimationFrame(schleife);const d=q-lz;lz=q;if(document.hidden||hand)return;takt(Math.min(.05,d/1000));
  if(stand==='fahrt'&&d<250){sum+=d;nb++;if(nb>=40){const m=sum/nb;sum=nb=0;if(m>27&&skala>.45){skala=Math.max(.45,skala*(m>40?.76:.88));groesse()}else if(m<17.6&&skala<1&&!wuchs){skala=Math.min(1,skala*1.08);wuchs=8;groesse()}else if(wuchs)wuchs--}}}
 let wuchs=0,still=false;

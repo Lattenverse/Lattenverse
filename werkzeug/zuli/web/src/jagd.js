@@ -95,7 +95,7 @@ export class Jagd{
   this.v+=kl(v-this.v,-ab*dt,ab*dt);if(this.v<.05)this.v=0;this.s+=this.v*dt;
   // andere
   for(const o of this.autos){if(o.art==='dea'){if(o.z==='stellt'){this.stellen(o,dt)}else if(this.art==='raus'){o.v+=kl(42-o.v,-14*dt,14*dt);o.S+=o.v*dt;o.brems=1}else this.dea(o,dt)}
-   else if(o.art==='michelle'){o.t+=dt;const z=o.t<4.2?this.s-.2-o.S:60+this.s-o.S;const v1=o.t<4.2?this.v+kl(z*1.1,-8,13):this.v+17;o.v+=kl(v1-o.v,-14*dt,16*dt);o.S+=o.v*dt;const x1=o.t<4.6?this.x-2.75:-6.9;o.vx+=(kl((x1-o.x)*2.6,-5,5)-o.vx)*(1-exp(-dt*6));o.x+=o.vx*dt}
+   else if(o.art==='michelle'){o.t+=dt;const da=o.t<8.5,z=this.s+10.5-o.S;const v1=da?this.v+kl(z*1.1,-8,15):this.v+17;o.v+=kl(v1-o.v,-14*dt,16*dt);o.S+=o.v*dt;const x0=this.x-(o.S<this.s+4?2.75:2.35),x1=da&&!this.autos.some(a=>a!==o&&a.art!=='michelle'&&a.S-o.S<26&&a.S+a.l-o.S>-7&&abs(a.x-x0)<a.b/2+.75)?x0:-6.6;o.vx+=(kl((x1-o.x)*2.6,-5,5)-o.vx)*(1-exp(-dt*6));o.x+=o.vx*dt}
    else if(o.art==='zivil'){
     // wer neben oder hinter einem langsam gewordenen Spieler fährt, bremst: so ist man nie eingeklemmt
     const v2=this.v<Z_V[i]+7&&o.S<this.s+5?Z_V[i]*.55:Z_V[i];o.v+=kl(v2-o.v,-9*dt,4*dt);o.S+=o.v*dt;if(this.sperre&&o.S<KURS.sperre&&o.S>KURS.sperre-140)o.spur=this.frei;o.kick*=exp(-dt*1.2);const x1=SPUR[o.spur]+o.kick+sin(this.t*.5+o.ph)*.10;o.vx+=(kl((x1-o.x)*1.8,-3,3)-o.vx)*(1-exp(-dt*5));o.x+=o.vx*dt;o.brems=0}}

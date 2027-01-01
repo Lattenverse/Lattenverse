@@ -8,6 +8,7 @@ from scipy.spatial import cKDTree
 KN,KI,KOE,EL=B.KN,B.KI,MO.KOE,B.EL
 zb=lambda V:np.stack([V[...,0],-V[...,2],V[...,1]],-1)
 ZI={'macrodetails/caucasian-female-young':1,'macrodetails/universal-female-young-averagemuscle-averageweight':1,'head/head-oval':.6,'cheek/l-cheek-bones-incr':.3,'cheek/r-cheek-bones-incr':.3,'mouth/mouth-angles-up':.55,'mouth/mouth-lowerlip-volume-incr':.3,'mouth/mouth-upperlip-volume-incr':.3,'nose/nose-scale-horiz-decr':.3,'chin/chin-width-decr':.2}
+if __import__('os').environ.get('MICHELLE'):ZI.update({'macrodetails/caucasian-female-young':.70,'macrodetails/caucasian-female-old':.30,'macrodetails/universal-female-young-averagemuscle-averageweight':.55,'macrodetails/universal-female-young-maxmuscle-averageweight':.45,'head/head-age-incr':.35,'head/head-fat-decr':.45,'head/head-scale-vert-incr':.25,'cheek/l-cheek-bones-incr':.7,'cheek/r-cheek-bones-incr':.7,'cheek/l-cheek-volume-decr':.55,'cheek/r-cheek-volume-decr':.55,'chin/chin-height-incr':.3,'chin/chin-prominent-incr':.25,'mouth/mouth-angles-up':.35})
 for k_,w_ in(('mouth-corner-puller',.50),('mouth-elevation',.12),('eye-left-slit',.10),('eye-right-slit',.10),('eyebrows-left-up',.22),('eyebrows-right-up',.22)):ZI['expression/units/caucasian/'+k_]=w_
 K=B.koerper(ZI);LID=np.zeros_like(K);B.ziel('expression/units/caucasian/eye-left-closure',1.,LID);B.ziel('expression/units/caucasian/eye-right-closure',1.,LID);A=B.gewichte();J,_E=B.gelenke(K);j=lambda n:J[KI[n]]
 def tri(F):return np.array([t for f in F for t in(((f[0],f[1],f[2]),(f[0],f[2],f[3])) if len(f)==4 else (tuple(f),))])
@@ -159,8 +160,13 @@ class Schwester:
         for i,n in enumerate(KN):
             k=KI[n] if n in KOE else KI['Head' if n=='jaw' else ('LeftHand' if n.endswith('.L') else 'RightHand')];r=g[k].as_matrix()[0];MM[i,:3,:3]=r;MM[i,:3,3]=x[k]-r@J[k];MM[i,3,3]=1
             # Finger leicht gekrümmt um Becher und Brett
-            if n.startswith('finger') and not n.startswith('finger1'):
-                sg=1 if n.endswith('.L') else -1;ax=j(('Left' if sg>0 else 'Right')+'Hand')-j(('Left' if sg>0 else 'Right')+'ForeArm');ax/=np.linalg.norm(ax);R_=RO.from_rotvec(np.array([0,0,1.])*-sg*.55).as_matrix();p=J[i];MM[i]=MM[i]@np.block([[R_,(p-R_@p)[:,None]],[np.zeros((1,3)),np.ones((1,1))]])
+            if n.startswith('finger') and getattr(s,'griff',None):  # Griff: Glied für Glied um die Knöchellinie
+                sg=1 if n.endswith('.L') else -1;e_='.L' if sg>0 else '.R';gr=s.griff.get(sg,.5);f_,g_=int(n[6]),int(n[8]);kn=j('finger2-1'+e_)-j('finger5-1'+e_);kn/=np.linalg.norm(kn);la=j('finger3-1'+e_)-j(('Left' if sg>0 else 'Right')+'Hand');la/=np.linalg.norm(la);pn=np.cross(la,kn);pn/=np.linalg.norm(pn);H_=MM[i].copy();AA=np.eye(4)
+                for q_ in range(1,g_+1):
+                    w_=((1.05,1.15,.75) if f_>1 else (.25,.45,.45))[q_-1]*gr;ax_=kn if f_>1 else np.cross(la,pn)*0+la*.75+kn*.6;ax_=ax_/np.linalg.norm(ax_);R_=RO.from_rotvec(ax_*w_*-sg*(1 if f_>1 else -1)).as_matrix();p=j('finger%d-%d%s'%(f_,q_,e_));AA=AA@np.block([[R_,(p-R_@p)[:,None]],[np.zeros((1,3)),np.ones((1,1))]])
+                MM[i]=H_@AA
+            elif n.startswith('finger') and not n.startswith('finger1'):
+                sg=1 if n.endswith('.L') else -1;ax=j(('Left' if sg>0 else 'Right')+'Hand')-j(('Left' if sg>0 else 'Right')+'ForeArm');ax/=np.linalg.norm(ax);R_=RO.from_rotvec(np.array([0,0,1.])*-sg*(getattr(s,'krumm',None) or {}).get(1 if sg>0 else -1,.55)).as_matrix();p=J[i];MM[i]=MM[i]@np.block([[R_,(p-R_@p)[:,None]],[np.zeros((1,3)),np.ones((1,1))]])
         bo=j('LeftToeBase')[1]-.03;Rz=np.array(Euler((0,0,blick)).to_matrix());we=lambda P:(zb(P)-[0,0,bo])@Rz.T+np.array([ort[0],ort[1],0]);s.we=we;s.x=x
         for e in s.T:
             n,V,F,G,mt=e[:5];V=V+s.lid*zu if n=='haut' and zu>0 else V;P=np.einsum('ij,jkl,il->ik',G,MM,np.c_[V,np.ones(len(V))])[:,:3];s.o.append(netz(n,we(P),F,s.M[mt],True,attr={'ruh':V},uv=e[5] if len(e)>5 else None))
