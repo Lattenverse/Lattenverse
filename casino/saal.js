@@ -179,7 +179,7 @@ function grund(){const p=FLAECHE.map(q=>P3(...q)),um=(l,z=0)=>l.map(q=>P3(...q,z
   for(const [a,b] of [[[0,N],[0,E]],[[N,0],[E,0]]]){const [X,Y]=P3(...a),[A,B]=P3(...b);fl('#00000030',[[X,Y],[A,B],[A,B+16],[X,Y+16]],0)}
   for(let i=0;i<3;i++){const y=736+i*11;rr(-104-i*14,y,208+i*28,13,2,INK);rr(-102-i*14,y+1,204+i*28,10,1,lin(0,y,0,y+11,'#fff6e4','#c8b08a'));rr(-44,y+1,88,10,0,'#c4162c')}}
 // ===== Kabarett =====
-const BOD=150,NR=[['CAN-CAN',20],['KAPITÄN LATTE',20],['DER GROSSE LATTINI',20],['DIE JADEKATZEN',20],['ULTIMATES',46]],ULT=4,ULT_AB=[8,28,44];
+const BOD=150,NR=[['CAN-CAN',20],['KAPITÄN LUBEN',20],['DER GROSSE LATTINI',20],['DIE JADEKATZEN',20],['ULTIMATES',46]],ULT=4,ULT_AB=[8,28,44];
 function kulisse(i){const y0=-90;c.fillStyle=[lin(0,y0,0,BOD,'#c81a4a','#5a0a2a'),lin(0,y0,0,BOD,'#0a0f3a','#3a2a8a'),lin(0,y0,0,BOD,'#1a0a3a','#5a1a7a'),lin(0,y0,0,BOD,'#04382c','#0f8a64'),lin(0,y0,0,BOD,'#0a0418','#3a0f4a')][i];c.fillRect(-252,y0-20,504,BOD-y0+22);
   if(i===0){for(let k=0;k<18;k++){const q=Math.PI+k*Math.PI/17;c.beginPath();c.moveTo(0,BOD-10);c.lineTo(cos(q-.05)*420,BOD+sin(q-.05)*420);c.lineTo(cos(q+.05)*420,BOD+sin(q+.05)*420);c.fillStyle=k%2?'#ffd24a44':'#ff8a9a33';c.fill()}}
   if(i===1){for(let k=0;k<40;k++)el(hash(k)*500-250,-80+hash(k+9)*150,1+hash(k+3),1+hash(k+3),'#fff');el(150,-30,34,34,'#fff6d8');licht(150,-30,90,'#ffe9b0',.6);pa(`M-252,${BOD} L-150,70 L-90,96 L-10,30 L60,92 L140,64 L252,120 L252,${BOD}Z`,'#1a1a5a')}
