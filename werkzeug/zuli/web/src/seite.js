@@ -9,7 +9,7 @@ import {Auto} from './auto.js';
 import {SICHT} from './sicht.js';
 import {Klang,tonAn} from './klang.js';
 import {sprecher} from './sprueche.js';
-const V='?v=1',$=i=>document.getElementById(i),ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}},jl=k=>{try{return JSON.parse(ls(k)||'null')}catch{return null}};
+const V='?v=2',$=i=>document.getElementById(i),ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}},jl=k=>{try{return JSON.parse(ls(k)||'null')}catch{return null}};
 const Q=new URLSearchParams(location.search),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,mobil=matchMedia('(pointer:coarse)').matches,kl=(x,a=0,b=1)=>x<a?a:x>b?b:x,warte=ms=>new Promise(r=>setTimeout(r,ms)),K=document.body.classList;
 // Filmszene nach dem Radar. Fehlt die Datei, kommt die Tafel. NAME: von, bis (Sekunden), in denen der Name im Film steht
 const FILM='michelle.mp4',NAME=[2.4,5.2];
@@ -47,8 +47,8 @@ function zuenden(){if(stand!=='auto'||!A)return;const n=A.dreh();if(!n)return;na
  if(n===3){$('zeichen').classList.remove('an');klang.spiel('anspringen',.95,1,0,.42);setTimeout(()=>klang.spiel('bremsen',.55,.9),1900);setTimeout(async()=>{await blende(true,160);klang.stille();stand='zwischen';autoFertig()},2350)}}
 // ---- Fahrt
 let spurZ=0;function melde(n,d){const o=klang;
- if(n==='spur'){o.spiel('reifen',.0);if(Math.random()<.22)sag('spur')}
- else if(n==='auffahren'){F.stoss(.7);o.spiel('bremsen',.6,1+Math.random()*.1);setTimeout(()=>o.spiel(d.k==='laster'||d.k==='car'?'hupelaster':'hupelang',.5,1,(d.x-J.x)/6),420);navigator.vibrate?.([25,30,60]);sag('auffahren',1)}
+ if(n==='spur'){if(Math.random()<.22)sag('spur')}
+ else if(n==='auffahren'){F.stoss(.7);o.spiel('bremsen',.6,1+Math.random()*.1);setTimeout(()=>o.spiel(d.k==='laster'||d.k==='car'?'hupelaster':'hupelang',.5,1,(d.x-(J?.x||0))/6),420);navigator.vibrate?.([25,30,60]);sag('auffahren',1)}
  else if(n==='stoss'){F.stoss(1.1,d.seite);F.funkenflug(J.x+d.seite*.95,d.seite);o.spiel('stoss',.95,.92+Math.random()*.15,d.seite*.5);o.spiel('schrammen',.5,1,d.seite*.6);if(d.a.art==='zivil')setTimeout(()=>o.spiel('hupe',.5,1,d.seite*.5),300);navigator.vibrate?.([50,30,90]);sag('stoss',1)}
  else if(n==='schubs'){F.stoss(.55);o.spiel('stoss',.6,1.2);navigator.vibrate?.(35);sag('schubs',1)}
  else if(n==='schneidet'){if(d.S-J.s<60)o.spiel('vorbei',.55,.8,(d.x-J.x)/5);sag('schneidet',1)}
@@ -103,7 +103,7 @@ function schleife(q){requestAnimationFrame(schleife);const d=q-lz;lz=q;if(docume
 let wuchs=0,still=false;
 // ---- Halle
 async function halle(){stand='halle';K.remove('faehrt','jagt','knapp','cockpit');$('schwarz').style.opacity='';$('schwarz').classList.add('an');klang.stille(.4);klang.musik(false);klang.tunnel(0);zeigEbene('halle');$('zeichen').classList.remove('an');$('wort').classList.remove('an');const z0=fahrten();let kauf=[];
- try{const M=await import('./halle.js'),H=new M.Halle($('halle'),{basis:'',ton:tonAn});$('lade').classList.add('an');await H.laden(()=>{});$('lade').classList.remove('an');r?.dispose();klang.aus();const e=new Promise(f=>H.onEnde=q=>f(q||{}));H.start();blende(false,600);const q=await e;kauf=[].concat(q.kauf??[]).filter(Number.isInteger);await blende(true,300);H.weg?.()}catch(e){console.warn('Halle',e);$('lade').classList.remove('an')}
+ try{const M=await import('./halle.js'),H=new M.Halle($('halle'),{basis:'',ton:tonAn});$('lade').classList.add('an');await H.laden(()=>{});$('lade').classList.remove('an');try{r?.dispose();r?.forceContextLoss()}catch{}r=F=A=D=J=null;teil.weg=null;klang.aus();const e=new Promise(f=>H.onEnde=q=>f(q||{}));H.start();blende(false,600);const q=await e;kauf=[].concat(q.kauf??[]).filter(Number.isInteger);await blende(true,300);H.weg?.()}catch(e){console.warn('Halle',e);$('lade').classList.remove('an')}
  const j=jl('zuli')||{};ls('zuli',JSON.stringify({v:1,k:[...new Set([...(Array.isArray(j.k)?j.k:[]),...kauf])],z:Math.max(+j.z||0,z0+1)}));merk(0);G.neu();stand='fertig';try{wach?.release()}catch{}if(!Q.has('bleib'))heim();window.ZULI_ENDE=1}
 // ---- Ablauf
 let bereit=null;async function start(wo){if(stand!=='vor')return;stand='los';klang.wecken();try{navigator.wakeLock?.request('screen').then(w=>wach=w,()=>{})}catch{}

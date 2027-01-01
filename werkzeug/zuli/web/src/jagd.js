@@ -47,6 +47,8 @@ export class Jagd{
  // ---- Regie der Verfolger
  regie(){const s=this.s,D=this.autos.filter(a=>a.art==='dea');
   if(this.i===1&&s>KURS.ab[2])this.weiter(2);if(this.i===2&&s>KURS.ab[3])this.weiter(3);if(this.i===3&&s>KURS.ab[4])this.weiter(4);
+  // Noch im Tunnel: die Strecke dahinter wird leer, damit vor der Sperre niemand steht
+  if(this.i===2&&s>KURS.tunnel[1]-150&&!this.weg.has('leer')){this.weg.add('leer');this.autos=this.autos.filter(a=>a.art!=='zivil'||a.S<KURS.tunnel[1]+10)}
   // Strassensperre: Lücke nie auf der eigenen Spur
   if(this.i===3&&!this.sperre&&s>KURS.sperre-400){this.frei=this.mild>2?this.ziel:this.aus([0,1,2].filter(q=>q!==this.ziel));this.sperre=[0,1,2].filter(q=>q!==this.frei).map((q,j)=>this.neu('dea',q,KURS.sperre,0,{art:'steht',quer:j?1:-1,l:1.94,b:4.8}));this.autos.push(...this.sperre);this.melde('sperre',this.frei)}
   while(this.plan.length&&s>this.plan[0][0]){const [,a,n]=this.plan[0];if(a==='michelle'){this.plan.shift();if(this.fz.michelle){this.autos.push(this.neu('michelle',0,s-34,this.v+12,{art:'michelle',t:0,x:this.x-2.7}));this.melde('michelle')}continue}

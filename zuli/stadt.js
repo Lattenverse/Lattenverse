@@ -3,7 +3,7 @@
 // Sichtbar erst, wenn frei('zuli') stimmt. Ansehen ohne Stand: ?probe=zuli.
 window.ZULI=(()=>{
 'use strict';
-const A=window.ZULIARTEN||[],V='?v=1',PROBE=new URLSearchParams(location.search).get('probe')==='zuli',da=()=>PROBE||frei('zuli'),mann=()=>leute.find(q=>q.k==='gaggi');
+const A=window.ZULIARTEN||[],V='?v=2',PROBE=new URLSearchParams(location.search).get('probe')==='zuli',da=()=>PROBE||frei('zuli'),mann=()=>leute.find(q=>q.k==='gaggi');
 if(da())REDE.gaggi.push('Im Zuli riecht es nach Erde. Gratis.','Ich fahre nicht. Ich begleite.','Bonsi: ein Baum mit Budgetkürzung.','Eine halbe Million. Für Holz.','Zuli? Ich trage nichts.');
 let seit=0,gefragt=0,voll_=0;
 const hat=()=>Array.isArray(S?.zu)?S.zu.filter(i=>A[i]):[],wert=(x,k)=>(Array.isArray(x?.zu)?x.zu:[]).reduce((a,i)=>a+(A[i]?.[k]||0),0);
@@ -13,8 +13,8 @@ function buchen(){const q=lies();if(voll_||!q||!q.k.length&&q.z<=(S.zz||0))retur
  if(!eingang('zuli',JSON.stringify({v:1,k:[],z:q.z}),()=>{const l=new Set(hat());neu=[];for(const i of q.k){const a=A[i];if(l.has(i)||S.blu<a.p||S.gem<a.e)continue;S.blu-=a.p;S.gem-=a.e;l.add(i);neu.push(i)}if(l.size)S.zu=[...l].sort((a,b)=>a-b);fahrt=q.z>(S.zz||0);if(fahrt)S.zz=q.z})){voll_=1;return}
  hud();setTimeout(()=>{if(mode!=='stadt')return;if(!neu.length)return fahrt&&melde('Nichts gekauft. Gaggimann nickt.');SND.geschenk();heim(neu)},900)}
 function heim(neu){dialog('<div id="glB"></div>',[],'glred');LADEN.schritt($('glB'),wer,neu.length>1?neu.length+' Bäume. Und wer giesst? Ich nicht.':A[neu[0]].n+'. Und wer giesst? Ich nicht.',[['In den Garten',()=>gartenEditor(9),'big'],['Später',stadt]])}
-// ===== Wann er kommt: erst nach dem Steinbruch, bis man einmal im Zuli war =====
-const kann=()=>!!S&&S.haus>0&&(PROBE||frei('zuli')&&S.kr>=1),offen=()=>kann()&&(PROBE?!gefragt:!S.zz),
+// ===== Wann er kommt: erst nach dem Steinbruch (im Testzugang sofort), bis man einmal im Zuli war =====
+const kann=()=>!!S&&S.haus>0&&(PROBE||frei('zuli')&&(S.kr>=1||VORAB)),offen=()=>kann()&&(PROBE?!gefragt:!S.zz),
  ruhe=()=>{try{return !PROBE&&Date.now()-(+sessionStorage.zuT||0)<18e4}catch{return false}},jagt=()=>offen()&&!KRAUT.nacht()&&!ruhe(),
  lass=q=>{if(!q.jagt)return;q.jagt=0;q.ruf=0;q.zeit=30;q.m=undefined};
 function holen(q){const i=ichL(),[a,b]=wo(i),[d,f]=wo(q);if(q.da>0||Math.hypot(a-d,b-f)>9){let e=1e9,k=q.von;KNO.forEach((p,j)=>{const w=abs(Math.hypot(p[0]-a,p[1]-b)-7.500);if(w<e&&KANT[j]?.length){e=w;k=j}});q.von=k;q.nach=KANT[k][0];q.p=0}q.da=q.w=0;q.zeit=1e6;q.jagt=1;q.ruf=0;q.m='froh'}

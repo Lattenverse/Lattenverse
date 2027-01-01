@@ -10,6 +10,7 @@ Quellen: Cockpit aus «Car Concept» von Eric Chadwick (Darmstadt Graphics Group
    - `cockpit.py r 1280 64` → `ck/innen_*.exr`, `ck/rad_*.exr`
    - `park_film.py weg|herr|gaggi|start` → `pk/`
 2. `packen_fahrt.py` (oder nur Teile: `welt`, `fz`, `ck`, `park`) macht daraus WebP und `fz.bin.gz` in `web/aus/`. `platzhalter.py` füllt vorläufig, was auf dem Parkplatz noch fehlt. Farben sind als `sqrt(c/4)` abgelegt, Achsen: Blender vorwärts +y ist im Spiel −z.
+   - Halle und Bonsi: `arten.py` und `bonsi3d.py` bauen die 25 Bäume, `halle.py p 4800 16 aus/halle.exr` das Rundbild, `dreh3d.py "range(25)" "range(36)" 8` → `dr/NN_FF.exr`, `klein3d.py` → `kl/NN.exr`. `packen_halle.py halle,alle,klein` macht daraus `halle.webp`, `b00..24.bin` (36 Bilder je Baum) und `klein.webp`.
 3. `ton_fahrt.py` rechnet Geräusche und Musik (`klang.m4a`, `musik.m4a`) und schreibt ihre Lage nach `web/src/bogen.js`.
 4. `bau_fahrt.sh <Ordner des Projekts>` bündelt `web/src/` mit esbuild und kopiert alles nach `zuli/`. Vorher in `web/` `npm install`. Bei neuen Dateien `V` in `src/seite.js` und `?v=` in `seite.html` hochzählen.
 

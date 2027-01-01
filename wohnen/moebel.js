@@ -178,7 +178,7 @@ const BOD_=[['Rohbau',0],['Eiche',90],['Fischgrat',240],['Schachbrett',160],['Sp
 TAP.forEach((q,i)=>neu(200+i,q[0],'w',[0,0],[q[1],q[2]],{a:'T',nr:i}));BOD_.forEach((q,i)=>neu(220+i,q[0],'b',[0,0],[q[1],q[2]],{a:'F',nr:i}));
 // ===== Bonsi: Bilder aus dem Zuli, 0 klein bis 24 gross =====
 const BILD=new Image;let bonsiDa=false;BILD.onload=()=>{bonsiDa=BILD.naturalWidth>=500};
-const bonsiLaden=()=>{if(!BILD.src)BILD.src='zuli/klein.webp'},bonsiGroesse=n=>Math.round(30+n*2.200+(n>19?(n-19)*9:0));
+const bonsiLaden=()=>{if(!BILD.src)BILD.src='zuli/klein.webp?v=2'},bonsiGroesse=n=>Math.round(30+n*2.200+(n>19?(n-19)*9:0));
 for(let n=0;n<25;n++)neu(BONSI+n,'Bonsi '+(n+1),'z',n>19?[2,2,bonsiGroesse(n)*.86]:[1,1,bonsiGroesse(n)*.86],[0],{a:'k',bonsi:n,z(){const g=bonsiGroesse(n),m=n>19?.5:.25;punkt(m,m,0,()=>{el(0,0,g*.2,g*.09,'#0a103055');if(bonsiDa){c.imageSmoothingQuality='high';c.drawImage(BILD,(n%5)*256,Math.floor(n/5)*256,256,256,-g/2,-g*.87,g,g)}},g)}});
 // ===== Zeichnen =====
 // Bild eines Stücks samt Lage des Ursprungs (hintere Ecke bei 0, 0). Was sich bewegt, zeichnet live() darüber.

@@ -76,6 +76,8 @@ def anzeige(im,a=None):
 def park():
     """Parkplatz aus pk/: weg_00..47 (png oder exr) oder fertiges weg.bin, herr_00..23.exr, gaggi_00..23.exr, start_g.exr, start_00..39.exr; bild.jpg, hinten.webp, michelle.mp4 werden übernommen"""
     import shutil
+    m=re.search(r'MMK,MM=([\d.]+)',open(ein('park.py')).read()) if da('park.py') else None
+    if m:open(ein('web','src','kamera.js'),'w').write('// Von packen_fahrt.py geschrieben: Brennweite der Kamera auf dem Parkplatz (36 mm Bildhöhe)\nexport const MM=%g;\n'%float(m.group(1)))
     L=sorted(glob.glob(ein('pk','weg_*.png'))) or sorted(glob.glob(ein('pk','weg_*.exr')))
     if len(L)==48:
         B=[webp((anzeige(lies(p)[0]) if p.endswith('exr') else Image.open(p).convert('RGB')).resize((720,1280),Image.LANCZOS),82) for p in L];open(os.path.join(AUS,'weg.bin'),'wb').write(struct.pack('<I',len(B))+b''.join(struct.pack('<I',len(b)) for b in B)+b''.join(B));print('weg.bin',len(B),'Bilder',sum(map(len,B))//1000,'kB')

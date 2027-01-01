@@ -27,7 +27,7 @@ vec3 tunnel(vec3 p,vec3 N){float k=floor(S/12.);float e=0.;for(int i=-1;i<=2;i++
 vec3 blauL(vec3 p,vec3 N){vec3 e=vec3(0.);for(int i=0;i<${LB};i++){vec3 d=blau[i].xyz-p;float r=dot(d,d)+.5;e+=vec3(.03,.16,1.)*(max(dot(N,d)/sqrt(r),0.)+.12)*blau[i].w/r;}return e;}
 vec3 dunst(vec3 c){vec3 q=w-kam;float d=length(q);float f=(1.-exp(-d/3000.))*(1.-drin());return mix(c,ferne(q),f*.92);}
 // Schatten: Überführungen und in Waldstücken die Bäume rechts der Strasse
-float schatten(){float a=1.;float q=S+w.y*.0+w.x*.45;for(int i=0;i<3;i++)a*=1.-.86*smoothstep(schat[i].x-.4,schat[i].x+.4,q)*(1.-smoothstep(schat[i].y-.4,schat[i].y+.4,q));return a;}
+float schatten(){float a=1.;float q=S+w.x*.45;for(int i=0;i<3;i++)a*=1.-.86*smoothstep(schat[i].x-.4,schat[i].x+.4,q)*(1.-smoothstep(schat[i].y-.4,schat[i].y+.4,q));return a;}
 float laub(vec3 p){float W=wald(S);if(W<.02)return 1.;vec2 q=vec2(p.x+p.y*1.0,S-p.y*1.2);float rand=13.-W*13.5*(.25+.75*ra(vec2(S*.031,3.)))-2.5*ra(vec2(S*.21,9.));float k=ra(q*.55)*.5+ra(q*1.7)*.32+ra(q*5.1)*.18;float g=smoothstep(rand-1.5,rand+4.5,p.x+(k-.5)*7.);return 1.-.88*g*smoothstep(.40,.54,k+g*.14);}`;
 const alleU=o=>({...G,tempo:{value:1},...o});
 const VERT=(x='')=>`${KOPF}attribute vec3 color;void main(){vec4 p=modelMatrix*vec4(position,1.);vc=color;hier=1.;n=normalize(mat3(modelMatrix)*normal);${x}u=uv;S=s-p.z;p.xyz=biege(p.xyz);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
@@ -171,15 +171,16 @@ export class Fahrt{
  licht(x,y,z,gr,r,g,b,breit=1){if(this.iL>=this.nL)return;const i=this.iL++*4;this.lo.array.set([x,y,z,gr],i);this.lf.array.set([r,g,b,breit],i)}
  wagenArt(k,f){const g=new T.BufferGeometry();for(const[a,d,n]of[['position',f.v,3],['normal',f.no,3],['uv',f.uv,2],['color',f.c,3]])g.setAttribute(a,new T.BufferAttribute(d,n));g.setIndex(new T.BufferAttribute(f.i,1));f.t.colorSpace=T.NoColorSpace;f.t.anisotropy=4;f.t.needsUpdate=true;f.st.colorSpace=T.NoColorSpace;f.st.needsUpdate=true;f.g=g;const LA=LACK[k];
   f.vs=VERT().replace('varying vec3 w;','varying vec3 w;varying vec3 lo;').replace('vc=color;','vc=color;lo=position;');
-  f.fs=`varying vec3 lo;${LICHT}uniform sampler2D t;uniform float brems;uniform vec4 neu;uniform vec3 alt;uniform float abY;uniform float gegen;void main(){vec3 a=hol(t,u),N=normalize(n),V=normalize(w-kam);if(!gl_FrontFacing)N=-N;float gl=1.-smoothstep(.10,.45,vc.x);
+  f.fs=`varying vec3 lo;${LICHT}uniform sampler2D t;uniform float brems;uniform vec4 neu;uniform vec3 alt;uniform float abY;void main(){vec3 a=hol(t,u),N=normalize(n),V=normalize(w-kam);if(!gl_FrontFacing)N=-N;float gl=1.-smoothstep(.10,.45,vc.x);
   if(neu.a>.5){float si=smoothstep(.945,.985,dot(normalize(a+1e-4),normalize(alt*vec3(1.12,1.,.86))));si=max(si,smoothstep(.945,.985,dot(normalize(a+1e-4),normalize(alt))));si*=smoothstep(abY-.03,abY+.03,lo.y);vec3 l=a/alt;l=mix(vec3(dot(l,vec3(.25,.5,.25))),l,.35);a=mix(a,l*neu.rgb,si);}
-  float rot=step(a.g*3.,a.r)*step(.22,a.r)*step(lo.z,.0)*step(-.25,-lo.z*-1.+.0)*step(lo.y,2.6);rot=step(a.g*3.2,a.r)*step(.25,a.r)*step(-.10,lo.z);vec3 c;
+  // Rücklichter: rote Stellen am Heck
+  float rot=step(a.g*3.2,a.r)*step(.25,a.r)*step(-.10,lo.z);vec3 c;
   if(drin()>.5){c=min(a,vec3(.8))*tunnel(w,N)*1.05+rot*a*1.6;if(gl>0.){vec3 r=reflect(V,N);float q=(6.3-w.y)/max(r.y,.02);float zl=S-r.z*q;c+=LAMPE*exp(-pow((fract(zl/12.+.5)-.5)*12./1.5,2.))*step(.05,r.y)*gl*(.05+.6*pow(1.-max(dot(-V,N),0.),4.))*2.;}}
   else{float sh=schatten()*mix(1.,laub(vec3(w.x,w.y*.4,w.z)),.85);c=a*mix(vec3(.24,.29,.36),vec3(1.),sh);if(gl>0.){vec3 r=reflect(V,N);r.y=abs(r.y);float f=.045+.95*pow(1.-max(dot(-V,N),0.),5.);c+=himmel(r)*gl*f*(.45+.55*sh);c+=vec3(2.4,2.,1.5)*pow(max(dot(r,sonne),0.),220.)*gl*sh*5.;}}
   c+=rot*a*brems*5.;vec3 bl=blauL(w,N);c+=(a*.8+gl*.05)*bl;gl_FragColor=vec4(dunst(c),tempo);}`;
   // Schatten: 12 m breit, Mitte bei x=-2, Länge l+6 (so gerechnet)
   f.sg=new T.PlaneGeometry(12,f.l+6);f.sg.rotateX(-PI/2);f.sg.translate(-2,.02,-f.l/2);farbig(f.sg,[1,1,1]);f.la=LA;f.lampen=LAMPEN[k]||[[-f.b*.38,.85,-.05,'r'],[f.b*.38,.85,-.05,'r'],[-f.b*.36,.75,f.l+.05,'w'],[f.b*.36,.75,f.l+.05,'w']]}
- wagen(k,o={}){const f=this.D.fz[k],n=f.la?.n[(o.farbe||0)%f.la.n.length],te={value:1},br={value:0},al={value:0},m=new T.Mesh(f.g,roh({uniforms:alleU({t:{value:f.t},tempo:te,brems:br,neu:{value:n?new V4(...n,1):new V4(0,0,0,0)},alt:{value:new V3(...(f.la?.a||[1,1,1]))},abY:{value:f.la?.y||0},gegen:{value:0}}),vertexShader:f.vs,fragmentShader:f.fs,side:T.DoubleSide})),
+ wagen(k,o={}){const f=this.D.fz[k],n=f.la?.n[(o.farbe||0)%f.la.n.length],te={value:1},br={value:0},al={value:0},m=new T.Mesh(f.g,roh({uniforms:alleU({t:{value:f.t},tempo:te,brems:br,neu:{value:n?new V4(...n,1):new V4(0,0,0,0)},alt:{value:new V3(...(f.la?.a||[1,1,1]))},abY:{value:f.la?.y||0}}),vertexShader:f.vs,fragmentShader:f.fs,side:T.DoubleSide})),
    q=new T.Mesh(f.sg,roh({uniforms:alleU({t:{value:f.st},al}),vertexShader:VERT(),fragmentShader:`${LICHT}uniform sampler2D t;uniform float al;void main(){float a=texture2D(t,u).r;if(drin()>.5){vec2 q=abs(vec2(w.x-al,u.y-.5));a=.8*smoothstep(.5,.24,q.y)*smoothstep(1.6,.6,q.x);}else a*=mix(.35,1.,schatten()*laub(w));gl_FragColor=vec4(vec3(0.),a*.84);}`,transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8})),g=new T.Group();
   m.frustumCulled=q.frustumCulled=false;q.renderOrder=2;g.add(m,q);this.sz.add(g);return{g,m,q,te,br,al,k,f,dreh:0}}
  /** Gegenverkehr läuft ohne Regeln mit */
@@ -197,7 +198,7 @@ export class Fahrt{
   const a0=ausfahrt(J.k),a=s-a0,ra=J.art==='raus';this.kurs=ra?Math.atan((rampe(a+3)-rampe(a-3))/6):0;
   const rk=ra&&a>150?.0022:0,k1=(sin(s*.0021+1.)*.00006+sin(s*.0053)*.00003)*(1-weich(a0-300,a0-60,s)),k2=sin(s*.0034+.6)*.000020-.000004,T0=KURS.tunnel,imT=weich(T0[0]-260,T0[0]-60,s)*(1-weich(T0[1]-40,T0[1]+120,s));G.bieg.value.set(k1*(1-imT*.75),k2*(1-imT)*(1-weich(a0-300,a0-60,s)));this.dreh+=G.bieg.value.x*2*this.v*dt;G.drehR.value=this.dreh;this.kranz.rotation.y=this.dreh;G.s.value=s;G.zeit.value=this.zeit;
   this.lenk+=(kl((this.vx-(this.vxA||0))/max(dt,.004)*.012+this.vx*.045+G.bieg.value.x*330+rk*90,-.55,.55)-this.lenk)*(1-exp(-dt*9));
-  G.aus.value.set(a0,ausfahrt(J.k+1));if(J.i<4&&s<a0-1400)G.aus.value.set(a0,-9e3);this.rampen.forEach((g,i)=>{const S=ausfahrt(J.k+(this.raAlt!==undefined&&i?1:i));g.position.z=-(S-s);g.visible=S-s<1400});if(a>-5){}
+  G.aus.value.set(a0,ausfahrt(J.k+1));if(J.i<4&&s<a0-1400)G.aus.value.set(a0,-9e3);this.rampen.forEach((g,i)=>{const S=ausfahrt(J.k+i);g.position.z=-(S-s);g.visible=S-s<1400});
   // drei nächste Überführungen werfen Schatten
   const br=ST.filter(q=>q>s-60).slice(0,3);for(let i=0;i<3;i++){const q=br[i];q===undefined?G.schat.value[i].set(-9e3,-9e3):G.schat.value[i].set(q-4.9+7.3*1.18,q+4.9+8.2*1.18)}
   for(const f of this.reg)f();for(const[m,S,h]of this.orte){m.position.z=-(S-s);m.visible=S-s>-h&&S-s<1300}
@@ -214,7 +215,7 @@ export class Fahrt{
   for(const w of ord){const o=w.o,d=o.S-s,f=w.f,nah=abs(d)<220,du=dunkel(o.S),c=cos(w.dreh),si=sin(w.dreh),px=w.g.position.x+w.m.position.x,pz=w.g.position.z;const ort=(x,y,l)=>[px+c*x-si*l,y,pz-si*x-c*l];const an=o.art==='dea'||o.art==='steht'||o.art==='michelle';
    f.lampen.forEach(([x,y,l,a,q])=>{const[X,Y,Z]=ort(x,y,l);if(a==='r'&&d>0){const b=w.br.value;if(du||b>.05||nah)this.licht(X,Y,Z,.42+b*.5,(du?1.5:.35)+b*7,(du?.05:.01)+b*.22,.02+b*.10,b>.3?3:1)}
     if(a==='w'&&(Z>0||o.quer)&&(an||du))this.licht(X,Y,Z,an?.62:.5,an?3.4:2.4,an?3.3:2.3,an?3.0:2.0,an?3.5:1);
-    if(a==='b'&&an){const p=puls(q,o.id*.37);if(p>.01){this.licht(X,Y+.02,Z,1.15,.35*p,1.5*p,9*p,4)}if(nb<LB){B[nb].set(X,Y+.25,Z,max(B[nb].w,0)+p*(du?7:5));if(q===1)nb++;else{const k=B[nb];k._x=X}}if(abs(d)<30)sum+=p*exp(-abs(d)/12)}})}
+    if(a==='b'&&an){const p=puls(q,o.id*.37);if(p>.01){this.licht(X,Y+.02,Z,1.15,.35*p,1.5*p,9*p,4)}if(nb<LB){B[nb].set(X,Y+.25,Z,max(B[nb].w,0)+p*(du?7:5));if(q===1)nb++;else{B[nb].w=B[nb].w}}if(abs(d)<30)sum+=p*exp(-abs(d)/12)}})}
   for(const w of this.mittel){if(!w.g.visible)continue;const d=w.S-s;if(d<0||d>650)continue;for(const x of[-1,1])this.licht(w.x+x*w.f.b*.36,.8,w.g.position.z+.1,.42,1.5,1.45,1.3)}
   if(this.sperrM&&this.sperrM.visible){const x0=KURS.sperre;for(let i=0;i<9;i+=2)for(const e of[-1,1]){const x=SPUR[this.sperrF]+e*(1.95+i*.16);if(abs(x)<8){const p=weich(0,.1,(z*1.1-i*.09+9)%1)*(1-weich(.2,.4,(z*1.1-i*.09+9)%1));this.licht(x,.86,-(x0-s)+8+i*6.5,.5,5*p+.2,2.2*p+.08,.12*p)}}}
   this.funken=this.funken.filter(f=>(f.t-=dt)>0);for(const f of this.funken){f.vy-=9*dt;f.x+=f.vx*dt;f.y=max(.03,f.y+f.vy*dt);f.z+=f.vz*dt;const h=min(1,f.t*3);this.licht(f.x,f.y,f.z,.10,7*h,3.4*h,1.0*h,2.5)}
@@ -249,13 +250,13 @@ vec2 m=(q-spi.xy)/spi.zw;float e=pow(pow(abs(m.x),3.33)+pow(abs(m.y),3.33),.30);
  // Heckscheibe: dunkler Rahmen unscharf im Vordergrund
  vec2 h=m;float fe=smoothstep(.62,.80,h.y+.10*h.x*h.x)+smoothstep(-.60,-.80,h.y)+smoothstep(.86,.99,abs(h.x));r=mix(r,mix(vec3(.012,.011,.010),vec3(.035,.018,.008)*nl.x,drin),clamp(fe,0.,1.)*.93);
  // Gaggimann sitzt hinten rechts und ist im Spiegel zu sehen, im Gegenlicht. gf: Feld im Bogen, Deckkraft
- if(gf.z>0.){vec2 p=vec2((m.x-.70)/.31,(m.y+.30)/1.10);if(abs(p.x)<1.&&abs(p.y)<1.){vec2 f=vec2(.5+p.x*.23,.79+p.y*.145);vec4 g=texture2D(ga,vec2((gf.x+f.x)/8.,(gf.y+f.y)/3.),1.2);float ko=smoothstep(.55,.95,g.a)*gf.z;vec3 d=g.rgb*g.rgb;r=mix(r,mix(d*vec3(.17,.165,.17)*innen+vec3(.004),d*vec3(.55,.30,.12)*nl.x*.5,drin),ko);r+=vec3(.20,.21,.24)*smoothstep(.25,.6,g.a)*(1.-smoothstep(.6,.95,g.a))*gf.z*(1.-drin)*.5;}}
+ if(gf.z>0.){vec2 p=vec2((m.x-.70)/.31,(m.y+.30+.42*step(.12,teil.x))/1.10);if(abs(p.x)<1.&&abs(p.y)<1.){vec2 f=vec2(.5+p.x*.23,.79+p.y*.145);vec4 g=texture2D(ga,vec2((gf.x+f.x)/8.,(gf.y+f.y)/3.),1.2);float ko=smoothstep(.55,.95,g.a)*gf.z;vec3 d=g.rgb*g.rgb;r=mix(r,mix(d*vec3(.17,.165,.17)*innen+vec3(.004),d*vec3(.55,.30,.12)*nl.x*.5,drin),ko);r+=vec3(.20,.21,.24)*smoothstep(.25,.6,g.a)*(1.-smoothstep(.6,.95,g.a))*gf.z*(1.-drin)*.5;}}
  r*=1.-.25*smoothstep(.8,.97,e);I=mix(I,r*.86,gl);al=max(al,gl);}
 // Lenkrad mit Händen, Arme drehen nach unten hin weniger mit
 vec2 d=q-rad.xy;float rr=length(d/vec2(1.,rad.w))/rad.z;float w=lenk*(1.-smoothstep(1.35,2.6,rr));float co=cos(w),si=sin(w);d.y/=rad.w;d=vec2(co*d.x+si*d.y,-si*d.x+co*d.y);d.y*=rad.w;a=bl4(rT,rad.xy+d);b=bl4(rN,rad.xy+d);vec3 R=mix(a.rgb*innen,b.rgb*nl,drin);
 // Schatten des Lenkrads auf das, was dahinter liegt
 I*=1.-.35*bl4(rT,rad.xy+d+vec2(-.012,.016)).a*(1.-a.a)*step(q.y,.42);
-I=mix(I,R,a.a);al=max(al,a.a);I+=I*bi*2.2+bi*.006*al;return vec4(I*hellA,al);}`;
+I=mix(I,R,a.a);al=max(al,a.a);I+=I*bi*mix(1.9,.7,gl)+bi*.005*al;return vec4(I*hellA,al);}`;
 export const cockpitU=D=>{const v=x=>({value:x});for(const k of['innenTag','innenNacht','radTag','radNacht']){D[k].colorSpace=T.NoColorSpace;D[k].generateMipmaps=false;D[k].minFilter=T.LinearFilter;D[k].needsUpdate=true}return{iT:v(D.innenTag),iN:v(D.innenNacht),rT:v(D.radTag),rN:v(D.radNacht),sp:v(null),ta:v(null),aus:v(new V4(1,1,0,1)),teil:v(new V4(0,0,.3,.4)),rad:v(new V4(D.rad[0],D.rad[1],D.radR,D.rad[2])),spi:v(new V4(...D.spiegel)),lenk:v(0),drin:v(0),ph:v(0),wack:v(new V2()),blauI:v(0),innen:v(1),hell:v(1),ga:v(null),gf:v(new V3(0,0,0))}};
 export const cockpitLage=(E,w,h,b)=>{const S=max(w,h);E.aus.value.set(w/S,h/S,b.oben,b.gr||1);E.teil.value.set(...b.teil)};
 class Nach{ // Rückspiegel, Unschärfe aus Tiefe und Tempo, Schein, Innenraum darüber, Filmkurve

@@ -1,0 +1,6 @@
+import * as T from 'three';import {Fahrt} from './fahrt.js';import {Jagd,KURS,ausfahrt} from './jagd.js';import {fahrtdaten} from './laden.js';import {SICHT} from './sicht.js';
+window.P={T,Jagd,KURS,ausfahrt,SICHT,async los(w,h,stark=true){const c=document.querySelector('canvas');c.width=w;c.height=h;const r=new T.WebGLRenderer({canvas:c,preserveDrawingBuffer:true,antialias:false});r.autoClear=false;r.debug.onShaderError=(g,p,vs,fs)=>{console.log('SHADER',g.getProgramInfoLog(p),(g.getShaderInfoLog(vs)||'').slice(0,600),(g.getShaderInfoLog(fs)||'').slice(0,900))};r.outputColorSpace=T.LinearSRGBColorSpace;r.setSize(w,h,false);this.D=await fahrtdaten('aus/','');this.F=new Fahrt(r,this.D,{stark});this.F.gegen();this.r=r;this.w=w;this.h=h;this.lb=SICHT(w,h)},
+ J(f){this.j=new Jagd(this.D.fz,f?.saat||3,(n,d)=>{if(n==='sperre')this.F.sperre(d);(this.mel??=[]).push(n)});return this.j},
+ // bis Stelle s rechnen, auf Wunsch mit einfachem Fahrer, dann ein Bild
+ bis(s,spur){const j=this.j;let n=0;while(j.s<s&&n++<20000&&!j.stand){if(spur!==undefined&&j.ziel!==spur)j.wechsel(Math.sign(spur-j.ziel));j.schritt(1/50);if(s-j.s<60)this.F.lage(j,1/50)}this.F.lage(j,1/50)},
+ bild(o={}){this.F.male(this.w,this.h,1/50,{...this.lb,...o.sicht},o);return this.r.getContext().getError()}};

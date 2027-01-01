@@ -1,3 +1,4 @@
+import {MM} from './kamera.js';          // Brennweite bei 36 mm Bildhöhe, von packen_fahrt.py aus park.py übernommen
 // Parkplatz am See: «Anschleichen». Halten = schleichen, loslassen = stillstehen. Sagt Gaggimann laut etwas Dummes, dreht sich der Besitzer um.
 // Wer sich dann bewegt, wird mit «He!» zum letzten Halt zurückgeschickt. Alles gezeichnet auf einem flachen Bild (kein WebGL).
 //
@@ -8,7 +9,6 @@
 export const FELD=[240,480],SPALTEN=8,HOCH=2.05,FUSS=.94,BODEN=.13;
 export const HERR={ort:[-3.15,17.05],z:{see:[0,8,5],dreht:[8,8,20],schaut:[16,4,3],ruft:[20,4,7]}};
 export const GAGGI={ort:[-1.55,13.95],z:{steht:[0,8,4],redet:[8,12,9],zuckt:[20,4,4]}};
-export const MM=22;                      // Brennweite bei 36 mm Bildhöhe, wie MMK in park.py
 export const KAM=e=>[[-2.55+.95*e**1.4,-2.6+12*e,1.02+.12*Math.sin(Math.PI*e)+.06*e],[.10+.05*e,13.2+1.6*e,1.22-.05*e]];
 export const HALT=[0,.36,.70],DAUER=15;  // Halte, zu denen man zurückgeschickt wird; Sekunden Schleichen von 0 bis 1
 // ===============================================================================================================================
