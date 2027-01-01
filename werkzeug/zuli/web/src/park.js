@@ -26,10 +26,10 @@ export class Park{
   if(this.zurueck>0){this.zurueck-=dt;const z=this.ziel;if(this.zurueck<1.15)this.e+=(z-this.e)*(1-Math.exp(-dt*5));if(this.zurueck<=0){this.e=z;this.z='see';this.zt=0;this.naechst=1.6}return}
   this.e=kl(this.e+this.v*dt/DAUER);this.kopf+=this.v*dt;const s=Math.floor(this.kopf*1.9);if(s!==this.schritt_&&this.v>.3){this.schritt_=s;this.melde('schritt',s)}
   // Besitzer: schaut auf den See -> Gaggimann ruft -> dreht sich -> schaut -> dreht sich zurück
-  if(this.z==='see'){this.naechst-=dt*(.45+.55*this.v);if(this.naechst<=0){this.z='horcht';this.zt=0;this.gz='redet';this.gt=0;this.schrei=.62+Math.random()*.4-Math.min(.2,this.mal*.03);this.mal++;this.melde('laut')}}
+  if(this.z==='see'){if(this.e>.03)this.naechst-=dt*(.45+.55*this.v);if(this.naechst<=0){this.z='horcht';this.zt=0;this.gz='redet';this.gt=0;this.schrei=.62+Math.random()*.4-Math.min(.2,this.mal*.03);this.mal++;this.melde('laut')}}
   else if(this.z==='horcht'){if(this.zt>this.schrei){this.z='dreht';this.zt=0;this.melde('dreht')}}
   else if(this.z==='dreht'){if(this.zt>.40){this.z='schaut';this.zt=0;this.wie=1.0+Math.random()*1.3}}
-  else if(this.z==='schaut'){if(this.zt>.10&&this.v>.22)return this.ertappt();if(this.zt>this.wie){this.z='zurueck';this.zt=0}}
+  else if(this.z==='schaut'){if(this.zt>(this.mal<3?.28:.14)&&this.v>.22)return this.ertappt();if(this.zt>this.wie){this.z='zurueck';this.zt=0}}
   else if(this.z==='zurueck'){if(this.zt>.40){this.z='see';this.zt=0;this.naechst=1.3+Math.random()*2.6}}
   if(this.gz==='redet'&&this.gt>1.7||this.gz==='zuckt'&&this.gt>1.9)this.gz='steht',this.gt=0;if(this.e>=1){this.an=false;this.melde('tuer')}}
  ertappt(){this.ziel=[...HALT].reverse().find(h=>this.e>h+.04)??0;this.zurueck=1.7;this.zt=0;this.gz='zuckt';this.gt=0;this.v=0;this.melde('he')}

@@ -9,7 +9,7 @@ import {Auto} from './auto.js';
 import {SICHT} from './sicht.js';
 import {Klang,tonAn} from './klang.js';
 import {sprecher} from './sprueche.js';
-const V='?v=2',$=i=>document.getElementById(i),ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}},jl=k=>{try{return JSON.parse(ls(k)||'null')}catch{return null}};
+const V='?v=3',$=i=>document.getElementById(i),ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}},jl=k=>{try{return JSON.parse(ls(k)||'null')}catch{return null}};
 const Q=new URLSearchParams(location.search),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,mobil=matchMedia('(pointer:coarse)').matches,kl=(x,a=0,b=1)=>x<a?a:x>b?b:x,warte=ms=>new Promise(r=>setTimeout(r,ms)),K=document.body.classList;
 // Filmszene nach dem Radar. Fehlt die Datei, kommt die Tafel. NAME: von, bis (Sekunden), in denen der Name im Film steht
 const FILM='michelle.mp4',NAME=[2.4,5.2];
@@ -39,15 +39,18 @@ function parkplatz(){return new Promise(fertig=>{stand='park';K.add('spiel');P=n
   if(n==='laut'){G.setz();sag('laut',2)||sag('leer',2)}
   if(n==='dreht')klang.spiel('schritt1',.12,.8,.3);
   if(n==='he'){G.setz();wort('He!',1.1,'laut');klang.murmel('He',112,.2);navigator.vibrate?.([30,40,60]);setTimeout(()=>{if(stand==='park'){G.setz();sag('ertappt',2)}},1250)}
-  if(n==='tuer'){haltEnde();fertig()}},{ruhig:RM});zeigEbene('park');$('zeichen').className='halten an'})}
-const haltEnde=()=>{if(P)P.haelt=false;K.remove('haelt');$('zeichen').classList.remove('an')};
+  if(n==='tuer'){haltEnde();fertig()}},{ruhig:RM});zeigEbene('park');tat('Halten');$('zeichen').className='halten an';G.setz();setTimeout(()=>{if(stand==='park'&&P.e<.1)wort('Das rote da. Ich stehe Schmiere.',3)},500)})}
+// Ein Wort zum Zeichen: was der Finger jetzt tun soll
+let tatW='';const tat=s=>{if(s!==tatW)$('tat').textContent=tatW=s},mal=n=>[...$('mal').children].forEach((e,i)=>e.classList.toggle('an',i<n));
+function parkTat(){const a=P.zurueck>0||['horcht','dreht','schaut'].includes(P.z);K.toggle('achtung',a);tat(P.zurueck>0?'':a?P.haelt?'Loslassen':'Warten':'Halten');$('zeichen').querySelector('.w').setAttribute('stroke-dasharray',(P.e*100).toFixed(1)+' 200')}
+const haltEnde=()=>{if(P)P.haelt=false;K.remove('haelt','achtung');$('zeichen').classList.remove('an')};
 // ---- Im Auto
-let autoFertig=null;function imAuto(){return new Promise(async fertig=>{autoFertig=fertig;A??=new Auto(r,D,teil);A.neu();A.poch=()=>{klang.spiel('pochen',.8,1,-.6);A.schlag=.5};stand='auto';zeigEbene('bild');K.remove('spiel');K.add('cockpit');klang.dauer('see',.10);await blende(false,500);G.setz();sag('schluessel',2);$('zeichen').className='zuend an'})}
-function zuenden(){if(stand!=='auto'||!A)return;const n=A.dreh();if(!n)return;navigator.vibrate?.(n<3?[14,30,14,30,14]:[20,20,90]);klang.spiel(['anlasser','anlasser2','anlasser3'][n-1],.75);if(n===1)setTimeout(()=>{G.setz();sag('kaputt',2)},1350);if(n===2)setTimeout(()=>{G.setz();sag('rennt',2)},1050);
+let autoFertig=null;function imAuto(){return new Promise(async fertig=>{autoFertig=fertig;A??=new Auto(r,D,teil);A.neu();A.poch=()=>{klang.spiel('pochen',.8,1,-.6);A.schlag=.5};stand='auto';zeigEbene('bild');K.remove('spiel');K.add('cockpit');klang.dauer('see',.10);await blende(false,500);G.setz();sag('schluessel',2);tat('Tippen');mal(0);$('zeichen').className='zuend an'})}
+function zuenden(){if(stand!=='auto'||!A)return;const n=A.dreh();if(!n)return;mal(n);navigator.vibrate?.(n<3?[14,30,14,30,14]:[20,20,90]);klang.spiel(['anlasser','anlasser2','anlasser3'][n-1],.75);if(n===1)setTimeout(()=>{G.setz();sag('kaputt',2)},1350);if(n===2)setTimeout(()=>{G.setz();sag('rennt',2)},1050);
  if(n===3){$('zeichen').classList.remove('an');klang.spiel('anspringen',.95,1,0,.42);setTimeout(()=>klang.spiel('bremsen',.55,.9),1900);setTimeout(async()=>{await blende(true,160);klang.stille();stand='zwischen';autoFertig()},2350)}}
 // ---- Fahrt
 let spurZ=0;function melde(n,d){const o=klang;
- if(n==='spur'){if(Math.random()<.22)sag('spur')}
+ if(n==='spur'){if(tatW==='Tippen')$('zeichen').classList.remove('an');if(Math.random()<.22)sag('spur')}
  else if(n==='auffahren'){F.stoss(.7);o.spiel('bremsen',.6,1+Math.random()*.1);setTimeout(()=>o.spiel(d.k==='laster'||d.k==='car'?'hupelaster':'hupelang',.5,1,(d.x-(J?.x||0))/6),420);navigator.vibrate?.([25,30,60]);sag('auffahren',1)}
  else if(n==='stoss'){F.stoss(1.1,d.seite);F.funkenflug(J.x+d.seite*.95,d.seite);o.spiel('stoss',.95,.92+Math.random()*.15,d.seite*.5);o.spiel('schrammen',.5,1,d.seite*.6);if(d.a.art==='zivil')setTimeout(()=>o.spiel('hupe',.5,1,d.seite*.5),300);navigator.vibrate?.([50,30,90]);sag('stoss',1)}
  else if(n==='schubs'){F.stoss(.55);o.spiel('stoss',.6,1.2);navigator.vibrate?.(35);sag('schubs',1)}
@@ -60,16 +63,16 @@ let spurZ=0;function melde(n,d){const o=klang;
  else if(n==='sperre'){F.sperre(d);setTimeout(()=>sag('sperre',1),1500)}else if(n==='durch'){o.spiel('vorbei',.8,.7);sag('durch',1)}
  else if(n==='tafel'){if(Math.random()<.8)sag('tafel')}
  else if(n==='michelle'){setTimeout(()=>sag('michelle',1),2400)}
- else if(n==='ausfahrtnah'){zeichen('rechts',2.2)}
+ else if(n==='ausfahrtnah'){zeichen('rechts',2.2,'Raus')}
  else if(n==='verpasst'){G.setz();sag('verpasst',2)}
  else if(n==='raus'){G.setz();sag('raus',2);o.spiel('bremsen',.35,.85)}
  else if(n==='abschnitt'){if(d&&stand==='fahrt'&&lauf<d+1)merk(d+1);if(d===2)o.dumpf(1400);else o.dumpf(18000)}
  else if(n==='erwischt'){o.spiel('schwere',.9);o.spiel('bremsen',.7,.9);setTimeout(()=>{G.setz();sag('erwischt',2)},1700);setTimeout(()=>{$('gross').textContent='Erwischt';K.add('gefasst')},1000)}
  else if(n==='erwischtEnde')nochmal();
  else if(n==='ende'){merk(6);ende?.()}}
-let blitz=0,zz=0;const zeichen=(k,d)=>{const e=$('zeichen');e.className=k+' an';clearTimeout(zz);zz=setTimeout(()=>e.classList.remove('an'),d*1000)};
+let blitz=0,zz=0;const zeichen=(k,d,w='')=>{const e=$('zeichen');tat(w);e.className=k+' an';clearTimeout(zz);zz=setTimeout(()=>e.classList.remove('an'),d*1000)};
 async function nochmal(){await blende(true,420);K.remove('gefasst');F.leeren();J.wieder();G.setz();await warte(160);await blende(false,420)}
-function fahren(i){return new Promise(fertig=>{ende=fertig;J=new Jagd(D.fz,(Date.now()%9973)+1,melde);F.leeren();if(i)J.abschnitt(i);stand='fahrt';K.add('faehrt','cockpit');if(!F.ga&&teil.gaggi)F.gaggi(teil.gaggi);merk(Math.max(lauf,i+1));zeigEbene('bild');G.setz();blende(false,300);if(!i)zeichen('beide',3.2);else klang.musik(true)})}
+function fahren(i){return new Promise(fertig=>{ende=fertig;J=new Jagd(D.fz,(Date.now()%9973)+1,melde);F.leeren();if(i)J.abschnitt(i);stand='fahrt';K.add('faehrt','cockpit');if(!F.ga&&teil.gaggi)F.gaggi(teil.gaggi);merk(Math.max(lauf,i+1));zeigEbene('bild');G.setz();blende(false,300);if(!i)zeichen('beide',7,'Tippen');else klang.musik(true)})}
 // Radar -> Standbild -> Film oder Namenstafel -> Verfolgung
 async function filmszene(){stand='halt';$('zeichen').className='';K.remove('faehrt');klang.stille(.05);klang.spiel('schwere',.8);merk(2);await warte(RM?500:750);klang.musik(true,[1,.2,0],.55);
  if(film){film.muted=!tonAn();film.currentTime=0;zeigEbene('film');K.add('imfilm');stand='film';let b=false;await new Promise(r=>{const f=()=>{if(!b){b=true;r()}};film.onended=film.onerror=f;film.play().catch(()=>{film.muted=true;film.play().catch(f)});film.ontimeupdate=()=>K.toggle('name',film.currentTime>NAME[0]&&film.currentTime<NAME[1]);$('film').onclick=()=>{if(film.currentTime>1.5)f()}});film.pause();K.remove('name','imfilm')}
@@ -97,7 +100,7 @@ function bildFahrt(dt){let t=dt;while(t>1e-4){const d=Math.min(t,1/45);if(!J.sta
  if(J.art==='raus')$('schwarz').style.opacity=kl((s-ausfahrt(J.k)-215)/50);
 }
 const SPR=new Set(['laster','mobil','car','liefer']);
-function takt(dt){zeit+=dt;if(stand==='park'){P.schritt(dt);P.male();klang.dauer('see',.42)}else if(stand==='auto'){A.schritt(dt);if(!still)A.male(px.w,px.h,sicht);if(A.geht){upm=1000+3600*Math.exp(-(((A.an-.55)/.35)**2))+A.an*350;klang.motor(upm,.6,kl(A.an*2)*.5)}}else if(stand==='fahrt')bildFahrt(dt);else if(stand==='halt'){gz+=dt;if(!still)F.male(px.w,px.h,0,{...sicht,fov:sicht.fov},{weiss:0,grau:kl(gz*3)*.85})}else gz=0}
+function takt(dt){zeit+=dt;if(stand==='park'){P.schritt(dt);if(stand==='park')parkTat();P.male();klang.dauer('see',.42)}else if(stand==='auto'){A.schritt(dt);if(!still)A.male(px.w,px.h,sicht);if(A.geht){upm=1000+3600*Math.exp(-(((A.an-.55)/.35)**2))+A.an*350;klang.motor(upm,.6,kl(A.an*2)*.5)}}else if(stand==='fahrt')bildFahrt(dt);else if(stand==='halt'){gz+=dt;if(!still)F.male(px.w,px.h,0,{...sicht,fov:sicht.fov},{weiss:0,grau:kl(gz*3)*.85})}else gz=0}
 function schleife(q){requestAnimationFrame(schleife);const d=q-lz;lz=q;if(document.hidden||hand)return;takt(Math.min(.05,d/1000));
  if(stand==='fahrt'&&d<250){sum+=d;nb++;if(nb>=40){const m=sum/nb;sum=nb=0;if(m>27&&skala>.45){skala=Math.max(.45,skala*(m>40?.76:.88));groesse()}else if(m<17.6&&skala<1&&!wuchs){skala=Math.min(1,skala*1.08);wuchs=8;groesse()}else if(wuchs)wuchs--}}}
 let wuchs=0,still=false;
